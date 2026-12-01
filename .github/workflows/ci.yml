@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:   # also started by dependabot-automerge.yml after it merges
   pull_request:
   push:
     branches: [main]

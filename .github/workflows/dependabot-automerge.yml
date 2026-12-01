@@ -5,8 +5,13 @@
 #   - it touches nothing under .github/
 #   - at least one build/test workflow ran on it and passed, and nothing failed or is pending
 #   - the pull request hasn't changed since those checks ran
+#   - it doesn't have the "hold" label (and isn't a draft)
+# To keep a pull request open, add the "hold" label before its checks finish. After removing
+# the label, re-run this workflow's job to let it merge.
 # Merges made with GITHUB_TOKEN don't start push-triggered workflows, so merging never
-# releases or deploys anything by itself. It also means CI doesn't re-run on the default branch.
+# releases or deploys anything by itself. Because CI wouldn't re-run on the default branch
+# either, this starts the AFTER_MERGE workflows there (build/test only: never list one that
+# publishes or deploys when started by hand) and opens an issue if one doesn't pass.
 name: Dependabot auto-merge
 
 on:
@@ -16,7 +21,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: read
+  actions: write   # start the AFTER_MERGE workflows
+  issues: write    # report a default branch that fails after a merge
   checks: read
   statuses: read
 
@@ -30,7 +36,7 @@ jobs:
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 320
     steps:
       - name: Read what Dependabot is updating
         id: meta
@@ -48,6 +54,8 @@ jobs:
           SETTLE_SECONDS: "240"     # let every workflow get as far as being listed
           POLL_SECONDS: "60"
           LIMIT_SECONDS: "10800"    # give up after 3 hours of waiting
+          AFTER_MERGE: "ci.yml"
+          AFTER_LIMIT_SECONDS: "5400"
         shell: bash
         run: |
           set -euo pipefail
@@ -113,5 +121,40 @@ jobs:
           # 4. Merge exactly the commit that was checked.
           state=$(gh api "repos/$REPO/pulls/$PR" --jq '"\(.state) \(.draft) \(.head.sha)"')
           [ "$state" = "open false $SHA" ] || leave "the pull request changed or is no longer open"
+          labels=$(gh api "repos/$REPO/pulls/$PR" --jq '.labels[].name')
+          if grep -qix 'hold' <<<"$labels"; then leave 'it has the "hold" label'; fi
           gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$SHA"
           echo "**Merged automatically** after $built build/test workflow(s) passed." >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+
+          # 5. Build and test the default branch with this change in it.
+          base=$(gh api "repos/$REPO/pulls/$PR" --jq .base.ref)
+          since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          problems=""; started=""
+          for wf in $AFTER_MERGE; do
+            if gh workflow run "$wf" --repo "$REPO" --ref "$base"; then started="$started $wf"
+            else problems="$problems\n- $wf could not be started"; fi
+          done
+          waited=0
+          for wf in $started; do
+            while :; do
+              # The oldest run started by hand since the merge.
+              run=$(gh api "repos/$REPO/actions/workflows/$wf/runs?event=workflow_dispatch&branch=$base&created=%3E%3D$since&per_page=100" \
+                --jq '.workflow_runs | sort_by(.created_at) | .[0] // empty | "\(.status) \(.conclusion) \(.html_url)"') || run=""
+              read -r status conclusion url <<<"$run" || true
+              if [ "${status:-}" = completed ]; then
+                [ "$conclusion" = success ] || problems="$problems\n- $wf ended as $conclusion: $url"
+                break
+              fi
+              if [ "$waited" -ge "$AFTER_LIMIT_SECONDS" ]; then
+                problems="$problems\n- $wf had not finished in time ${url:-}"; break
+              fi
+              sleep "$POLL_SECONDS"; waited=$((waited + POLL_SECONDS))
+            done
+          done
+          if [ -n "$problems" ]; then
+            body=$(printf 'Dependabot pull request #%s was merged automatically, but %s was not confirmed healthy afterwards:\n%b\n' "$PR" "$base" "$problems")
+            gh issue create --repo "$REPO" --title "Check $base: problem after auto-merging #$PR" --body "$body"
+            echo "$body" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+            exit 1
+          fi
+          echo "$base passed after the merge:$started" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
