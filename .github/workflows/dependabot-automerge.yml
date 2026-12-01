@@ -1,0 +1,117 @@
+# Merges a Dependabot pull request only when ALL of these hold; otherwise it is left for a person:
+#   - Dependabot opened it, and every commit on it is a verified Dependabot commit
+#   - every update is a patch, or a minor update of something at 1.0 or later
+#   - it isn't a Docker image update (repo tests don't build the new image)
+#   - it touches nothing under .github/
+#   - at least one build/test workflow ran on it and passed, and nothing failed or is pending
+#   - the pull request hasn't changed since those checks ran
+# Merges made with GITHUB_TOKEN don't start push-triggered workflows, so merging never
+# releases or deploys anything by itself. It also means CI doesn't re-run on the default branch.
+name: Dependabot auto-merge
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+  checks: read
+  statuses: read
+
+concurrency:
+  group: dependabot-automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  automerge:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - name: Read what Dependabot is updating
+        id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Merge if it is safe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPS: ${{ steps.meta.outputs.updated-dependencies-json }}
+          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_ID: ${{ github.run_id }}
+          SELF: .github/workflows/dependabot-automerge.yml
+          SETTLE_SECONDS: "240"     # let every workflow get as far as being listed
+          POLL_SECONDS: "60"
+          LIMIT_SECONDS: "10800"    # give up after 3 hours of waiting
+        shell: bash
+        run: |
+          set -euo pipefail
+          leave() {
+            echo "Left for you: $1"
+            echo "**Not merged automatically:** $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+            exit 0
+          }
+
+          # 1. What kind of update. Anything missing or unrecognised stays manual.
+          jq -e 'type == "array" and length > 0' <<<"$DEPS" >/dev/null || leave "no dependency details"
+          case "$ECOSYSTEM" in
+            ""|docker|docker_compose) leave "ecosystem '$ECOSYSTEM' is not merged automatically" ;;
+          esac
+          risky=$(jq -r '[ .[]
+              | ((.prevVersion // "") | ltrimstr("v") | split(".") | (.[0] // "") | (tonumber? // 0)) as $major
+              | select((.updateType == "version-update:semver-patch"
+                        or (.updateType == "version-update:semver-minor" and $major >= 1)) | not)
+              | .dependencyName ] | join(", ")' <<<"$DEPS")
+          [ -z "$risky" ] || leave "not a patch, or a minor of a 1.0+ package: $risky"
+
+          # 2. What it touches, and who wrote it.
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
+          [ -n "$files" ] || leave "no changed files listed"
+          if grep -q '^\.github/' <<<"$files"; then leave "it changes files under .github/"; fi
+          others=$(gh api --paginate "repos/$REPO/pulls/$PR/commits?per_page=100" \
+            --jq '.[] | select(.author.login != "dependabot[bot]" or .commit.verification.verified != true) | .sha')
+          [ -z "$others" ] || leave "it has commits that are not verified Dependabot commits"
+
+          # 3. Wait for every other check on exactly this commit.
+          waited=0; last=""
+          while :; do
+            # Newest run of each workflow and event, ignoring this workflow's own runs.
+            runs=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" --jq "
+              [ .workflow_runs[] | select((.id | tostring) != \"$RUN_ID\" and .path != \"$SELF\") ]
+              | group_by([.workflow_id, .event]) | map(max_by(.created_at))
+              | map({id, name, event, status, conclusion})")
+            # Checks from other apps (code scanning results, outside CI) and commit statuses.
+            checks=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+              --jq '[ .check_runs[] | select(.app.slug != "github-actions") | {name, status, conclusion} ]')
+            statuses=$(gh api "repos/$REPO/commits/$SHA/status" --jq '[ .statuses[] | {context, state} ]')
+
+            failed=$(jq -rn --argjson r "$runs" --argjson c "$checks" --argjson s "$statuses" '
+              [ ($r + $c)[] | select(.status == "completed" and (.conclusion | IN("success","skipped","neutral") | not)) | .name ]
+              + [ $s[] | select(.state == "failure" or .state == "error") | .context ] | unique | join(", ")')
+            [ -z "$failed" ] || leave "checks failed: $failed"
+            pending=$(jq -n --argjson r "$runs" --argjson c "$checks" --argjson s "$statuses" '
+              [ ($r + $c)[] | select(.status != "completed") ] + [ $s[] | select(.state == "pending") ] | length')
+
+            # Finished only after the settle time, with nothing pending and the same set twice running.
+            now=$(jq -cn --argjson r "$runs" --argjson c "$checks" '[ $r[].id, $c[].name ] | sort')
+            if [ "$waited" -ge "$SETTLE_SECONDS" ] && [ "$pending" -eq 0 ] && [ "$now" = "$last" ]; then break; fi
+            last=$now
+            [ "$waited" -lt "$LIMIT_SECONDS" ] || leave "checks did not finish in time"
+            sleep "$POLL_SECONDS"; waited=$((waited + POLL_SECONDS))
+          done
+
+          # A real build or test: a workflow of this repo run for the pull request. Code scanning
+          # ("dynamic" runs) and skipped workflows don't count.
+          built=$(jq '[ .[] | select(.event == "pull_request" and .conclusion == "success") ] | length' <<<"$runs")
+          [ "$built" -gt 0 ] || leave "no build or test workflow ran on this change"
+
+          # 4. Merge exactly the commit that was checked.
+          state=$(gh api "repos/$REPO/pulls/$PR" --jq '"\(.state) \(.draft) \(.head.sha)"')
+          [ "$state" = "open false $SHA" ] || leave "the pull request changed or is no longer open"
+          gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$SHA"
+          echo "**Merged automatically** after $built build/test workflow(s) passed." >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
