@@ -32,7 +32,7 @@ jobs:
       # address, plus migrate.html, which hands saved projects over (legacy/).
       - name: Turn the pages into the redirect to wemiller.com
         run: node scripts/legacy-site.mjs build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: build
 
