@@ -20,6 +20,9 @@ on:
       - 'scripts/build-portfolio.sh'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   dispatch:
     runs-on: ubuntu-latest
