@@ -112,10 +112,10 @@ export const ASC_FIT_ANISOTROPY_MAX = 0.005;
 export function decodeEntities(s) {
 	return s
 		.replace(/&nbsp;/g, ' ')
-		.replace(/&amp;/g, '&')
 		.replace(/&quot;/g, '"')
 		.replace(/&#x?([0-9a-f]+);/gi, (_, n) =>
 			String.fromCodePoint(parseInt(n, _.startsWith('&#x') ? 16 : 10)))
+		.replace(/&amp;/g, '&') // last, so `&amp;quot;` decodes once to `&quot;`
 		.replace(/\s+/g, ' ')
 		.trim();
 }
