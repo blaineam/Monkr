@@ -28,3 +28,8 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # @sveltejs/kit and svelte-check don't yet declare TypeScript 7 support (npm ci
+      # fails on the peer range). Remove once both do.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
