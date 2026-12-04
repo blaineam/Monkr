@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"updatedAt": "2026-11-03T14:08:23.334Z",
+	"updatedAt": "2026-12-04T08:27:53.792Z",
 	"sources": {
 		"Bezel-Apple-Watch-Series-11-2025.dmg": {
 			"name": "Apple Watch Series 11",
@@ -1241,6 +1241,18 @@
 			"fetchedAt": null,
 			"discoveredAt": "2026-11-03T14:08:23.334Z",
 			"deviceClass": "mac",
+			"status": "available",
+			"managed": false,
+			"slugs": {}
+		},
+		"Bezel-Apple-Watch-Ultra-4-2026.dmg": {
+			"name": "Apple Watch Ultra 4 (2026)",
+			"url": "https://devimages-cdn.apple.com/design/resources/download/Bezel-Apple-Watch-Ultra-4-2026.dmg",
+			"sha256": null,
+			"size": null,
+			"fetchedAt": null,
+			"discoveredAt": "2026-12-04T08:27:53.792Z",
+			"deviceClass": "watch",
 			"status": "available",
 			"managed": false,
 			"slugs": {}
