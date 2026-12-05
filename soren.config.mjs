@@ -6,7 +6,7 @@ export default {
     unit: { type: 'cmd', cmd: 'npm', args: ['test'], description: 'node --test over tools/test (bezels, device assets, transparent export)', tags: ['regression'] },
     build: { type: 'cmd', cmd: 'npm', args: ['run', 'build'], description: 'static build (adapter-static)', tags: ['regression'] },
     'hank-web': {
-      type: 'hank', flow: 'qa/app.flow.json', out: 'soren-artifacts/hank-web', lease: 'web',
+      tags: ['regression'], type: 'hank', flow: 'qa/app.flow.json', out: 'soren-artifacts/hank-web', lease: 'web',
       description: 'the built app opened in Chrome through Hank: it loads and shows the generator, screenshot kept',
       serve: { cmd: 'sh', args: ['-c', 'test -f build/index.html || npm run build; exec npx vite preview --host 127.0.0.1 --port {port} --strictPort'], url: 'http://127.0.0.1:{port}', readyTimeoutMs: 240000 },
     },
