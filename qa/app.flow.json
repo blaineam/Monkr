@@ -1,0 +1,10 @@
+{
+  "name": "monkr app",
+  "device": "web:chrome",
+  "steps": [
+    { "do": "open_url", "url": "${SERVE_URL}/" },
+    { "do": "wait", "ms": 3000 },
+    { "do": "expect_text", "text": "Mockup Generator" },
+    { "do": "screenshot", "save": "app.png", "max": 1200 }
+  ]
+}

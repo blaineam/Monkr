@@ -25,3 +25,7 @@ vite.config.ts.timestamp-*
 # Apple bezel staging area (see docs/APPLE-BEZELS.md)
 static/devices/_incoming/
 /build-*
+
+soren-artifacts/
+soren-junit.xml
+soren-results.json
