@@ -10,7 +10,7 @@ import { createServer } from 'node:http';
 import { readFile, writeFile, readdir, mkdir, stat } from 'node:fs/promises';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { extname, join, resolve, basename, dirname } from 'node:path';
+import { extname, join, resolve, basename, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -79,7 +79,9 @@ export function startServer(buildDir) {
 				const p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
 				const candidates = [join(buildDir, p), join(buildDir, `${p}.html`), join(buildDir, p, 'index.html')];
 				let filePath = null;
-				for (const c of candidates) if (existsSync(c) && (await stat(c)).isFile()) { filePath = c; break; }
+				// Never serve anything outside the build directory (../ after decoding).
+				const root = resolve(buildDir) + sep;
+				for (const c of candidates) if ((resolve(c) + sep).startsWith(root) && existsSync(c) && (await stat(c)).isFile()) { filePath = c; break; }
 				if (!filePath) filePath = join(buildDir, 'index.html');
 				res.writeHead(200, { 'content-type': MIME[extname(filePath).toLowerCase()] || 'application/octet-stream' });
 				res.end(await readFile(filePath));

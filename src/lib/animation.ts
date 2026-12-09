@@ -431,6 +431,23 @@ export type VideoFormat = 'mp4' | 'mov' | 'webm';
 let _ffmpeg: FFmpeg | null = null;
 let _ffmpegLoading = false;
 
+// The ffmpeg core runs as WebAssembly in the page, so it is fetched with
+// Subresource Integrity: a changed or tampered file from the CDN fails to load
+// instead of running. Hashes are for @ffmpeg/core(-mt)@0.12.6; update them with the version.
+const FFMPEG_SRI = {
+	mtJs: 'sha384-W///EnBaTc/koJ2li+z9tlVIZpfvrFSyePilMXKRK5PVInCGTUgCCX/CLz0XOJMK',
+	mtWasm: 'sha384-FycsKH8SDTkBt19cTwetE082xjCaWrSu1JpBG7O1+kZRu1xnfgD4rAiCnpRPQQSX',
+	mtWorker: 'sha384-32plzPULGD7+hN54cJPtCAjBlATPw/00oahYoyI5MlZ6CP5/IZJ/rkeUJ6PW/Ozy',
+	js: 'sha384-H+a0XSA2fcJYIUwy5Jos26+RdN3Flo5q2jQgu1A8XtvG3RxpnEb71F1GOk89G2Qm',
+	wasm: 'sha384-SnAthyn82idS4YdVo46XOl86g1sUylqtN6BEYmPDFqzVO3Z3O/Xj1tVlyFqgyW4K'
+};
+
+async function verifiedBlobURL(url: string, mime: string, integrity: string): Promise<string> {
+	const res = await fetch(url, { integrity, credentials: 'omit' });
+	if (!res.ok) throw new Error(`Could not load ${url}: ${res.status}`);
+	return URL.createObjectURL(new Blob([await res.arrayBuffer()], { type: mime }));
+}
+
 /** Get or initialize the shared FFmpeg instance */
 async function getFFmpeg(onLog?: (msg: string) => void): Promise<FFmpeg> {
 	if (_ffmpeg && _ffmpeg.loaded) return _ffmpeg;
@@ -441,18 +458,25 @@ async function getFFmpeg(onLog?: (msg: string) => void): Promise<FFmpeg> {
 	_ffmpegLoading = true;
 	const ffmpeg = new FFmpeg();
 	if (onLog) ffmpeg.on('log', ({ message }) => onLog(message));
-	const useMT = typeof SharedArrayBuffer !== 'undefined';
-	if (useMT) {
-		await ffmpeg.load({
-			coreURL: 'https://unpkg.com/@ffmpeg/core-mt@0.12.6/dist/esm/ffmpeg-core.js',
-			wasmURL: 'https://unpkg.com/@ffmpeg/core-mt@0.12.6/dist/esm/ffmpeg-core.wasm',
-			workerURL: 'https://unpkg.com/@ffmpeg/core-mt@0.12.6/dist/esm/ffmpeg-core.worker.js'
-		});
-	} else {
-		await ffmpeg.load({
-			coreURL: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
-			wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm'
-		});
+	try {
+		const useMT = typeof SharedArrayBuffer !== 'undefined';
+		if (useMT) {
+			const base = 'https://unpkg.com/@ffmpeg/core-mt@0.12.6/dist/esm/';
+			await ffmpeg.load({
+				coreURL: await verifiedBlobURL(base + 'ffmpeg-core.js', 'text/javascript', FFMPEG_SRI.mtJs),
+				wasmURL: await verifiedBlobURL(base + 'ffmpeg-core.wasm', 'application/wasm', FFMPEG_SRI.mtWasm),
+				workerURL: await verifiedBlobURL(base + 'ffmpeg-core.worker.js', 'text/javascript', FFMPEG_SRI.mtWorker)
+			});
+		} else {
+			const base = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/';
+			await ffmpeg.load({
+				coreURL: await verifiedBlobURL(base + 'ffmpeg-core.js', 'text/javascript', FFMPEG_SRI.js),
+				wasmURL: await verifiedBlobURL(base + 'ffmpeg-core.wasm', 'application/wasm', FFMPEG_SRI.wasm)
+			});
+		}
+	} catch (err) {
+		_ffmpegLoading = false;
+		throw err;
 	}
 	_ffmpeg = ffmpeg;
 	_ffmpegLoading = false;
