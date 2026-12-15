@@ -103,6 +103,7 @@
 <script lang="ts">
 	import type { DeviceMeta, FrameStyle, TransformConfig } from '../types';
 	import { deviceRegistry } from '../stores/devices.svelte';
+	import { wallAmounts, type WallSide as DepthWallSide } from '../body-depth';
 
 	let {
 		device,
@@ -182,23 +183,12 @@
 		};
 		const dot = (p: Vec3, q: Vec3) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
 		const normals: Record<WallSide, Vec3> = { left: [-1, 0, 0], right: [1, 0, 0], top: [0, -1, 0], bottom: [0, 1, 0] };
-		// Middle of each wall, relative to the centre of the frame.
-		const middles: Record<WallSide, Vec3> = {
-			left: [railL - W / 2, 0, -d / 2],
-			right: [railR - W / 2, 0, -d / 2],
-			top: [0, railT - H / 2, -d / 2],
-			bottom: [0, railB - H / 2, -d / 2]
-		};
 		const sides: WallSide[] = ['left', 'right', 'top', 'bottom'];
 		const lit = {} as Record<WallSide, number>;
-		const facing = {} as Record<WallSide, boolean>;
-		for (const side of sides) {
-			const n = rotate(normals[side]);
-			const p = rotate(middles[side]);
-			lit[side] = 0.66 + 0.6 * Math.max(0, dot(n, LIGHT));
-			// Front-facing as seen from the lens, not just from straight ahead.
-			facing[side] = dot(n, [-p[0], -p[1], PERSPECTIVE - p[2]]) > 0;
-		}
+		for (const side of sides) lit[side] = 0.66 + 0.6 * Math.max(0, dot(rotate(normals[side]), LIGHT));
+		// How far each wall has turned toward the lens, 0 to 1. Continuous on purpose: the walls and the flat copy of
+		// their hardware cross-fade, so buttons never pop in or out as the phone tilts from flat.
+		const amount: Record<DepthWallSide, number> = wallAmounts({ W, H, railL, railR, railT, railB, d }, transform.tiltX, transform.tiltY);
 
 		// Corner blends of the conic gradient, as angles seen from the body centre.
 		const hw = (railR - railL) / 2;
@@ -294,19 +284,26 @@
 				const [w, h] = upright ? [d, length] : [length, d];
 				walls.push({
 					side,
-					style: `left: ${(W - w) / 2}px; top: ${(H - h) / 2}px; width: ${w}px; height: ${h}px; transform: ${transformCss} translate3d(${mx}px, ${my}px, ${-d / 2}px) ${turn};`,
+					style: `left: ${(W - w) / 2}px; top: ${(H - h) / 2}px; width: ${w}px; height: ${h}px; opacity: ${amount[side]}; transform: ${transformCss} translate3d(${mx}px, ${my}px, ${-d / 2}px) ${turn};`,
 					features
 				});
 			}
 		}
 
-		// Where a wall is in view its buttons are drawn on the wall, so the
-		// flat copies that stick out of the face artwork are trimmed away.
-		const trim = (side: WallSide) => !!spec && facing[side] && side !== 'bottom' && spec[side].length > 0;
-		const faceClip = spec && (trim('left') || trim('right') || trim('top'))
-			? `inset(${trim('top') ? (railT / H) * 100 : 0}% ${trim('right') ? (1 - railR / W) * 100 : 0}% 0 ${trim('left') ? (railL / W) * 100 : 0}%)`
+		// The part of the face artwork outside the band holds the flat copy of the buttons. It is cut from the face and
+		// drawn as separate strips whose opacity is the opposite of the wall's, so the flat buttons give way to the wall's
+		// buttons gradually instead of switching in a single frame.
+		const has = (side: WallSide) => !!spec && side !== 'bottom' && spec[side].length > 0;
+		const faceClip = spec && (has('left') || has('right') || has('top'))
+			? `inset(${has('top') ? (railT / H) * 100 : 0}% ${has('right') ? (1 - railR / W) * 100 : 0}% 0 ${has('left') ? (railL / W) * 100 : 0}%)`
 			: undefined;
-		return { layers, walls, clip, faceClip };
+		const strips: { clip: string; opacity: number }[] = [];
+		if (spec) {
+			if (has('left')) strips.push({ clip: `inset(0 ${(1 - railL / W) * 100}% 0 0)`, opacity: 1 - amount.left });
+			if (has('right')) strips.push({ clip: `inset(0 0 0 ${(railR / W) * 100}%)`, opacity: 1 - amount.right });
+			if (has('top')) strips.push({ clip: `inset(0 ${(1 - railR / W) * 100}% ${(1 - railT / H) * 100}% ${(railL / W) * 100}%)`, opacity: 1 - amount.top });
+		}
+		return { layers, walls, clip, faceClip, strips };
 	});
 
 	let isBrowser = $derived(device.category === 'browser');
@@ -530,6 +527,18 @@
 				style:clip-path={body?.faceClip}
 				draggable="false"
 			/>
+			{#if body}
+				{#each body.strips as strip}
+					<img
+						src={frameUrl}
+						alt=""
+						aria-hidden="true"
+						class="absolute inset-0 h-full w-full pointer-events-none"
+						style="clip-path: {strip.clip}; opacity: {strip.opacity};"
+						draggable="false"
+					/>
+				{/each}
+			{/if}
 		{:else}
 			<!-- No frame mode: just screenshot with rounded corners -->
 			<div
