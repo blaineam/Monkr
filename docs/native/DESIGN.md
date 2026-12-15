@@ -147,3 +147,10 @@ The owner also wants an Android edition: **Kotlin and Jetpack Compose** (no WebV
 5. **Later, owner-gated:** body-depth extrusion, perspective photo scenes, ASC products, TestFlight, store listing: none of it without a typed go.
 
 Hard rules honoured: no UI/sim/e2e runs on the host (UI and browser tests go to the Hank/Tart guest or CI), one heavy lane at a time (host load limit 15; it is ~200 right now so only light work runs until it drops), arm64-only Mac, no yellow/gold/amber in the icon or UI, no prices in public copy.
+
+### Status, 2026-12-14 (app)
+- SwiftUI document app (`apple/App`, XcodeGen `apple/project.yml`): `.monkr` as a `FileDocument`, live Core Image preview, native inspector (canvas, background, devices, position/tilt, shadow, glow, layouts, animation), screenshot drop/picker, undo/redo, export sheet (PNG/JPEG, H.264/HEVC/alpha/ProRes). No WebKit anywhere (enforced by `NoWebViewTests`).
+- Free/paid gating is `ExportPolicy` (tested) + `Entitlements` (nothing unlocked until Miller Suite wiring lands). No prices anywhere.
+- Verified in the guest: macOS and iOS (generic device) builds succeed; MonkrKit suite and 3 app tests pass. Canvas snapshot checked visually. The inspector and export sheet are NOT visually checked (ImageRenderer cannot draw Form/Picker); they need a real window run in the guest.
+- 2 s Kern iPhone clip, H.264, 1284x2778, 60 frames: 1.65 s in the GPU-less guest (36 fps). Web baseline and on-device hardware timings still unmeasured.
+- Open: Miller Suite wiring, icon, text blocks / magic background / CSS devices in the renderer, Android.
