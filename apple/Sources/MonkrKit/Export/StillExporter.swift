@@ -12,7 +12,7 @@ public struct StillExporter {
     public init(renderer: MonkrRenderer) { self.renderer = renderer }
 
     public func cgImage(_ project: MonkrProject, scale: Int, flattenOnBlack: Bool) throws -> CGImage {
-        var image = try renderer.render(project, scale: scale)
+        var image = try renderer.render(project, scale: Double(scale))
         if flattenOnBlack { image = image.composited(over: CIImage(color: .black).cropped(to: image.extent)) }
         let space = CGColorSpace(name: CGColorSpace.sRGB)!
         guard let cg = renderer.context.createCGImage(image, from: image.extent, format: .RGBA8, colorSpace: space) else { throw RenderError.emptyCanvas }

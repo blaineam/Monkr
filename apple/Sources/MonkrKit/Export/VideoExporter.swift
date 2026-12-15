@@ -107,7 +107,7 @@ public final class VideoExporter: @unchecked Sendable {
             let i = n % clipFrames
             var frame = project
             if !tracks.isEmpty { frame.sceneObjects = Animation.apply(tracks: tracks, to: project.sceneObjects, at: Double(i) * 1000 / Double(s.fps), relative: s.relative) }
-            var image = try renderer.render(frame, scale: s.scale)
+            var image = try renderer.render(frame, scale: Double(s.scale))
             if W != w0 || H != h0 { image = image.clampedToExtent().cropped(to: bounds) }
             if !s.codec.hasAlpha { image = image.composited(over: CIImage(color: .black).cropped(to: bounds)) }
             guard let pool = adaptor.pixelBufferPool else { throw VideoExportError.writerFailed("no pixel buffer pool") }

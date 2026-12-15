@@ -2,7 +2,7 @@ import Foundation
 import CoreImage
 import CoreGraphics
 
-public enum RenderError: Error, Equatable { case emptyCanvas, unknownDevice(String), missingFrame(String), badScale(Int) }
+public enum RenderError: Error, Equatable { case emptyCanvas, unknownDevice(String), missingFrame(String), badScale(Double) }
 
 /// Renders a `MonkrProject` to a Core Image graph (GPU on Metal) the same way the web editor composes its
 /// DOM: background, then each scene object (screenshot masked into the screen, frame art over it, tilt,
@@ -30,20 +30,29 @@ public final class MonkrRenderer: @unchecked Sendable {
 
     // MARK: Entry point
 
-    public func render(_ p: MonkrProject, scale: Int = 1) throws -> CIImage {
-        guard (1...4).contains(scale) else { throw RenderError.badScale(scale) }
-        let W = Int(p.canvasSize.width.rounded()) * scale, H = Int(p.canvasSize.height.rounded()) * scale
+    /// `scale` is output pixels per canvas px: 1...4 for export, a fraction (down to 0.05) for previews.
+    public func render(_ p: MonkrProject, scale: Double = 1) throws -> CIImage {
+        guard (0.05...4).contains(scale) else { throw RenderError.badScale(scale) }
+        let W = Int((p.canvasSize.width * scale).rounded()), H = Int((p.canvasSize.height * scale).rounded())
         guard W > 0, H > 0 else { throw RenderError.emptyCanvas }
         let canvas = CGRect(x: 0, y: 0, width: W, height: H)
         var out = try background(p, width: W, height: H)
         for o in p.sceneObjects {
-            if let layer = try object(o, in: p, scale: Double(scale), canvasHeight: Double(H)) { out = layer.composited(over: out) }
+            if let layer = try object(o, in: p, scale: scale, canvasHeight: Double(H)) { out = layer.composited(over: out) }
         }
         if p.textBlocks.contains(where: { ($0.object?["text"]?.string ?? "").isEmpty == false }) { note("text blocks are not rendered yet") }
         return out.cropped(to: canvas)
     }
 
     func note(_ s: String) { lock.lock(); warnings.insert(s); lock.unlock() }
+
+    /// A bitmap sized for on-screen preview: the whole canvas scaled so its long edge is at most `longEdge` px.
+    public func previewImage(_ p: MonkrProject, longEdge: Double) throws -> CGImage {
+        let long = max(p.canvasSize.width, p.canvasSize.height)
+        let image = try render(p, scale: min(1, max(0.05, longEdge / max(long, 1))))
+        guard let cg = context.createCGImage(image, from: image.extent, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!) else { throw RenderError.emptyCanvas }
+        return cg
+    }
 
     // MARK: Background
 

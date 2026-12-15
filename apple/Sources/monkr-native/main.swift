@@ -55,7 +55,7 @@ if cmd == "animate" {
     let renderer = MonkrRenderer(art: DirectoryArtSource(root: URL(fileURLWithPath: artRoot)))
     let sem = DispatchSemaphore(value: 0)
     nonisolated(unsafe) var result: Result<VideoExporter.Stats, Error>?
-    Task {
+    Task.detached {
         do { result = .success(try await VideoExporter(renderer: renderer).export(proj, settings: st, to: URL(fileURLWithPath: outPath))) } catch { result = .failure(error) }
         sem.signal()
     }
