@@ -109,8 +109,31 @@ Family: Monkr is a **utility** app, so a Suite or Ultimate subscription covers i
 
 Private pieces the owner supplies at integration time (never in this MIT repo): the Suite registry entry for Monkr's bundle id (`_private/miller-suite-registry.json`, `MillerSuiteRegistry.json` bundled at build), the prices file, the ASC products and the screenshot for review.
 
+### Native-only paid features, ranked (value to a buyer vs work for us)
+
+The free web app already does stills, presets and basic video. A paid native Monkr must do things a browser tab cannot. Ranked best first (value / work, both High-Med-Low):
+
+| # | Feature | Why a browser cannot | Value | Work | Notes |
+|---|---|---|---|---|---|
+| 1 | **Batch render: every locale x every device size in one run** (folder of screenshots per locale, text swapped per locale) | needs file-system access, long jobs, GPU throughput | High | Low-Med | Reuses the renderer; the single biggest time saver for app makers. Mirrors what `update-screenshots.sh` does by hand |
+| 2 | **Xcode / Fastlane / App Store export layout** (correct sizes, `fastlane/screenshots/<locale>/` or `deliver` naming, ASC display-type names) | files on disk in the exact layout | High | Low | Writing the folder is free of risk; *uploading* to App Store Connect stays a separate step that needs the owner's typed go, never automatic |
+| 3 | **Hardware 4K / 60 fps video, HEVC, HEVC-alpha, ProRes 4444** | VideoToolbox; browser caps at ~1080p and software x264 | High | Med | Core of the app (section 3), already planned; free keeps 1080p/30 H.264 |
+| 4 | **Shortcuts / App Intents, Share and Files extensions** ("Frame this screenshot" from the share sheet, Photos, Files, automations) | OS integration | Med-High | Low-Med | App Intents are cheap once the renderer exists |
+| 5 | **Drag-in / live capture from Simulator and connected devices** (Mac: `simctl io screenshot`, device capture) | process and device access | Med-High | Low-Med | Mac only; capture only runs when the person clicks, never in a background loop |
+| 6 | **Local background removal** (Vision foreground mask, on-device) and subject cut-outs for hero shots | on-device ML | Med-High | Low | System API, no model to ship, nothing leaves the device |
+| 7 | **Watch folders** (re-render when a screenshot file changes) | file watching | Med | Low | Mac only; pairs with 1 and 2 |
+| 8 | **Project sync via iCloud** | native containers | Med | Low (file documents in iCloud Drive) / High (CloudKit) | Choose iCloud Drive documents: nearly free, no server |
+| 9 | **Local captions** (on-device speech or text suggestions for headlines, per locale) | on-device models | Med | Med-High | Later; quality varies by language, so hold until 1-2 are shipped |
+
+Suggested paid bundle for the first release: 1, 2, 3 (4K/HEVC/alpha), 4, 6; then 5, 7, 8; 9 last. Free stays meaningful: everything in section 6 above including 1080p MP4. Nothing is gated that the web app already gives away for free except the performance-class video formats, and the web app is unchanged.
+
+### Android
+
+The owner also wants an Android edition: **Kotlin and Jetpack Compose** (no WebView), with rendering on the GPU (OpenGL ES or Vulkan through `RenderEffect`/`SurfaceTexture`) and video through `MediaCodec` hardware encoders and `MediaMuxer`. It shares the `.monkr` format, the golden images and the parity tests with Apple, and the same free/paid split. Order: Apple first (this branch), Android after the format and renderer behaviour are pinned by goldens, in its own worktree and session. Entitlement on Android goes through the shared licensing service, not Play Billing (dropped everywhere per the owner). Not started.
+
 ## 7. Plan
 
+0. Owner additions 2026-12-14: native UI on both platforms, paid features must be native-only (ranked above).
 1. **Foundation (this wave):** MonkrKit `Format` + `Model` + `Animation` + `Camera` + `Style` with tests; `.monkr` fixtures from the existing repo and `_shared` designs; CI-safe `swift test`.
 2. **Renderer:** Core Image still renderer (background, frame + masked screenshot, tilt, shadow, glow, text) with golden parity tests against web output.
 3. **Video:** `VideoExporter` (AVAssetWriter + VideoToolbox), frame loop, loop mode, HEVC/H.264/ProRes; `monkr-native animate` with the CLI flags; benchmark vs web in the Hank guest.
