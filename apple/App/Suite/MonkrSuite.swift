@@ -10,12 +10,12 @@ import MonkrKit
 // The Miller Suite layer. Built only when the MillerSuite package is linked (see project.suite.yml), so the
 // open-source build is the free tier and carries no private registry, certificate or product ids.
 //
-// Entitled means: a Miller Suite or Ultimate subscription that covers Monkr. There is no grandfathering (Monkr
-// has never been a paid app) and no standalone product yet: the owner has not set a standalone price, so none is
-// declared here. Nothing paid is ever needed for the free tier (see ExportPolicy).
+// Entitled means ANY of: Monkr's own subscription, Monkr's own lifetime unlock, or a Miller Suite / Ultimate
+// subscription that covers Monkr. There is no grandfathering (the native app has never been sold before).
+// Nothing paid is ever needed for the free tier (see ExportPolicy). Ids are in MonkrProducts; prices are StoreKit's.
 
 enum MonkrSuiteConfig {
-    static let bundleID = "com.blainemiller.Monkr"
+    static let bundleID = MonkrProducts.bundleID
     static let keychainGroup = "com.blainemiller.suite.entitlement"
     static let keychainService = "suite"
     static let cloudContainer = "iCloud.com.blainemiller.suite"
@@ -23,11 +23,18 @@ enum MonkrSuiteConfig {
     static let privacyURL = URL(string: "https://wemiller.com/privacy/")!
 }
 
-/// What Monkr contributes beyond the Suite: nothing yet (no own purchase exists).
+/// What Monkr contributes beyond the Suite: its own lifetime unlock or its own subscription.
 struct MonkrOwnEntitlement: SuiteAppEntitlement {
     var appID: String { MonkrSuiteConfig.bundleID }
-    var ownProductIDs: [String] { [] }
-    func hasOwnEntitlement() async -> Bool { false }
+    var ownProductIDs: [String] { MonkrProducts.ownIDs }
+
+    func hasOwnEntitlement() async -> Bool {
+        for await result in Transaction.currentEntitlements {
+            guard case .verified(let tx) = result, MonkrProducts.ownIDs.contains(tx.productID), tx.revocationDate == nil else { continue }
+            return true
+        }
+        return false
+    }
 }
 
 /// Refuses every chain. Used when the bundled Apple root is missing, so nothing is trusted by accident.
@@ -169,7 +176,9 @@ struct MonkrPaywallHero: View {
 
 @MainActor
 struct MonkrPaywallSheet: View {
-    @State private var model = SuitePaywallModel(bundleID: MonkrSuiteConfig.bundleID, family: .utility, ownName: "Monkr")
+    @State private var model = SuitePaywallModel(bundleID: MonkrSuiteConfig.bundleID, family: .utility,
+                                                 lifetimeProductID: MonkrProducts.lifetimeID,
+                                                 ownSubscriptionIDs: MonkrProducts.subscriptionIDs, ownName: "Monkr")
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

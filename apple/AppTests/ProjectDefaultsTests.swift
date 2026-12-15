@@ -62,3 +62,14 @@ final class AppExportTests: XCTestCase {
         XCTAssertGreaterThan(size, 1000)
     }
 }
+
+final class ProductIDTests: XCTestCase {
+    func testOwnProductIdsFollowTheBundleAndCarryNoPrices() {
+        XCTAssertEqual(MonkrProducts.bundleID, "com.blainemiller.Monkr")
+        XCTAssertEqual(Set(MonkrProducts.ownIDs), ["com.blainemiller.Monkr.lifetime", "com.blainemiller.Monkr.pro.monthly", "com.blainemiller.Monkr.pro.yearly"])
+        for id in MonkrProducts.ownIDs {
+            XCTAssertTrue(id.allSatisfy { $0.isLetter || $0.isNumber || $0 == "." || $0 == "_" }, "ASC ids allow letters, digits, dots and underscores: \(id)")
+            XCTAssertNil(id.range(of: #"\d+\.\d{2}"#, options: .regularExpression), "no price in an id")
+        }
+    }
+}
