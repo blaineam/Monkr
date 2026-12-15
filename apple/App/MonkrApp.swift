@@ -8,6 +8,12 @@ extension UTType {
 
 @main
 struct MonkrApp: App {
+    init() {
+        #if canImport(MillerSuite)
+        MonkrSuite.shared.start()
+        #endif
+    }
+
     var body: some Scene {
         DocumentGroup(newDocument: MonkrDocument()) { file in
             EditorView(document: file.$document)

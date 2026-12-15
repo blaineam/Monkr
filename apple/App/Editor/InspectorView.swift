@@ -30,6 +30,9 @@ struct InspectorView: View {
                 glowSection
             }
             animationSection
+            #if canImport(MillerSuite)
+            MonkrSuiteSection()
+            #endif
         }
         .formStyle(.grouped)
     }

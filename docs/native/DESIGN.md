@@ -154,3 +154,10 @@ Hard rules honoured: no UI/sim/e2e runs on the host (UI and browser tests go to 
 - Verified in the guest: macOS and iOS (generic device) builds succeed; MonkrKit suite and 3 app tests pass. Canvas snapshot checked visually. The inspector and export sheet are NOT visually checked (ImageRenderer cannot draw Form/Picker); they need a real window run in the guest.
 - 2 s Kern iPhone clip, H.264, 1284x2778, 60 frames: 1.65 s in the GPU-less guest (36 fps). Web baseline and on-device hardware timings still unmeasured.
 - Open: Miller Suite wiring, icon, text blocks / magic background / CSS devices in the renderer, Android.
+
+### Status, 2026-12-14 (Suite + icon)
+- Icon: `apple/Design/make-icon.swift` draws two tilted glass phones on indigo/violet with a teal rim light (Core Graphics, no assets) and writes the asset catalog (iOS 1024 + every macOS size). No yellow, gold or amber.
+- Miller Suite: `apple/App/Suite/MonkrSuite.swift`, compiled only when the MillerSuite package is linked (`#if canImport(MillerSuite)`). The open-source build (`project.yml`) is the free tier and holds no private registry, certificate or product ids. The Suite build is `project.suite.yml` via `apple/tools/gen-suite-project.sh`, which stages the private registry and Apple root into git-ignored `.suite-inputs/` and swaps in the iCloud/keychain entitlements.
+- One Suite or Ultimate subscription unlocks every optional extra (`Entitlements.apply(isPro:)`); there is no grandfathering (never a paid app) and no standalone product until a standalone price is decided. No prices in this repo.
+- Owner action needed: add `com.blainemiller.Monkr` to the private registry's utilities (not touched here). Until then a Suite build covers nothing and the free tier is unaffected.
+- Verified in the guest: open-source macOS build and tests, iOS build, and a macOS build with the package linked. The Suite iOS build, the paywall on screen and a real StoreKit purchase are not verified.

@@ -22,3 +22,20 @@ final class ProjectDefaultsTests: XCTestCase {
         XCTAssertTrue(ScreenshotLoader.dataURL(from: Data([0x89, 0x50])).hasPrefix("data:image/png"))
     }
 }
+
+@MainActor
+final class EntitlementsTests: XCTestCase {
+    func testApplyingProUnlocksEveryOptionalExtraAndRevokes() {
+        let e = Entitlements()
+        e.apply(isPro: true)
+        XCTAssertTrue(e.isPro)
+        XCTAssertTrue(e.missing(Set(ProFeature.allCases)).isEmpty)
+        e.apply(isPro: false)
+        XCTAssertFalse(e.isPro)
+        XCTAssertEqual(e.missing([.hevcVideo]), [.hevcVideo])
+    }
+
+    func testNoUpgradeButtonWithoutTheSuiteLayer() {
+        XCTAssertFalse(Entitlements().canOfferUpgrade)
+    }
+}

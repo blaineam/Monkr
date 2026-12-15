@@ -1,0 +1,205 @@
+#if canImport(MillerSuite)
+import Foundation
+import SwiftUI
+import StoreKit
+import Security
+import CryptoKit
+import MillerSuite
+import MonkrKit
+
+// The Miller Suite layer. Built only when the MillerSuite package is linked (see project.suite.yml), so the
+// open-source build is the free tier and carries no private registry, certificate or product ids.
+//
+// Entitled means: a Miller Suite or Ultimate subscription that covers Monkr. There is no grandfathering (Monkr
+// has never been a paid app) and no standalone product yet: the owner has not set a standalone price, so none is
+// declared here. Nothing paid is ever needed for the free tier (see ExportPolicy).
+
+enum MonkrSuiteConfig {
+    static let bundleID = "com.blainemiller.Monkr"
+    static let keychainGroup = "com.blainemiller.suite.entitlement"
+    static let keychainService = "suite"
+    static let cloudContainer = "iCloud.com.blainemiller.suite"
+    static let manageSubscriptionsURL = URL(string: "https://apps.apple.com/account/subscriptions")!
+    static let privacyURL = URL(string: "https://wemiller.com/privacy/")!
+}
+
+/// What Monkr contributes beyond the Suite: nothing yet (no own purchase exists).
+struct MonkrOwnEntitlement: SuiteAppEntitlement {
+    var appID: String { MonkrSuiteConfig.bundleID }
+    var ownProductIDs: [String] { [] }
+    func hasOwnEntitlement() async -> Bool { false }
+}
+
+/// Refuses every chain. Used when the bundled Apple root is missing, so nothing is trusted by accident.
+private struct MonkrDenyAllTrust: SuiteTrust {
+    func leafKey(chain: [Data], at date: Date) throws -> P256.Signing.PublicKey { throw SuiteError.untrustedChain }
+}
+
+@MainActor
+final class MonkrSuite {
+    static let shared = MonkrSuite()
+    private let access: SuiteAccess
+    private var refreshTask: Task<Void, Never>?
+    private var updatesTask: Task<Void, Never>?
+
+    private init() {
+        let trust: SuiteTrust
+        if let url = Bundle.main.url(forResource: "AppleRootCA-G3", withExtension: "cer"), let der = try? Data(contentsOf: url) {
+            trust = AppleChainTrust(rootCertificateDER: der)
+        } else {
+            trust = MonkrDenyAllTrust()
+        }
+        let catalog: SuiteCatalog
+        if let url = Bundle.main.url(forResource: "MillerSuiteRegistry", withExtension: "json"),
+           let data = try? Data(contentsOf: url), let loaded = try? SuiteCatalog(registryJSON: data) {
+            catalog = loaded
+        } else {
+            catalog = SuiteCatalog()   // registry absent: the Suite covers nothing, the free tier is unaffected
+        }
+        #if DEBUG
+        let environments: Set<SuiteEnvironment> = [.production, .sandbox, .xcode]
+        #else
+        let environments: Set<SuiteEnvironment> = [.production]
+        #endif
+        let verifier = SuiteVerifier(trust: trust, allowedBundleIDs: catalog.sellingBundleIDs.union([MonkrSuiteConfig.bundleID]),
+                                     acceptedEnvironments: environments)
+        let keychain = KeychainEntitlementStore(accessGroup: Self.keychainAccessGroup(), service: MonkrSuiteConfig.keychainService)
+        let stores: [SuiteEntitlementStore] = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+            ? [keychain]   // CKContainer traps when the container is not provisioned for the running build
+            : [keychain, CloudKitEntitlementStore(containerID: MonkrSuiteConfig.cloudContainer)]
+        access = SuiteAccess(verifier: verifier, stores: stores, own: StoreKitSuiteSource(bundleID: MonkrSuiteConfig.bundleID), catalog: catalog)
+    }
+
+    /// Call at launch: installs the paywall, listens for purchases and reads the entitlement.
+    func start() {
+        Entitlements.shared.makePaywall = { AnyView(MonkrPaywallSheet()) }
+        if updatesTask == nil {
+            updatesTask = Task { [weak self] in
+                for await update in Transaction.updates {
+                    if case .verified(let tx) = update { await tx.finish() }
+                    await self?.refresh()
+                }
+            }
+        }
+        Task { await refresh() }
+    }
+
+    func refresh() async {
+        if let refreshTask { await refreshTask.value; return }
+        let task = Task { await self.performRefresh() }
+        refreshTask = task
+        await task.value
+        refreshTask = nil
+    }
+
+    private func performRefresh() async {
+        _ = await access.refresh()
+        var pro = await access.isUnlocked(for: MonkrOwnEntitlement())
+        if !pro && Entitlements.shared.isPro, (try? await AppTransaction.shared) == nil {
+            pro = true   // offline and unreadable: keep what we knew rather than lock out someone who paid
+        }
+        Entitlements.shared.apply(isPro: pro)
+    }
+
+    /// The shared keychain group needs the team prefix, read from the app's own default group via one probe item.
+    private static func keychainAccessGroup() -> String? {
+        let base: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                   kSecAttrService as String: "MonkrSuitePrefixProbe", kSecAttrAccount as String: "probe"]
+        var query = base; query[kSecReturnAttributes as String] = true
+        var out: CFTypeRef?
+        var status = SecItemCopyMatching(query as CFDictionary, &out)
+        if status == errSecItemNotFound {
+            var add = base
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            add[kSecReturnAttributes as String] = true
+            status = SecItemAdd(add as CFDictionary, &out)
+        }
+        guard status == errSecSuccess, let attrs = out as? [String: Any],
+              let group = attrs[kSecAttrAccessGroup as String] as? String,
+              let team = group.split(separator: ".").first, !team.isEmpty else { return nil }
+        return "\(team).\(MonkrSuiteConfig.keychainGroup)"
+    }
+}
+
+// MARK: - Paywall
+
+enum MonkrPaywall {
+    /// Taken from the icon: deep indigo ground, violet accent. Every colour sits outside hue 32-68 (no yellow, gold or amber).
+    static let theme = SuiteTheme(
+        background: ["#0F0A2A", "#2A1766"], surface: "#1E1450", surfaceStroke: "#43308F",
+        accent: ["#B28CFF", "#7C4DFF"], textPrimary: "#F4F0FF", textSecondary: "#B5A9E0", onAccent: "#12062E",
+        cornerRadius: 16, surfaceStyle: .glass, motion: .full, haptics: true, titleDesign: .rounded, bodyDesign: .standard)
+
+    @MainActor static var content: SuitePaywallContent {
+        func f(_ feature: ProFeature, _ detail: String, _ symbol: String) -> SuitePaywallContent.Feature {
+            .init(title: feature.title.prefix(1).uppercased() + feature.title.dropFirst(), detail: detail, symbol: symbol)
+        }
+        return SuitePaywallContent(
+            appName: "Monkr",
+            headline: String(localized: "Monkr, with every export switched on"),
+            covers: String(localized: "Included in Ultimate and Miller Suite"),
+            features: [
+                f(.video4K, String(localized: "Render video up to 4K, encoded on the hardware encoder."), "4k.tv"),
+                f(.video60fps, String(localized: "Smooth 60 fps motion for demos and trailers."), "speedometer"),
+                f(.hevcVideo, String(localized: "Smaller files at the same quality with HEVC."), "film"),
+                f(.alphaVideo, String(localized: "Video with a transparent background for editing apps."), "square.stack.3d.up"),
+                f(.sequences, String(localized: "Chain animations into one clip."), "point.topleft.down.to.point.bottomright.curvepath"),
+            ],
+            hero: AnyViewBox(MonkrPaywallHero()),
+            termsURL: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"),
+            privacyURL: MonkrSuiteConfig.privacyURL)
+    }
+}
+
+struct MonkrPaywallHero: View {
+    var body: some View {
+        GeometryReader { geo in
+            let s = min(geo.size.width, geo.size.height)
+            ZStack {
+                RadialGradient(colors: [Color(red: 0.22, green: 0.84, blue: 0.88).opacity(0.35), .clear], center: .center, startRadius: 4, endRadius: s * 0.7)
+                Image(systemName: "iphone").font(.system(size: s * 0.62, weight: .thin)).foregroundStyle(.white.opacity(0.55)).rotationEffect(.degrees(12)).offset(x: -s * 0.2)
+                Image(systemName: "iphone").font(.system(size: s * 0.74, weight: .light)).foregroundStyle(.white).rotationEffect(.degrees(-8)).offset(x: s * 0.12)
+                    .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+@MainActor
+struct MonkrPaywallSheet: View {
+    @State private var model = SuitePaywallModel(bundleID: MonkrSuiteConfig.bundleID, family: .utility, ownName: "Monkr")
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        SuitePaywallView(model: model, content: MonkrPaywall.content, theme: MonkrPaywall.theme)
+            .task {
+                model.onPurchased = {
+                    await MonkrSuite.shared.refresh()
+                    if Entitlements.shared.isPro { dismiss() }
+                }
+            }
+    }
+}
+
+/// Inspector section "Miller Suite": status when entitled, otherwise the optional upgrade and the support note.
+struct MonkrSuiteSection: View {
+    @State private var showing = false
+    @State private var entitlements = Entitlements.shared
+
+    var body: some View {
+        Section("Miller Suite") {
+            if entitlements.isPro {
+                Label("Every Monkr export option is unlocked.", systemImage: "checkmark.seal.fill")
+                Link(destination: MonkrSuiteConfig.manageSubscriptionsURL) { Label("Manage subscription", systemImage: "creditcard") }
+            } else {
+                Button("See optional upgrade options") { showing = true }
+            }
+            Text(SuiteCopy.supportNote).font(.footnote).foregroundStyle(.secondary)
+        }
+        .sheet(isPresented: $showing) { MonkrPaywallSheet() }
+        .task { await MonkrSuite.shared.refresh() }
+    }
+}
+#endif

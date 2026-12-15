@@ -4,6 +4,8 @@ import MonkrKit
 
 struct PaidNote: View {
     let features: Set<ProFeature>
+    @State private var showing = false
+    @State private var entitlements = Entitlements.shared
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label("This option is part of an optional upgrade.", systemImage: "lock")
@@ -12,7 +14,11 @@ struct PaidNote: View {
                 .font(.footnote).foregroundStyle(.secondary)
             Text("Needs: \(features.map(\.title).sorted().formatted(.list(type: .and)))")
                 .font(.footnote).foregroundStyle(.secondary)
+            if entitlements.canOfferUpgrade {
+                Button("See upgrade options") { showing = true }.buttonStyle(.borderless)
+            }
         }
+        .sheet(isPresented: $showing) { entitlements.makePaywall?() }
     }
 }
 
