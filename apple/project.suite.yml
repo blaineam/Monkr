@@ -1,0 +1,25 @@
+# The Miller Suite build: project.yml plus the private MillerSuite package, the private registry and Apple's root.
+# The open-source build (project.yml alone) is the free tier and carries none of these.
+#
+#   MILLER_SUITE_PATH=~/Worktrees/ark-millersuite/MillerSuite \
+#   MILLER_SUITE_REGISTRY=.../_private/miller-suite-registry.json \
+#   MILLER_SUITE_ROOT_CERT=.../AppleRootCA-G3.cer \
+#   apple/tools/gen-suite-project.sh
+include:
+  - project.yml
+packages:
+  MillerSuite:
+    path: ${MILLER_SUITE_PATH}
+targets:
+  Monkr:
+    dependencies:
+      - package: MillerSuite
+    sources:
+      # Copied here, under the names the app looks up, by tools/gen-suite-project.sh (git-ignored).
+      - path: .suite-inputs/MillerSuiteRegistry.json
+        buildPhase: resources
+      - path: .suite-inputs/AppleRootCA-G3.cer
+        buildPhase: resources
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: App/Resources/MonkrSuite.entitlements

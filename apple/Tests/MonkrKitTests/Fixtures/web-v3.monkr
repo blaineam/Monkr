@@ -1,0 +1,73 @@
+{
+  "version": 3,
+  "background": {
+    "type": "gradient",
+    "solidColor": "#16161A",
+    "gradientCss": "radial-gradient(circle at 22% 16%, rgba(200,68,42,0.28) 0%, transparent 52%), radial-gradient(circle at 82% 30%, rgba(53,196,181,0.16) 0%, transparent 50%), radial-gradient(circle at 50% 88%, rgba(245,241,232,0.10) 0%, transparent 55%), linear-gradient(165deg, #2B2B33 0%, #1A1A20 55%, #101014 100%)",
+    "gradientName": "Ink",
+    "imageUrl": ""
+  },
+  "canvasSize": {
+    "width": 1398,
+    "height": 2034,
+    "presetName": "iPhone Duo cover"
+  },
+  "padding": 0,
+  "exportConfig": {
+    "scale": 1,
+    "format": "png"
+  },
+  "textOverlay": {
+    "enabled": false,
+    "text": "Kern",
+    "fontSize": 48,
+    "color": "#F5F1E8",
+    "position": "above",
+    "fontWeight": 600,
+    "fontFamily": "Inter",
+    "textAlign": "center",
+    "letterSpacing": -0.5,
+    "lineHeight": 1.2,
+    "x": 60,
+    "y": 40,
+    "tiltX": 0,
+    "tiltY": 0,
+    "rotation": 0,
+    "shadow": {
+      "enabled": false,
+      "color": "rgba(0, 0, 0, 0.5)",
+      "blur": 10,
+      "offsetX": 0,
+      "offsetY": 4
+    },
+    "arcDegrees": 0,
+    "pathType": "arc"
+  },
+  "textBlocks": [],
+  "sceneObjects": [
+    {
+      "id": "obj-1",
+      "deviceId": "iphone-duo-outer-closed",
+      "deviceColorId": "night-sky",
+      "screenshotUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+      "screenshotFile": null,
+      "extraScreenshots": [
+        {
+          "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+          "file": null
+        }
+      ],
+      "x": 50,
+      "y": 50,
+      "scale": 2.15,
+      "rotation": 0
+    }
+  ],
+  "futureWebField": {
+    "keep": [
+      1,
+      2,
+      "me"
+    ]
+  }
+}

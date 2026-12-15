@@ -1,0 +1,82 @@
+name: Monkr
+options:
+  bundleIdPrefix: com.blainemiller
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+    ARCHS: arm64
+    EXCLUDED_ARCHS: x86_64
+packages:
+  MonkrKit:
+    path: .
+targets:
+  Monkr:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: App
+        excludes: ["Resources/Monkr.entitlements"]
+      # The device frame art ships as a folder reference, read through BundleArtSource.
+      - path: ../static/devices
+        type: folder
+        buildPhase: resources
+        name: devices
+    dependencies:
+      - package: MonkrKit
+    info:
+      path: App/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Monkr
+        UILaunchScreen: {}
+        UISupportsDocumentBrowser: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Monkr Project
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.blainemiller.monkr.project]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.blainemiller.monkr.project
+            UTTypeDescription: Monkr Project
+            UTTypeConformsTo: [public.json, public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [monkr]
+        NSPhotoLibraryUsageDescription: Monkr reads the screenshots you pick so it can frame them. Nothing leaves your device.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.blainemiller.Monkr
+        SWIFT_VERSION: "5.0"            # app target only: SwiftUI undo/binding closures; MonkrKit stays Swift 6
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: App/Resources/Monkr.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SDKROOT: auto
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator macosx"
+  MonkrAppTests:
+    type: bundle.unit-test
+    supportedDestinations: [iOS, macOS]
+    sources: [AppTests]
+    dependencies:
+      - target: Monkr
+      - package: MonkrKit
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        "TEST_HOST[sdk=macosx*]": "$(BUILT_PRODUCTS_DIR)/Monkr.app/Contents/MacOS/Monkr"
+        "TEST_HOST[sdk=iphone*]": "$(BUILT_PRODUCTS_DIR)/Monkr.app/Monkr"
+schemes:
+  Monkr:
+    build:
+      targets: { Monkr: all }
+    test:
+      targets: [MonkrAppTests]
