@@ -39,3 +39,26 @@ final class EntitlementsTests: XCTestCase {
         XCTAssertFalse(Entitlements().canOfferUpgrade)
     }
 }
+
+@MainActor
+final class AppExportTests: XCTestCase {
+    func testTheAppsRendererWritesAPNGAndAShortFreeClip() async throws {
+        let model = EditorModel()
+        XCTAssertFalse(model.artMissing, "device art must ship inside the app bundle")
+        var project = MonkrDocument().project
+        project.canvasSize = .init(width: 400, height: 800)
+
+        let png = try StillExporter(renderer: model.renderer).data(project, format: .png, scale: 1)
+        XCTAssertGreaterThan(png.count, 1000)
+
+        var s = VideoExporter.Settings()
+        s.fps = 24; s.durationMs = 500; s.scale = ExportPolicy.fitScale(for: project.canvasSize)
+        s.steps = [.init(preset: "float", start: 0, end: 500)]
+        XCTAssertTrue(ExportPolicy.required(for: s, canvas: project.canvasSize).isEmpty, "a default clip must be free")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("monkr-app-test-\(UUID().uuidString).mp4")
+        defer { try? FileManager.default.removeItem(at: url) }
+        _ = try await VideoExporter(renderer: model.renderer).export(project, settings: s, to: url) { _ in }
+        let size = (try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
+        XCTAssertGreaterThan(size, 1000)
+    }
+}

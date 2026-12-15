@@ -46,7 +46,7 @@ if cmd == "animate" {
     guard let path, let outPath else { fail("usage: monkr-native animate <project.monkr> --out <clip.mp4>") }
     guard let proj = try? MonkrProject(data: try Data(contentsOf: URL(fileURLWithPath: path))) else { fail("Cannot read \(path)") }
     var st = VideoExporter.Settings()
-    st.codec = codec; st.scale = sc; st.repeatCount = rep; st.relative = rel
+    st.codec = codec; st.scale = Double(sc); st.repeatCount = rep; st.relative = rel
     st.durationMs = dur ?? 3000; st.fps = fps ?? 30
     guard let spec = seq else { fail("No animation: pass --sequence") }
     do { st.steps = try Animation.parseSequence(spec, duration: st.durationMs) } catch { fail("Bad --sequence: \(error)") }

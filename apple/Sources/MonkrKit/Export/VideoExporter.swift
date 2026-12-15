@@ -32,8 +32,8 @@ public final class VideoExporter: @unchecked Sendable {
         public var codec: VideoCodec = .h264
         public var fps: Int = 30
         public var durationMs: Double = 3000
-        /// Output pixel scale over the canvas size (1...3).
-        public var scale: Int = 1
+        /// Output pixel scale over the canvas size: 1...3, or below 1 to shrink a large canvas (for example to fit 1080p).
+        public var scale: Double = 1
         public var steps: [Animation.Step] = []
         public var relative = false
         /// Times the whole clip is written back to back (the web "loop" writes it twice).
@@ -55,14 +55,14 @@ public final class VideoExporter: @unchecked Sendable {
 
     public func export(_ project: MonkrProject, settings s: Settings, to url: URL,
                        fileType: AVFileType? = nil, progress: (@Sendable (Double) -> Void)? = nil) async throws -> Stats {
-        guard s.fps > 0, s.fps <= 120, s.durationMs > 0, (1...3).contains(s.scale), s.repeatCount >= 1 else { throw VideoExportError.badSettings("fps/duration/scale/repeat out of range") }
+        guard s.fps > 0, s.fps <= 120, s.durationMs > 0, (0.05...3).contains(s.scale), s.repeatCount >= 1 else { throw VideoExportError.badSettings("fps/duration/scale/repeat out of range") }
         guard !project.sceneObjects.isEmpty else { throw VideoExportError.badSettings("project has no scene objects") }
         let tracks = try Animation.sequenceTracks(s.steps, objectIDs: project.sceneObjects.map(\.id))
         let clipFrames = Int((s.durationMs / 1000 * Double(s.fps)).rounded())
         guard clipFrames > 0 else { throw VideoExportError.badSettings("clip has no frames") }
 
         // Encoders want even dimensions; the canvas is padded by repeating its edge pixel.
-        let w0 = Int(project.canvasSize.width.rounded()) * s.scale, h0 = Int(project.canvasSize.height.rounded()) * s.scale
+        let w0 = Int((project.canvasSize.width * s.scale).rounded()), h0 = Int((project.canvasSize.height * s.scale).rounded())
         let W = w0 + (w0 % 2), H = h0 + (h0 % 2)
         try? FileManager.default.removeItem(at: url)
 
@@ -107,7 +107,7 @@ public final class VideoExporter: @unchecked Sendable {
             let i = n % clipFrames
             var frame = project
             if !tracks.isEmpty { frame.sceneObjects = Animation.apply(tracks: tracks, to: project.sceneObjects, at: Double(i) * 1000 / Double(s.fps), relative: s.relative) }
-            var image = try renderer.render(frame, scale: Double(s.scale))
+            var image = try renderer.render(frame, scale: s.scale)
             if W != w0 || H != h0 { image = image.clampedToExtent().cropped(to: bounds) }
             if !s.codec.hasAlpha { image = image.composited(over: CIImage(color: .black).cropped(to: bounds)) }
             guard let pool = adaptor.pixelBufferPool else { throw VideoExportError.writerFailed("no pixel buffer pool") }

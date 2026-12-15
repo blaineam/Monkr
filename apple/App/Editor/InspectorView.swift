@@ -20,12 +20,14 @@ struct InspectorView: View {
 
     var body: some View {
         Form {
-            canvasSection
-            backgroundSection
             devicesSection
             if object != nil {
                 deviceSection
                 positionSection
+            }
+            backgroundSection
+            canvasSection
+            if object != nil {
                 shadowSection
                 glowSection
             }
@@ -63,6 +65,7 @@ struct InspectorView: View {
         LabeledContent {
             HStack {
                 Slider(value: live(kp), in: range, step: step) { editing in editing ? beginGesture() : endGesture(name) }
+                    .accessibilityLabel(Text(title))
                 Text("\(live(kp).wrappedValue, format: .number.precision(.fractionLength(0...2)))\(unit)")
                     .monospacedDigit().frame(width: 52, alignment: .trailing).foregroundStyle(.secondary)
             }
@@ -85,9 +88,9 @@ struct InspectorView: View {
             }
             LabeledContent("Pixels") {
                 HStack {
-                    TextField("Width", value: Binding(get: { project.canvasSize.width }, set: { v in commit("Change Canvas Size") { $0.canvasSize.width = max(16, min(v, 8192)); $0.canvasSize.presetName = "Custom" } }), format: .number)
+                    TextField("Width", value: Binding(get: { project.canvasSize.width }, set: { v in setCanvas(width: v, height: nil) }), format: .number)
                     Text("×")
-                    TextField("Height", value: Binding(get: { project.canvasSize.height }, set: { v in commit("Change Canvas Size") { $0.canvasSize.height = max(16, min(v, 8192)); $0.canvasSize.presetName = "Custom" } }), format: .number)
+                    TextField("Height", value: Binding(get: { project.canvasSize.height }, set: { v in setCanvas(width: nil, height: v) }), format: .number)
                 }
                 .multilineTextAlignment(.trailing).textFieldStyle(.roundedBorder).labelsHidden()
             }
@@ -95,6 +98,14 @@ struct InspectorView: View {
                 Slider(value: Binding(get: { project.padding }, set: { document.project.padding = $0 }), in: 0...300, step: 1) { editing in editing ? beginGesture() : endGesture("Change Padding") }
             }
         }
+    }
+
+    /// Typing a size switches to "Custom", but only when the number really changed (a focus change alone must not edit the file).
+    private func setCanvas(width: Double?, height: Double?) {
+        let w = width.map { max(16, min($0, 8192)) } ?? project.canvasSize.width
+        let h = height.map { max(16, min($0, 8192)) } ?? project.canvasSize.height
+        guard w != project.canvasSize.width || h != project.canvasSize.height else { return }
+        commit("Change Canvas Size") { $0.canvasSize.width = w; $0.canvasSize.height = h; $0.canvasSize.presetName = "Custom" }
     }
 
     private func categoryOrder(_ a: String, _ b: String) -> Bool {
@@ -161,7 +172,9 @@ struct InspectorView: View {
                 }
             }
             if let device = model.devices.device(id: object?.deviceId ?? ""), device.colors.count > 1 {
-                Picker("Color", selection: undoable("Change Color", \.deviceColorId)) {
+                Picker("Color", selection: Binding(
+                    get: { device.colors.contains { $0.id == object?.deviceColorId } ? (object?.deviceColorId ?? "") : (device.colors.first?.id ?? "") },
+                    set: { id in commit("Change Color") { p in if p.sceneObjects.indices.contains(index) { p.sceneObjects[index].deviceColorId = id } } })) {
                     ForEach(device.colors, id: \.id) { Text($0.name).tag($0.id) }
                 }
             }
@@ -197,6 +210,15 @@ struct InspectorView: View {
             slider("Rotate", \.rotation, -180...180, name: "Rotate Device", unit: "°")
             slider("Tilt Forward", \.tiltX, -60...60, name: "Tilt Device", unit: "°")
             slider("Tilt Sideways", \.tiltY, -60...60, name: "Tilt Device", unit: "°")
+            Button("Reset Position") {
+                let d = MonkrProject.SceneObject()
+                commit("Reset Position") { p in
+                    guard p.sceneObjects.indices.contains(index) else { return }
+                    p.sceneObjects[index].x = d.x; p.sceneObjects[index].y = d.y; p.sceneObjects[index].scale = d.scale
+                    p.sceneObjects[index].rotation = 0; p.sceneObjects[index].tiltX = 0; p.sceneObjects[index].tiltY = 0
+                }
+            }
+            .disabled(object.map { $0.x == 50 && $0.y == 50 && $0.scale == 1 && $0.rotation == 0 && $0.tiltX == 0 && $0.tiltY == 0 } ?? true)
         }
     }
 
@@ -229,7 +251,7 @@ struct InspectorView: View {
             Picker("Preset", selection: $model.presetID) {
                 ForEach(Animation.presets, id: \.id) { Text($0.name).tag($0.id) }
             }
-            Text("Press Play in the toolbar to preview. Export a video from the Export button.").font(.footnote).foregroundStyle(.secondary)
+            Text("Press Play in the toolbar to preview it here. Choose Export to save it as a video.").font(.footnote).foregroundStyle(.secondary)
         }
     }
 

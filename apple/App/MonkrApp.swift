@@ -18,6 +18,7 @@ struct MonkrApp: App {
         DocumentGroup(newDocument: MonkrDocument()) { file in
             EditorView(document: file.$document)
         }
+        .defaultSize(width: 1180, height: 820)
         .commands { EditorCommands() }
     }
 }

@@ -24,7 +24,7 @@ final class SnapshotTests: XCTestCase {
         var project = doc.project
         project.sceneObjects[0].screenshotUrl = nil
         let image = try model.renderer.previewImage(project, longEdge: 900)
-        try write("canvas", CanvasPreview(image: image, size: project.canvasSize, error: nil, artMissing: false), size: CGSize(width: 520, height: 700))
+        try write("canvas", CanvasPreview(image: image, size: project.canvasSize, error: nil, artMissing: false, needsScreenshot: true, chooseScreenshot: {}, move: { _, _ in }, resize: { _ in }, gestureEnded: {}), size: CGSize(width: 520, height: 700))
         model.selectedObjectID = project.sceneObjects[0].id
         var d = doc
         let binding = Binding(get: { d }, set: { d = $0 })

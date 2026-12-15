@@ -1,5 +1,10 @@
 import SwiftUI
 import AVFoundation
+#if canImport(AppKit)
+import AppKit
+#else
+import UIKit
+#endif
 import MonkrKit
 
 struct PaidNote: View {
@@ -45,12 +50,13 @@ struct ExportSheet: View {
     @State private var entitlements = Entitlements.shared
 
     enum Kind: Hashable { case image, video }
+    enum VideoSize: Hashable { case fit, x1, x2, x3 }
     @State private var kind = Kind.image
     @State private var stillFormat = StillFormat.png
     @State private var stillScale = 1
     @State private var codec = VideoCodec.h264
     @State private var fps = 30
-    @State private var videoScale = 1
+    @State private var videoSize = VideoSize.fit
     @State private var seconds = 4.0
     @State private var presetID = "float"
     @State private var progress: Double?
@@ -58,12 +64,33 @@ struct ExportSheet: View {
     @State private var file: ExportFile?
     @State private var exporting = false
     @State private var name = "Monkr"
+    @State private var copied = false
+
+    #if DEBUG
+    /// QA only: `-qaExportKind video -qaFPS 60` opens the video tab with 60 fps to show the locked state.
+    private func applyQAOverrides() {
+        let d = UserDefaults.standard
+        if d.string(forKey: "qaExportKind") == "video" { kind = .video }
+        if d.integer(forKey: "qaFPS") > 0 { fps = d.integer(forKey: "qaFPS") }
+    }
+    #endif
 
     private var settings: VideoExporter.Settings {
         var s = VideoExporter.Settings()
-        s.codec = codec; s.fps = fps; s.scale = videoScale; s.durationMs = seconds * 1000; s.relative = true
+        s.codec = codec; s.fps = fps; s.scale = videoScaleValue; s.durationMs = seconds * 1000; s.relative = true
         s.steps = [.init(preset: presetID, start: 0, end: seconds * 1000)]
         return s
+    }
+    private var videoScaleValue: Double {
+        switch videoSize {
+        case .fit: ExportPolicy.fitScale(for: project.canvasSize)
+        case .x1: 1
+        case .x2: 2
+        case .x3: 3
+        }
+    }
+    private var videoPixels: (Int, Int) {
+        (Int((project.canvasSize.width * videoScaleValue).rounded()), Int((project.canvasSize.height * videoScaleValue).rounded()))
     }
     private var needed: Set<ProFeature> { kind == .video ? ExportPolicy.required(for: settings, canvas: project.canvasSize) : [] }
     private var locked: Set<ProFeature> { entitlements.missing(needed) }
@@ -74,6 +101,7 @@ struct ExportSheet: View {
                 Picker("Export", selection: $kind) { Text("Image").tag(Kind.image); Text("Video").tag(Kind.video) }.pickerStyle(.segmented)
                 if kind == .image { imageOptions } else { videoOptions }
                 if !locked.isEmpty { PaidNote(features: locked) }
+                if copied { Label("Copied to the clipboard", systemImage: "checkmark.circle").font(.footnote).foregroundStyle(.secondary) }
                 if let errorText { Text(errorText).foregroundStyle(.red).font(.footnote) }
                 if let progress { ProgressView(value: progress) { Text("Rendering…") } }
             }
@@ -88,7 +116,10 @@ struct ExportSheet: View {
                 }
             }
         }
-        .frame(minWidth: 420, minHeight: 420)
+        .frame(minWidth: 420, minHeight: 380)
+        #if DEBUG
+        .onAppear { applyQAOverrides() }
+        #endif
         .fileExporter(isPresented: $exporting, document: file, contentType: contentType, defaultFilename: name) { _ in dismiss() }
     }
 
@@ -101,24 +132,42 @@ struct ExportSheet: View {
             Picker("Format", selection: $stillFormat) { Text("PNG").tag(StillFormat.png); Text("JPEG").tag(StillFormat.jpg) }
             Picker("Scale", selection: $stillScale) { Text("1×").tag(1); Text("2×").tag(2); Text("3×").tag(3) }
             Text("\(Int(project.canvasSize.width) * stillScale) × \(Int(project.canvasSize.height) * stillScale) px").font(.footnote).foregroundStyle(.secondary)
+            Button { Task { await copyImage() } } label: { Label("Copy Image", systemImage: "doc.on.doc") }
         }
     }
 
     private var videoOptions: some View {
         Section("Video") {
             Picker("Animation", selection: $presetID) { ForEach(Animation.presets, id: \.id) { Text($0.name).tag($0.id) } }
-            LabeledContent("Length") { Slider(value: $seconds, in: 1...15, step: 0.5) { Text("Length") }; Text("\(seconds, format: .number.precision(.fractionLength(1))) s").monospacedDigit() }
+            LabeledContent("Length") { Slider(value: $seconds, in: 1...15, step: 0.5) { Text("Length") }.labelsHidden(); Text("\(seconds, format: .number.precision(.fractionLength(1))) s").monospacedDigit() }
             Picker("Frame rate", selection: $fps) { Text("24").tag(24); Text("30").tag(30); Text("60").tag(60) }
-            Picker("Size", selection: $videoScale) { Text("1×").tag(1); Text("2×").tag(2); Text("3×").tag(3) }
+            Picker("Size", selection: $videoSize) {
+                Text("Fit 1080p").tag(VideoSize.fit); Text("Full size").tag(VideoSize.x1); Text("2×").tag(VideoSize.x2); Text("3×").tag(VideoSize.x3)
+            }
             Picker("Format", selection: $codec) {
                 Text("H.264 (MP4)").tag(VideoCodec.h264)
                 Text("HEVC").tag(VideoCodec.hevc)
                 Text("HEVC with transparency").tag(VideoCodec.hevcAlpha)
                 Text("ProRes 4444 with transparency").tag(VideoCodec.proRes4444)
             }
-            Text("\(Int(project.canvasSize.width) * videoScale) × \(Int(project.canvasSize.height) * videoScale) px, rendered on the GPU and encoded by the hardware encoder where available.")
+            Text("\(videoPixels.0) × \(videoPixels.1) px, rendered on the GPU and encoded by the hardware encoder where available.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
+    }
+
+    private func copyImage() async {
+        errorText = nil
+        do {
+            let r = renderer, p = project, sc = stillScale
+            let data = try await Task.detached(priority: .userInitiated) { try StillExporter(renderer: r).data(p, format: .png, scale: sc) }.value
+            #if canImport(AppKit)
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setData(data, forType: .png)
+            #else
+            if let image = UIImage(data: data) { UIPasteboard.general.image = image }
+            #endif
+            copied = true
+        } catch { errorText = String(describing: error) }
     }
 
     private func run() async {

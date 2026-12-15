@@ -9,7 +9,7 @@ public struct MonkrProject: Equatable, Sendable {
     public var canvasSize: CanvasSize
     public var padding: Double
     public var exportConfig: ExportConfig
-    /// Deprecated single text overlay and the text blocks; carried opaquely until the text renderer lands.
+    /// Deprecated single text overlay and the text blocks; kept as JSON (the renderer reads them through `TextStyle`).
     public var textOverlay: JSONValue?
     public var textBlocks: [JSONValue]
     public var sceneObjects: [SceneObject]

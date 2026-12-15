@@ -26,6 +26,8 @@ struct EditorView: View {
     @State private var importing = false
     @State private var photoItem: PhotosPickerItem?
     @State private var gestureStart: MonkrProject?
+    @State private var dragOrigin: (x: Double, y: Double, scale: Double)?
+    @FocusState private var canvasFocused: Bool
     @Environment(\.undoManager) private var undoManager
     @Environment(\.displayScale) private var displayScale
 
@@ -33,7 +35,14 @@ struct EditorView: View {
 
     var body: some View {
         GeometryReader { geo in
-            CanvasPreview(image: model.preview, size: project.canvasSize, error: model.renderError, artMissing: model.artMissing)
+            CanvasPreview(image: model.preview, size: project.canvasSize, error: model.renderError, artMissing: model.artMissing,
+                          needsScreenshot: !model.isPlaying && selectedObject?.screenshotUrl == nil,
+                          chooseScreenshot: { importing = true },
+                          move: { dx, dy in moveSelected(dxPercent: dx, dyPercent: dy) },
+                          resize: { factor in resizeSelected(by: factor) },
+                          gestureEnded: { endCanvasGesture() })
+                .focusable().focused($canvasFocused).focusEffectDisabled()
+                .defaultFocus($canvasFocused, true)
                 .dropDestination(for: URL.self) { urls, _ in
                     guard let url = urls.first, let data = try? ScreenshotLoader.dataURL(from: url) else { return false }
                     commit("Set Screenshot") { $0.sceneObjects[selectedIndex(in: $0)].screenshotUrl = data }
@@ -43,8 +52,15 @@ struct EditorView: View {
                     guard !model.isPlaying else { return }
                     await model.refreshPreview(project: project, longEdge: max(geo.size.width, geo.size.height) * displayScale)
                 }
-                .onAppear { if model.selectedObjectID == nil { model.selectedObjectID = project.sceneObjects.first?.id } }
+                .onAppear {
+                    if model.selectedObjectID == nil { model.selectedObjectID = project.sceneObjects.first?.id }
+                    #if DEBUG
+                    // QA only (compiled out of release builds): `-qaShowExport YES` opens the export sheet at launch.
+                    if UserDefaults.standard.bool(forKey: "qaShowExport") { showExport = true }
+                    #endif
+                }
         }
+        .frame(minWidth: 560, minHeight: 420)
         .inspector(isPresented: $showInspector) {
             InspectorView(document: $document, model: model, commit: commit, beginGesture: beginGesture, endGesture: endGesture, importing: $importing, photoItem: $photoItem)
                 .inspectorColumnWidth(min: 290, ideal: 330, max: 440)
@@ -76,6 +92,36 @@ struct EditorView: View {
             }
         }
         .onDisappear { model.stop() }
+    }
+
+    private var selectedObject: MonkrProject.SceneObject? {
+        let i = selectedIndex(in: project)
+        return project.sceneObjects.indices.contains(i) ? project.sceneObjects[i] : nil
+    }
+
+    // MARK: Direct manipulation on the canvas
+
+    private func moveSelected(dxPercent: Double, dyPercent: Double) {
+        let i = selectedIndex(in: document.project)
+        guard document.project.sceneObjects.indices.contains(i) else { return }
+        if dragOrigin == nil { beginGesture(); let o = document.project.sceneObjects[i]; dragOrigin = (o.x, o.y, o.scale) }
+        guard let origin = dragOrigin else { return }
+        document.project.sceneObjects[i].x = (origin.x + dxPercent).clamped(to: -20...120)
+        document.project.sceneObjects[i].y = (origin.y + dyPercent).clamped(to: -20...120)
+    }
+
+    private func resizeSelected(by factor: Double) {
+        let i = selectedIndex(in: document.project)
+        guard document.project.sceneObjects.indices.contains(i) else { return }
+        if dragOrigin == nil { beginGesture(); let o = document.project.sceneObjects[i]; dragOrigin = (o.x, o.y, o.scale) }
+        guard let origin = dragOrigin else { return }
+        document.project.sceneObjects[i].scale = (origin.scale * factor).clamped(to: 0.2...2.5)
+    }
+
+    private func endCanvasGesture() {
+        guard dragOrigin != nil else { return }
+        dragOrigin = nil
+        endGesture("Move Device")
     }
 
     private func toggleExport() { model.stop(); showExport = true }
@@ -122,32 +168,67 @@ private struct PreviewKey: Equatable {
 }
 
 /// The rendered canvas on a checkerboard (so transparency reads), fitted to the window.
+/// Drag moves the selected device; pinch (or trackpad zoom) resizes it.
 struct CanvasPreview: View {
     let image: CGImage?
     let size: MonkrProject.CanvasSize
     let error: String?
     let artMissing: Bool
+    let needsScreenshot: Bool
+    let chooseScreenshot: () -> Void
+    let move: (Double, Double) -> Void
+    let resize: (Double) -> Void
+    let gestureEnded: () -> Void
 
     var body: some View {
-        ZStack {
-            Rectangle().fill(.background.secondary)
-            if let image {
-                Image(decorative: image, scale: 1)
-                    .resizable().interpolation(.high).aspectRatio(size.width / max(size.height, 1), contentMode: .fit)
-                    .background(Checkerboard())
-                    .padding(24)
-                    .accessibilityLabel("Preview of the mockup")
-            } else {
-                ProgressView()
-            }
-            if artMissing {
-                ContentUnavailableView("Device art is missing", systemImage: "exclamationmark.triangle",
-                                       description: Text("This build was made without the device frames. Reinstall the app."))
-            } else if let error {
-                Text(error).font(.callout).foregroundStyle(.secondary).padding().background(.regularMaterial, in: .rect(cornerRadius: 8))
+        GeometryReader { geo in
+            let inset: CGFloat = 24
+            let avail = CGSize(width: max(geo.size.width - inset * 2, 1), height: max(geo.size.height - inset * 2, 1))
+            let aspect = size.width / max(size.height, 1)
+            let fitted = avail.width / avail.height > aspect ? CGSize(width: avail.height * aspect, height: avail.height) : CGSize(width: avail.width, height: avail.width / aspect)
+            ZStack {
+                Rectangle().fill(.background.secondary)
+                if let image {
+                    Image(decorative: image, scale: 1)
+                        .resizable().interpolation(.high)
+                        .frame(width: fitted.width, height: fitted.height)
+                        .background(Checkerboard())
+                        .clipShape(.rect(cornerRadius: 2))
+                        .shadow(color: .black.opacity(0.25), radius: 10, y: 3)
+                        .contentShape(Rectangle())
+                        .gesture(DragGesture(minimumDistance: 2)
+                            .onChanged { v in move(v.translation.width / fitted.width * 100, v.translation.height / fitted.height * 100) }
+                            .onEnded { _ in gestureEnded() })
+                        .simultaneousGesture(MagnifyGesture()
+                            .onChanged { resize($0.magnification) }
+                            .onEnded { _ in gestureEnded() })
+                        .accessibilityLabel("Preview of the mockup")
+                        .accessibilityHint("Drag to move the device. Use the inspector for exact values.")
+                    if needsScreenshot && !artMissing {
+                        VStack(spacing: 10) {
+                            Image(systemName: "photo.badge.arrow.down").font(.system(size: 30, weight: .light)).foregroundStyle(.secondary)
+                            Text("Drop a screenshot here").font(.headline)
+                            Button("Choose Screenshot…", action: chooseScreenshot).buttonStyle(.borderedProminent)
+                        }
+                        .padding(20)
+                        .background(.regularMaterial, in: .rect(cornerRadius: 14))
+                    }
+                } else {
+                    ProgressView()
+                }
+                if artMissing {
+                    ContentUnavailableView("Device art is missing", systemImage: "exclamationmark.triangle",
+                                           description: Text("This build was made without the device frames. Reinstall the app."))
+                } else if let error {
+                    Text(error).font(.callout).foregroundStyle(.secondary).padding().background(.regularMaterial, in: .rect(cornerRadius: 8))
+                }
             }
         }
     }
+}
+
+extension Comparable {
+    func clamped(to r: ClosedRange<Self>) -> Self { min(max(self, r.lowerBound), r.upperBound) }
 }
 
 struct Checkerboard: View {

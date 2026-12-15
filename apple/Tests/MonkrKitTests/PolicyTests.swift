@@ -23,6 +23,15 @@ struct PolicyTests {
         #expect(ExportPolicy.required(for: settings { $0.steps += [.init(preset: "rise", start: 0, end: 1000)] }, canvas: phone) == [.sequences])
     }
 
+    @Test func anyCanvasHasAFreeFitToHD() {
+        for canvas in [MonkrProject.CanvasSize(width: 1284, height: 2778), .init(width: 2880, height: 1800), .init(width: 400, height: 600), .init(width: 1920, height: 1080)] {
+            let fit = ExportPolicy.fitScale(for: canvas)
+            #expect(fit <= 1 && fit > 0)
+            #expect(ExportPolicy.required(for: settings { $0.scale = fit }, canvas: canvas).isEmpty)
+        }
+        #expect(ExportPolicy.fitScale(for: .init(width: 1284, height: 2778)) < 0.7)
+    }
+
     @Test func combinedRequirementsAccumulate() {
         let need = ExportPolicy.required(for: settings { $0.fps = 60; $0.scale = 3; $0.codec = .hevc }, canvas: phone)
         #expect(need == [.video4K, .video60fps, .hevcVideo])

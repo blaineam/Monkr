@@ -161,3 +161,11 @@ Hard rules honoured: no UI/sim/e2e runs on the host (UI and browser tests go to 
 - One Suite or Ultimate subscription unlocks every optional extra (`Entitlements.apply(isPro:)`); there is no grandfathering (never a paid app) and no standalone product until a standalone price is decided. No prices in this repo.
 - Owner action needed: add `com.blainemiller.Monkr` to the private registry's utilities (not touched here). Until then a Suite build covers nothing and the free tier is unaffected.
 - Verified in the guest: open-source macOS build and tests, iOS build, and a macOS build with the package linked. The Suite iOS build, the paywall on screen and a real StoreKit purchase are not verified.
+
+### Status, 2026-12-14 (QA pass)
+- Ran the app in a real window in the guest (macOS, screenshots reviewed): editor, inspector, empty state, export sheet (image and video tabs, locked-option note).
+- Polish: drag and pinch the device on the canvas, an empty-state prompt, sections ordered by use, Reset Position, Copy Image, accessible slider labels, a minimum window size, no stray autofocus, and opening a file no longer marks it Edited.
+- Free video now has "Fit 1080p" for any canvas (App Store sizes included); native size, 2x/3x, 60 fps, HEVC and alpha stay optional.
+- Text renderer (CoreText): blocks and the legacy overlay, above/below/custom, wrapping and max width, weight, spacing, line height, shadow, rotation, tilt, arc and wave paths. Fonts fall back to the system font when the web font is not installed (Inter is not bundled yet).
+- Tests: MonkrKit 84 passing, app 7 passing (1 snapshot skipped without a flag), web drift tests passing.
+- Debug-only QA flags (`-qaShowExport`, `-qaExportKind`, `-qaFPS`) are compiled out of release builds.

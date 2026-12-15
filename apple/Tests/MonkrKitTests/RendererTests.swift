@@ -116,12 +116,12 @@ struct RendererTests {
         #expect(throws: RenderError.badScale(9)) { try r.render(Synthetic.project(), scale: 9) }
     }
 
-    @Test func textBlocksAreReportedNotSilentlyDropped() throws {
+    @Test func magicBackgroundIsReportedNotSilentlyDowngraded() throws {
         let r = try Synthetic.renderer()
         var p = Synthetic.project()
-        p.textBlocks = [.object(["text": .string("Hello")])]
+        p.background.type = "magic"
         _ = try r.render(p)
-        #expect(r.warnings.contains { $0.contains("text") })
+        #expect(r.warnings.contains { $0.contains("magic") })
     }
 }
 
@@ -214,5 +214,80 @@ struct DiffTests {
         let d = ImageDiff.compare(a, b)
         #expect(d.over32 == 1 && d.meanAbs > 100)
         #expect(!ImageDiff.compare(a, try decode(Synthetic.solidPNG(width: 5, height: 5, RGBA(1, 0, 0)))).sameSize)
+    }
+}
+
+@Suite("Text rendering")
+struct TextTests {
+    func block(_ extra: [String: JSONValue] = [:]) -> JSONValue {
+        var o: [String: JSONValue] = ["id": .string("t"), "text": .string("Hello"), "fontSize": .number(80), "color": .string("#ffffff"),
+                                      "position": .string("custom"), "fontWeight": .number(700), "fontFamily": .string("Inter"), "x": .number(50), "y": .number(50)]
+        for (k, v) in extra { o[k] = v }
+        return .object(o)
+    }
+    func project(_ blocks: [JSONValue]) -> MonkrProject {
+        var p = Synthetic.project(); p.sceneObjects = []; p.textBlocks = blocks
+        p.background = .init(type: "solid", solidColor: "#000000"); return p
+    }
+    func lit(_ px: Pixels, _ x0: Int, _ y0: Int, _ x1: Int, _ y1: Int) -> Int {
+        var n = 0; for y in y0..<y1 { for x in x0..<x1 where px.at(x, y).r > 128 { n += 1 } }; return n
+    }
+
+    @Test func customTextLandsAtItsPosition() throws {
+        let p = project([block(["x": .number(25), "y": .number(75)])])
+        let px = try Synthetic.renderer().pixels(p)
+        let W = Int(p.canvasSize.width), H = Int(p.canvasSize.height)
+        #expect(lit(px, Int(Double(W) * 0.25) - 60, Int(Double(H) * 0.75) - 50, Int(Double(W) * 0.25) + 60, Int(Double(H) * 0.75) + 50) > 50)
+        #expect(lit(px, Int(Double(W) * 0.75) - 40, Int(Double(H) * 0.1), Int(Double(W) * 0.75) + 40, Int(Double(H) * 0.3)) == 0)
+    }
+
+    @Test func aboveAndBelowSitNearTheEdges() throws {
+        for (pos, top) in [("above", true), ("below", false)] {
+            var p = project([block(["position": .string(pos)])]); p.padding = 40
+            let px = try Synthetic.renderer().pixels(p)
+            let H = Int(p.canvasSize.height), W = Int(p.canvasSize.width)
+            let band = top ? lit(px, 0, 0, W, H / 4) : lit(px, 0, H * 3 / 4, W, H)
+            let other = top ? lit(px, 0, H / 2, W, H) : lit(px, 0, 0, W, H / 2)
+            #expect(band > 50, "\\(pos) text missing near its edge"); #expect(other == 0, "\\(pos) text leaked")
+        }
+    }
+
+    @Test func shadowAddsDarkHaloOnlyWhenEnabled() throws {
+        let sh: JSONValue = .object(["enabled": .bool(true), "color": .string("rgba(255, 0, 0, 1)"), "blur": .number(4), "offsetX": .number(0), "offsetY": .number(30)])
+        let on = try Synthetic.renderer().pixels(project([block(["shadow": sh])]))
+        let off = try Synthetic.renderer().pixels(project([block()]))
+        func red(_ px: Pixels) -> Int { var n = 0; for y in 0..<Int(px.h) { for x in 0..<Int(px.w) { let c = px.at(x, y); if c.r > 80 && c.g < 40 && c.b < 40 { n += 1 } } }; return n }
+        #expect(red(on) > 30); #expect(red(off) == 0)
+    }
+
+    @Test func arcTextRendersAndCurves() throws {
+        let straight = try Synthetic.renderer().pixels(project([block()]))
+        let arc = try Synthetic.renderer().pixels(project([block(["arcDegrees": .number(40)])]))
+        func rows(_ px: Pixels) -> Int { var r = 0; for y in 0..<Int(px.h) { if (0..<Int(px.w)).contains(where: { px.at($0, y).r > 128 }) { r += 1 } }; return r }
+        #expect(lit(arc, 0, 0, Int(arc.w), Int(arc.h)) > 50)
+        #expect(rows(arc) > rows(straight), "curved text spans more rows than a straight line")
+    }
+
+    @Test func arcPathIsContinuousAndSpansTheChord() {
+        for deg in [-80.0, -20, 5, 20, 80] {
+            let line = TextPainter.polyline(TextPainter.textPath(type: "arc", degrees: deg, width: 800))
+            #expect(line.pts.count > 8)
+            let first = line.pts.first!, last = line.pts.last!
+            #expect(abs(Double(first.x) + 400) < 1 && abs(Double(last.x) - 400) < 1, "arc \(deg) must run from -hw to +hw")
+            // every point sits at the same distance from the centre (it is a circle)
+            #expect((line.len.last ?? 0) >= 800)
+        }
+        let up = TextPainter.polyline(TextPainter.textPath(type: "arc", degrees: 20, width: 800))
+        let down = TextPainter.polyline(TextPainter.textPath(type: "arc", degrees: -20, width: 800))
+        #expect(up.pts.map(\.y).min()! < up.pts.first!.y - 10, "positive degrees bulge upward (smaller y)")
+        #expect(down.pts.map(\.y).max()! > down.pts.first!.y + 10, "negative degrees bulge downward")
+    }
+
+    @Test func legacyOverlayDrawsOnlyWithoutBlocks() throws {
+        var p = project([])
+        p.textOverlay = .object(["enabled": .bool(true), "text": .string("Hi"), "position": .string("custom"), "fontSize": .number(80), "x": .number(50), "y": .number(50)])
+        #expect(lit(try Synthetic.renderer().pixels(p), 0, 0, Int(p.canvasSize.width), Int(p.canvasSize.height)) > 50)
+        p.textBlocks = [block(["text": .string("")])]   // blocks present (even empty) suppress the overlay, as on the web
+        #expect(lit(try Synthetic.renderer().pixels(p), 0, 0, Int(p.canvasSize.width), Int(p.canvasSize.height)) == 0)
     }
 }

@@ -12,7 +12,7 @@ public final class MonkrRenderer: @unchecked Sendable {
     public let registry: DeviceRegistry
     public let art: DeviceArtSource
     public let context: CIContext
-    /// Things the renderer could not draw yet (text blocks, CSS-drawn devices): never silent.
+    /// Things the renderer could not draw yet (CSS-drawn devices, magic backgrounds): never silent.
     public private(set) var warnings: Set<String> = []
 
     private let lock = NSLock()
@@ -37,10 +37,18 @@ public final class MonkrRenderer: @unchecked Sendable {
         guard W > 0, H > 0 else { throw RenderError.emptyCanvas }
         let canvas = CGRect(x: 0, y: 0, width: W, height: H)
         var out = try background(p, width: W, height: H)
+        // Same stacking as the web canvas: text "above" sits behind the devices; "below" and "custom" text sit on top.
+        let texts = TextStyle.styles(for: p)
+        func draw(_ s: TextStyle) {
+            if let t = TextPainter.layer(s, canvasWidth: p.canvasSize.width, canvasHeight: p.canvasSize.height, padding: p.padding, scale: scale) {
+                out = t.composited(over: out)
+            }
+        }
+        for t in texts where t.position == .above { draw(t) }
         for o in p.sceneObjects {
             if let layer = try object(o, in: p, scale: scale, canvasHeight: Double(H)) { out = layer.composited(over: out) }
         }
-        if p.textBlocks.contains(where: { ($0.object?["text"]?.string ?? "").isEmpty == false }) { note("text blocks are not rendered yet") }
+        for t in texts where t.position != .above { draw(t) }
         return out.cropped(to: canvas)
     }
 
