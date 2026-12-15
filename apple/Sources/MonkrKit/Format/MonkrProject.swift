@@ -63,8 +63,8 @@ public struct MonkrProject: Equatable, Sendable {
         public var color: String
         public var opacity: Double?
         public var blur: Double, spread: Double, offsetX: Double, offsetY: Double
-        public init(enabled: Bool = true, color: String = "rgba(0,0,0,0.4)", opacity: Double? = nil,
-                    blur: Double = 60, spread: Double = 0, offsetX: Double = 0, offsetY: Double = 0) {
+        public init(enabled: Bool = true, color: String = "rgba(0, 0, 0, 0.4)", opacity: Double? = nil,
+                    blur: Double = 60, spread: Double = 0, offsetX: Double = 0, offsetY: Double = 24) {
             self.enabled = enabled; self.color = color; self.opacity = opacity
             self.blur = blur; self.spread = spread; self.offsetX = offsetX; self.offsetY = offsetY
         }
@@ -99,7 +99,7 @@ public struct MonkrProject: Equatable, Sendable {
         public var borderRadius: Double
         public var glow: Glow
         public var extras: [String: JSONValue]
-        public init(id: String = UUID().uuidString, deviceId: String = "iphone-17-pro-max", deviceColorId: String = "",
+        public init(id: String = UUID().uuidString, deviceId: String = "iphone-16-pro", deviceColorId: String = "natural-titanium",
                     screenshotUrl: String? = nil, extraScreenshots: [ExtraScreenshot] = [], x: Double = 50, y: Double = 50,
                     scale: Double = 1, rotation: Double = 0, tiltX: Double = 0, tiltY: Double = 0, shadow: Shadow = .init(),
                     frameStyle: String = "default", bodyDepth: Double? = nil, borderRadius: Double = 16,
@@ -183,13 +183,13 @@ extension MonkrProject.SceneObject {
     init(_ d: [String: JSONValue]) {
         let s = d.obj("shadow"), g = d.obj("glow")
         self.init(
-            id: d.string("id", UUID().uuidString), deviceId: d.string("deviceId", "iphone-17-pro-max"),
-            deviceColorId: d.string("deviceColorId", ""), screenshotUrl: d.optString("screenshotUrl"),
+            id: d.string("id", UUID().uuidString), deviceId: d.string("deviceId", "iphone-16-pro"),
+            deviceColorId: d.string("deviceColorId", "natural-titanium"), screenshotUrl: d.optString("screenshotUrl"),
             extraScreenshots: (d["extraScreenshots"]?.array ?? []).compactMap { $0.object?.optString("url") }.filter { !$0.isEmpty }.map { .init(url: $0) },
             x: d.double("x", 50), y: d.double("y", 50), scale: d.double("scale", 1), rotation: d.double("rotation", 0),
             tiltX: d.double("tiltX", 0), tiltY: d.double("tiltY", 0),
-            shadow: .init(enabled: s.bool("enabled", true), color: s.string("color", "rgba(0,0,0,0.4)"), opacity: s["opacity"]?.double,
-                          blur: s.double("blur", 60), spread: s.double("spread", 0), offsetX: s.double("offsetX", 0), offsetY: s.double("offsetY", 0)),
+            shadow: .init(enabled: s.bool("enabled", true), color: s.string("color", "rgba(0, 0, 0, 0.4)"), opacity: s["opacity"]?.double,
+                          blur: s.double("blur", 60), spread: s.double("spread", 0), offsetX: s.double("offsetX", 0), offsetY: s.double("offsetY", 24)),
             frameStyle: d.string("frameStyle", "default"), bodyDepth: d["bodyDepth"]?.double, borderRadius: d.double("borderRadius", 16),
             glow: .init(enabled: g.bool("enabled", false), color: g.string("color", "rgba(255,255,255,0.6)"), blur: g.double("blur", 20), spread: g.double("spread", 2)),
             extras: d.without(Self.ownKeys))

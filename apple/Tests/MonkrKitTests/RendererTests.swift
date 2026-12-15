@@ -166,3 +166,53 @@ struct ExportTests {
         #expect(StillExporter.trimTransparent(img)?.width == 4)
     }
 }
+
+@Suite("Batch render (monkr render parity)")
+struct BatchTests {
+    @Test func oneImagePerScreenshotInOrder() throws {
+        let r = try Synthetic.renderer()
+        let red = Synthetic.dataURL(Synthetic.solidPNG(width: 50, height: 100, RGBA(1, 0, 0)))
+        let green = Synthetic.dataURL(Synthetic.solidPNG(width: 50, height: 100, RGBA(0, 1, 0)))
+        let out = try BatchRender(renderer: r).render(Synthetic.project(), screenshots: [red, green])
+        #expect(out.count == 2 && out.map(\.index) == [0, 1])
+        #expect(Pixels(try decode(out[0].data)).at(200, 400).r > 240)
+        #expect(Pixels(try decode(out[1].data)).at(200, 400).g > 240)
+    }
+
+    @Test func noScreenshotsRendersThePrimaryThenExtras() throws {
+        var p = Synthetic.project()
+        p.sceneObjects[0].extraScreenshots = [.init(url: Synthetic.dataURL(Synthetic.solidPNG(width: 10, height: 20, RGBA(0, 0, 1))))]
+        let out = try BatchRender(renderer: try Synthetic.renderer()).render(p, screenshots: [])
+        #expect(out.count == 2)
+    }
+
+    @Test func overridesWinOverTheProjectsExportConfig() throws {
+        var p = Synthetic.project(); p.exportConfig = .init(scale: 1, format: "png")
+        let out = try BatchRender(renderer: try Synthetic.renderer()).render(p, screenshots: [], options: .init(format: .jpg, scale: 2))
+        let img = try decode(out[0].data)
+        #expect(out[0].format == .jpg && img.width == 800)
+    }
+
+    @Test func emptyProjectIsRejected() throws {
+        var p = Synthetic.project(); p.sceneObjects = []
+        #expect(throws: BatchRender.BatchError.noSceneObjects) { try BatchRender(renderer: try Synthetic.renderer()).render(p, screenshots: []) }
+    }
+
+    @Test func defaultProjectMatchesTheJSCLI() {
+        let p = BatchRender.defaultProject(device: nil, color: nil, canvas: "1290x2796")
+        #expect(p.canvasSize.width == 1290 && p.sceneObjects[0].deviceId == "iphone-17-pro-max" && p.padding == 60)
+        #expect(p.sceneObjects[0].shadow.blur == 60)
+    }
+}
+
+@Suite("Image diff")
+struct DiffTests {
+    @Test func identicalAndDifferent() throws {
+        let a = try decode(Synthetic.solidPNG(width: 10, height: 10, RGBA(1, 0, 0)))
+        let b = try decode(Synthetic.solidPNG(width: 10, height: 10, RGBA(0, 0, 1)))
+        #expect(ImageDiff.compare(a, a).meanAbs == 0)
+        let d = ImageDiff.compare(a, b)
+        #expect(d.over32 == 1 && d.meanAbs > 100)
+        #expect(!ImageDiff.compare(a, try decode(Synthetic.solidPNG(width: 5, height: 5, RGBA(1, 0, 0)))).sameSize)
+    }
+}

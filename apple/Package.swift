@@ -7,9 +7,10 @@ import PackageDescription
 let package = Package(
     name: "MonkrKit",
     platforms: [.macOS(.v14), .iOS(.v17)],
-    products: [.library(name: "MonkrKit", targets: ["MonkrKit"])],
+    products: [.library(name: "MonkrKit", targets: ["MonkrKit"]), .executable(name: "monkr-native", targets: ["monkr-native"])],
     targets: [
         .target(name: "MonkrKit", resources: [.process("Resources")]),
+        .executableTarget(name: "monkr-native", dependencies: ["MonkrKit"]),
         .testTarget(name: "MonkrKitTests", dependencies: ["MonkrKit"], resources: [.copy("Fixtures")]),
     ]
 )
