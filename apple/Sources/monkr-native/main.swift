@@ -2,6 +2,9 @@ import Foundation
 import MonkrKit
 
 // monkr-native: the command-line twin of `monkr render` (bin/monkr.mjs), using the native renderer.
+//   monkr-native animate <project.monkr> --out <clip.mp4|.mov> [--sequence "rise@0:1400,float@1400:7000"]
+//                        [--duration ms] [--fps n] [--relative] [--scale 1|2|3] [--codec h264|hevc|hevc-alpha|prores4444] [--repeat n] [--art dir]
+//   monkr-native compare <a.png> <b.png>
 //   monkr-native render <project.monkr> --out <dir> [--screenshots <files|dirs>...] [--save]
 //                       [--format png|jpg] [--scale 1|2|3] [--trim|--no-trim]
 //                       [--device <id>] [--color <id>] [--canvas WxH] [--art <static/devices dir>]
@@ -20,6 +23,52 @@ monkr-native render <project.monkr> --out <dir> [options]
 
 var args = Array(CommandLine.arguments.dropFirst())
 let cmd = args.first
+if cmd == "animate" {
+    var path: String?, outPath: String?, seq: String?, dur: Double?, fps: Int?, rel = false, sc = 1, codec = VideoCodec.h264, rep = 1, art: String?
+    var j = 1
+    while j < args.count {
+        let t = args[j]
+        func v() -> String { j += 1; guard j < args.count else { fail("\(t) needs a value") }; return args[j] }
+        switch t {
+        case "--out": outPath = v()
+        case "--sequence": seq = v()
+        case "--duration": dur = Double(v())
+        case "--fps": fps = Int(v())
+        case "--relative": rel = true
+        case "--scale": sc = Int(v()) ?? 1
+        case "--codec": guard let c = VideoCodec(rawValue: v()) else { fail("--codec is h264, hevc, hevc-alpha or prores4444") }; codec = c
+        case "--repeat": rep = Int(v()) ?? 1
+        case "--art": art = v()
+        default: if t.hasPrefix("--") { fail("Unknown option: \(t)") } else { path = t }
+        }
+        j += 1
+    }
+    guard let path, let outPath else { fail("usage: monkr-native animate <project.monkr> --out <clip.mp4>") }
+    guard let proj = try? MonkrProject(data: try Data(contentsOf: URL(fileURLWithPath: path))) else { fail("Cannot read \(path)") }
+    var st = VideoExporter.Settings()
+    st.codec = codec; st.scale = sc; st.repeatCount = rep; st.relative = rel
+    st.durationMs = dur ?? 3000; st.fps = fps ?? 30
+    guard let spec = seq else { fail("No animation: pass --sequence") }
+    do { st.steps = try Animation.parseSequence(spec, duration: st.durationMs) } catch { fail("Bad --sequence: \(error)") }
+    let artRoot = art ?? ProcessInfo.processInfo.environment["MONKR_ART"] ?? "static/devices"
+    guard FileManager.default.fileExists(atPath: artRoot) else { fail("Device art not found at \(artRoot) (use --art or MONKR_ART)") }
+    let renderer = MonkrRenderer(art: DirectoryArtSource(root: URL(fileURLWithPath: artRoot)))
+    let sem = DispatchSemaphore(value: 0)
+    nonisolated(unsafe) var result: Result<VideoExporter.Stats, Error>?
+    Task {
+        do { result = .success(try await VideoExporter(renderer: renderer).export(proj, settings: st, to: URL(fileURLWithPath: outPath))) } catch { result = .failure(error) }
+        sem.signal()
+    }
+    sem.wait()
+    switch result! {
+    case .success(let s):
+        log(String(format: "✓ Wrote %@: %d frames %dx%d in %.2f s (%.1f fps; render %.1f ms/frame, waiting on encoder %.2f s, %.1f MB)",
+                   outPath, s.frames, s.width, s.height, s.wallSeconds, s.framesPerSecond, s.renderSeconds / Double(s.frames) * 1000, s.waitSeconds, Double(s.bytes) / 1e6))
+        for w in renderer.warnings.sorted() { log("  note: \(w)") }
+        exit(0)
+    case .failure(let e): fail("\(e)")
+    }
+}
 if cmd == "compare" {
     guard args.count == 3, let a = ImageDiff.load(URL(fileURLWithPath: args[1])), let b = ImageDiff.load(URL(fileURLWithPath: args[2])) else { fail("usage: monkr-native compare <a.png> <b.png>") }
     let r = ImageDiff.compare(a, b)

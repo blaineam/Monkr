@@ -131,6 +131,12 @@ Suggested paid bundle for the first release: 1, 2, 3 (4K/HEVC/alpha), 4, 6; then
 
 The owner also wants an Android edition: **Kotlin and Jetpack Compose** (no WebView), with rendering on the GPU (OpenGL ES or Vulkan through `RenderEffect`/`SurfaceTexture`) and video through `MediaCodec` hardware encoders and `MediaMuxer`. It shares the `.monkr` format, the golden images and the parity tests with Apple, and the same free/paid split. Order: Apple first (this branch), Android after the format and renderer behaviour are pinned by goldens, in its own worktree and session. Entitlement on Android goes through the shared licensing service, not Play Billing (dropped everywhere per the owner). Not started.
 
+## 6b. Status log
+
+- 2026-12-14: `MonkrKit` has the `.monkr` codec, animation/camera ports, device registry export (drift-checked by `npm test`), CSS colour and gradient parser, SVG screen masks, a Core Image still renderer, PNG/JPEG/trim export, `BatchRender` (the `monkr render` equivalent), `ImageDiff`, and an `AVAssetWriter` video exporter (H.264, HEVC, HEVC-alpha, ProRes 4444). 71 tests, all run in the soren27 guest.
+- Parity so far: the real Kern iPad project rendered natively vs a web render from the same minute (older web build with no shadow): mean difference 0.74/255 with shadow off, 1.8% of pixels differ by more than 8 levels (edges of resampled text), 0.6% by more than 32. The web golden is from an older Monkr build, so a fresh web render (Hank guest or CI) is still needed before the shadow can be compared.
+- Not yet rendered: text blocks, magic background, CSS-drawn devices (TV, browser), iPhone body-depth extrusion. Each is reported by `renderer.warnings` rather than dropped silently.
+
 ## 7. Plan
 
 0. Owner additions 2026-12-14: native UI on both platforms, paid features must be native-only (ranked above).
