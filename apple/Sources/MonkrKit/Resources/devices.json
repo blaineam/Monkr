@@ -1,0 +1,1372 @@
+{
+ "devices": [
+  {
+   "id": "studio-display",
+   "name": "Studio Display",
+   "category": "other",
+   "slug": "studio-display",
+   "pngW": 5400,
+   "pngH": 4160,
+   "svgW": 5120,
+   "svgH": 2880,
+   "year": 2026,
+   "screenLeft": 2.593,
+   "screenTop": 3.365,
+   "colors": [
+    {
+     "id": "2026-on-dark-background",
+     "name": "2026 On Dark Background",
+     "slug": "2026-on-dark-background"
+    },
+    {
+     "id": "2026-on-light-background",
+     "name": "2026 On Light Background",
+     "slug": "2026-on-light-background"
+    },
+    {
+     "id": "xdr-2026-on-dark-background",
+     "name": "XDR 2026 On Dark Background",
+     "slug": "xdr-2026-on-dark-background"
+    },
+    {
+     "id": "xdr-2026-on-light-background",
+     "name": "XDR 2026 On Light Background",
+     "slug": "xdr-2026-on-light-background"
+    }
+   ]
+  },
+  {
+   "id": "imac-m4-24",
+   "name": "iMac M4 24-inch",
+   "category": "laptop",
+   "slug": "imac-m4-24",
+   "pngW": 4760,
+   "pngH": 4050,
+   "svgW": 4480,
+   "svgH": 2520,
+   "year": 2026,
+   "screenLeft": 2.941,
+   "screenTop": 3.704,
+   "colors": [
+    {
+     "id": "blue",
+     "name": "Blue",
+     "slug": "blue"
+    },
+    {
+     "id": "green",
+     "name": "Green",
+     "slug": "green"
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "slug": "orange"
+    },
+    {
+     "id": "pink",
+     "name": "Pink",
+     "slug": "pink"
+    },
+    {
+     "id": "purple",
+     "name": "Purple",
+     "slug": "purple"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    },
+    {
+     "id": "yellow",
+     "name": "Yellow",
+     "slug": "yellow"
+    }
+   ]
+  },
+  {
+   "id": "ipad-pro-m5-13",
+   "name": "iPad Pro (M5) 13\"",
+   "category": "tablet",
+   "slug": "ipad-pro-m5-13",
+   "pngW": 2300,
+   "pngH": 3000,
+   "svgW": 2064,
+   "svgH": 2752,
+   "year": 2026,
+   "screenLeft": 5.13,
+   "screenTop": 4.133,
+   "colors": [
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    },
+    {
+     "id": "space-black",
+     "name": "Space Black",
+     "slug": "space-black"
+    }
+   ]
+  },
+  {
+   "id": "ipad-pro-m5-11",
+   "name": "iPad Pro (M5) 11\"",
+   "category": "tablet",
+   "slug": "ipad-pro-m5-11",
+   "pngW": 1880,
+   "pngH": 2640,
+   "svgW": 1668,
+   "svgH": 2420,
+   "year": 2026,
+   "screenLeft": 5.638,
+   "screenTop": 4.167,
+   "colors": [
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    },
+    {
+     "id": "space-black",
+     "name": "Space Black",
+     "slug": "space-black"
+    }
+   ]
+  },
+  {
+   "id": "iphone-18-pro-max",
+   "name": "iPhone 18 Pro Max",
+   "category": "phone",
+   "slug": "iphone-18-pro-max",
+   "pngW": 1470,
+   "pngH": 3000,
+   "svgW": 1320,
+   "svgH": 2868,
+   "year": 2026,
+   "screenLeft": 5.102,
+   "screenTop": 2.2,
+   "colors": [
+    {
+     "id": "black",
+     "name": "Black",
+     "slug": "black"
+    },
+    {
+     "id": "burgundy",
+     "name": "Burgundy",
+     "slug": "burgundy"
+    },
+    {
+     "id": "glacier",
+     "name": "Glacier",
+     "slug": "glacier"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    }
+   ]
+  },
+  {
+   "id": "macbook-neo",
+   "name": "MacBook Neo",
+   "category": "laptop",
+   "slug": "macbook-neo",
+   "pngW": 3220,
+   "pngH": 2100,
+   "svgW": 2408,
+   "svgH": 1506,
+   "year": 2026,
+   "screenLeft": 12.609,
+   "screenTop": 14.143,
+   "colors": [
+    {
+     "id": "blush",
+     "name": "Blush",
+     "slug": "blush"
+    },
+    {
+     "id": "citrus",
+     "name": "Citrus",
+     "slug": "citrus"
+    },
+    {
+     "id": "indigo",
+     "name": "Indigo",
+     "slug": "indigo"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    }
+   ]
+  },
+  {
+   "id": "iphone-18-pro",
+   "name": "iPhone 18 Pro",
+   "category": "phone",
+   "slug": "iphone-18-pro",
+   "pngW": 1350,
+   "pngH": 2760,
+   "svgW": 1206,
+   "svgH": 2622,
+   "year": 2026,
+   "screenLeft": 5.333,
+   "screenTop": 2.5,
+   "colors": [
+    {
+     "id": "black",
+     "name": "Black",
+     "slug": "black"
+    },
+    {
+     "id": "burgundy",
+     "name": "Burgundy",
+     "slug": "burgundy"
+    },
+    {
+     "id": "glacier",
+     "name": "Glacier",
+     "slug": "glacier"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    }
+   ]
+  },
+  {
+   "id": "iphone-duo-inner-open",
+   "name": "iPhone Duo Inner Open",
+   "category": "phone",
+   "slug": "iphone-duo-inner-open",
+   "pngW": 2247,
+   "pngH": 3093,
+   "svgW": 2007,
+   "svgH": 2853,
+   "year": 2026,
+   "screenLeft": 5.34,
+   "screenTop": 3.88,
+   "colors": [
+    {
+     "id": "night-sky",
+     "name": "Night Sky",
+     "slug": "night-sky"
+    },
+    {
+     "id": "star-white",
+     "name": "Star White",
+     "slug": "star-white"
+    }
+   ]
+  },
+  {
+   "id": "iphone-duo-outer-closed",
+   "name": "iPhone Duo Outer Closed",
+   "category": "phone",
+   "slug": "iphone-duo-outer-closed",
+   "pngW": 1574,
+   "pngH": 2194,
+   "svgW": 1398,
+   "svgH": 2034,
+   "year": 2026,
+   "screenLeft": 5.591,
+   "screenTop": 3.646,
+   "colors": [
+    {
+     "id": "night-sky",
+     "name": "Night Sky",
+     "slug": "night-sky"
+    },
+    {
+     "id": "star-white",
+     "name": "Star White",
+     "slug": "star-white"
+    }
+   ]
+  },
+  {
+   "id": "iphone-duo-outer-open",
+   "name": "iPhone Duo Outer Open",
+   "category": "phone",
+   "slug": "iphone-duo-outer-open",
+   "pngW": 3056,
+   "pngH": 2194,
+   "svgW": 1398,
+   "svgH": 2034,
+   "year": 2026,
+   "screenLeft": 51.374,
+   "screenTop": 3.646,
+   "colors": [
+    {
+     "id": "night-sky",
+     "name": "Night Sky",
+     "slug": "night-sky"
+    },
+    {
+     "id": "star-white",
+     "name": "Star White",
+     "slug": "star-white"
+    }
+   ]
+  },
+  {
+   "id": "iphone-17-pro-max",
+   "name": "iPhone 17 Pro Max",
+   "category": "phone",
+   "slug": "iphone-17-pro-max",
+   "pngW": 1650,
+   "pngH": 3585,
+   "svgW": 1320,
+   "svgH": 2869,
+   "year": 2025,
+   "colors": [
+    {
+     "id": "cosmic-orange",
+     "name": "Cosmic Orange",
+     "slug": "cosmic-orange"
+    },
+    {
+     "id": "deep-blue",
+     "name": "Deep Blue",
+     "slug": "deep-blue"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    }
+   ]
+  },
+  {
+   "id": "iphone-17-pro",
+   "name": "iPhone 17 Pro",
+   "category": "phone",
+   "slug": "iphone-17-pro",
+   "pngW": 1508,
+   "pngH": 3278,
+   "svgW": 1206,
+   "svgH": 2623,
+   "year": 2025,
+   "colors": [
+    {
+     "id": "cosmic-orange",
+     "name": "Cosmic Orange",
+     "slug": "cosmic-orange"
+    },
+    {
+     "id": "deep-blue",
+     "name": "Deep Blue",
+     "slug": "deep-blue"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    }
+   ]
+  },
+  {
+   "id": "iphone-17-air",
+   "name": "iPhone 17 Air",
+   "category": "phone",
+   "slug": "iphone-17-air",
+   "pngW": 1575,
+   "pngH": 3420,
+   "svgW": 1260,
+   "svgH": 2736,
+   "year": 2025,
+   "colors": [
+    {
+     "id": "cloud-white",
+     "name": "Cloud White",
+     "slug": "cloud-white"
+    },
+    {
+     "id": "light-gold",
+     "name": "Light Gold",
+     "slug": "light-gold"
+    },
+    {
+     "id": "sky-blue",
+     "name": "Sky Blue",
+     "slug": "sky-blue"
+    },
+    {
+     "id": "space-black",
+     "name": "Space Black",
+     "slug": "space-black"
+    }
+   ]
+  },
+  {
+   "id": "iphone-17",
+   "name": "iPhone 17",
+   "category": "phone",
+   "slug": "iphone-17",
+   "pngW": 1508,
+   "pngH": 3278,
+   "svgW": 1206,
+   "svgH": 2623,
+   "year": 2025,
+   "colors": [
+    {
+     "id": "black",
+     "name": "Black",
+     "slug": "black"
+    },
+    {
+     "id": "lavender",
+     "name": "Lavender",
+     "slug": "lavender"
+    },
+    {
+     "id": "mist-blue",
+     "name": "Mist Blue",
+     "slug": "mist-blue"
+    },
+    {
+     "id": "sage",
+     "name": "Sage",
+     "slug": "sage"
+    },
+    {
+     "id": "white",
+     "name": "White",
+     "slug": "white"
+    }
+   ]
+  },
+  {
+   "id": "apple-watch-series-10-46mm",
+   "name": "Apple Watch Series 11 46mm",
+   "category": "watch",
+   "slug": "apple-watch-series-10-46mm",
+   "pngW": 560,
+   "pngH": 880,
+   "svgW": 416,
+   "svgH": 496,
+   "year": 2025,
+   "screenLeft": 12.857,
+   "screenTop": 21.818,
+   "colors": [
+    {
+     "id": "jet-black",
+     "name": "Aluminum Jet Black + Sport Band Black",
+     "slug": "jet-black"
+    },
+    {
+     "id": "rose-gold",
+     "name": "Aluminum Rose Gold + Sport Band Light Blush",
+     "slug": "rose-gold"
+    },
+    {
+     "id": "silver",
+     "name": "Aluminum Silver + Sport Band Purple Fog",
+     "slug": "silver"
+    },
+    {
+     "id": "space-gray",
+     "name": "Aluminum Space Gray + Sport Band Black",
+     "slug": "space-gray"
+    },
+    {
+     "id": "titanium-gold",
+     "name": "Titanium Gold + Sport Band Light Blush",
+     "slug": "titanium-gold"
+    },
+    {
+     "id": "titanium-natural",
+     "name": "Titanium Natural + Sport Band Stone Gray",
+     "slug": "titanium-natural"
+    },
+    {
+     "id": "titanium-slate",
+     "name": "Titanium Slate + Sport Band Black",
+     "slug": "titanium-slate"
+    }
+   ]
+  },
+  {
+   "id": "apple-watch-ultra-49mm",
+   "name": "Apple Watch Ultra 3 49mm",
+   "category": "watch",
+   "slug": "apple-watch-ultra-49mm",
+   "pngW": 600,
+   "pngH": 960,
+   "svgW": 422,
+   "svgH": 514,
+   "year": 2025,
+   "screenLeft": 14.833,
+   "screenTop": 23.229,
+   "colors": [
+    {
+     "id": "natural-titanium",
+     "name": "Natural + Ocean Band Anchor Blue",
+     "slug": "natural-titanium"
+    },
+    {
+     "id": "black-titanium",
+     "name": "Black + Ocean Band Black",
+     "slug": "black-titanium"
+    },
+    {
+     "id": "natural-alpine-loop",
+     "name": "Natural + Alpine Loop Terra Cotta",
+     "slug": "natural-alpine-loop"
+    },
+    {
+     "id": "black-trail-loop",
+     "name": "Black + Trail Loop Black Charcoal",
+     "slug": "black-trail-loop"
+    }
+   ]
+  },
+  {
+   "id": "iphone-16-pro-max",
+   "name": "iPhone 16 Pro Max",
+   "category": "phone",
+   "slug": "iphone-16-pro-max",
+   "pngW": 1650,
+   "pngH": 3587,
+   "svgW": 1320,
+   "svgH": 2869,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "black-titanium",
+     "name": "Black Titanium",
+     "slug": "black-titanium"
+    },
+    {
+     "id": "desert-titanium",
+     "name": "Desert Titanium",
+     "slug": "gold-titanium"
+    },
+    {
+     "id": "natural-titanium",
+     "name": "Natural Titanium",
+     "slug": "natural-titanium"
+    },
+    {
+     "id": "white-titanium",
+     "name": "White Titanium",
+     "slug": "white-titanium"
+    }
+   ]
+  },
+  {
+   "id": "iphone-16-pro",
+   "name": "iPhone 16 Pro",
+   "category": "phone",
+   "slug": "iphone-16-pro",
+   "pngW": 1508,
+   "pngH": 3279,
+   "svgW": 1206,
+   "svgH": 2623,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "black-titanium",
+     "name": "Black Titanium",
+     "slug": "black-titanium"
+    },
+    {
+     "id": "gold-titanium",
+     "name": "Gold Titanium",
+     "slug": "gold-titanium"
+    },
+    {
+     "id": "natural-titanium",
+     "name": "Natural Titanium",
+     "slug": "natural-titanium"
+    },
+    {
+     "id": "white-titanium",
+     "name": "White Titanium",
+     "slug": "white-titanium"
+    }
+   ]
+  },
+  {
+   "id": "iphone-16-plus",
+   "name": "iPhone 16 Plus",
+   "category": "phone",
+   "slug": "iphone-16-plus",
+   "pngW": 1613,
+   "pngH": 3496,
+   "svgW": 1290,
+   "svgH": 2797,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "black",
+     "name": "Black",
+     "slug": "black"
+    },
+    {
+     "id": "pink",
+     "name": "Pink",
+     "slug": "pink"
+    },
+    {
+     "id": "teal",
+     "name": "Teal",
+     "slug": "teal"
+    },
+    {
+     "id": "ultramarine",
+     "name": "Ultramarine",
+     "slug": "ultramarine"
+    },
+    {
+     "id": "white",
+     "name": "White",
+     "slug": "white"
+    }
+   ]
+  },
+  {
+   "id": "iphone-16",
+   "name": "iPhone 16",
+   "category": "phone",
+   "slug": "iphone-16",
+   "pngW": 1474,
+   "pngH": 3194,
+   "svgW": 1179,
+   "svgH": 2557,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "black",
+     "name": "Black",
+     "slug": "black"
+    },
+    {
+     "id": "pink",
+     "name": "Pink",
+     "slug": "pink"
+    },
+    {
+     "id": "teal",
+     "name": "Teal",
+     "slug": "teal"
+    },
+    {
+     "id": "ultramarine",
+     "name": "Ultramarine",
+     "slug": "ultramarine"
+    },
+    {
+     "id": "white",
+     "name": "White",
+     "slug": "white"
+    }
+   ]
+  },
+  {
+   "id": "ipad-pro-13",
+   "name": "iPad Pro 13\"",
+   "category": "tablet",
+   "slug": "ipad-pro-13",
+   "pngW": 2560,
+   "pngH": 3415,
+   "svgW": 2048,
+   "svgH": 2733,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    },
+    {
+     "id": "space-gray",
+     "name": "Space Gray",
+     "slug": "space-gray"
+    }
+   ]
+  },
+  {
+   "id": "ipad-pro-11",
+   "name": "iPad Pro 11\"",
+   "category": "tablet",
+   "slug": "ipad-pro-11",
+   "pngW": 2085,
+   "pngH": 2985,
+   "svgW": 1668,
+   "svgH": 2389,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    },
+    {
+     "id": "space-gray",
+     "name": "Space Gray",
+     "slug": "space-gray"
+    }
+   ]
+  },
+  {
+   "id": "ipad-air",
+   "name": "iPad Air",
+   "category": "tablet",
+   "slug": "ipad-air",
+   "pngW": 1538,
+   "pngH": 2213,
+   "svgW": 1231,
+   "svgH": 1771,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "blue",
+     "name": "Blue",
+     "slug": "blue"
+    },
+    {
+     "id": "pink",
+     "name": "Pink",
+     "slug": "pink"
+    },
+    {
+     "id": "purple",
+     "name": "Purple",
+     "slug": "purple"
+    },
+    {
+     "id": "space-gray",
+     "name": "Space Gray",
+     "slug": "space-gray"
+    },
+    {
+     "id": "starlight",
+     "name": "Starlight",
+     "slug": "starlight"
+    }
+   ]
+  },
+  {
+   "id": "ipad-mini",
+   "name": "iPad Mini",
+   "category": "tablet",
+   "slug": "ipad-mini",
+   "pngW": 1140,
+   "pngH": 1737,
+   "svgW": 912,
+   "svgH": 1389,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "pink",
+     "name": "Pink",
+     "slug": "pink"
+    },
+    {
+     "id": "purple",
+     "name": "Purple",
+     "slug": "purple"
+    },
+    {
+     "id": "space-gray",
+     "name": "Space Gray",
+     "slug": "space-gray"
+    },
+    {
+     "id": "starlight",
+     "name": "Starlight",
+     "slug": "starlight"
+    }
+   ]
+  },
+  {
+   "id": "macbook-pro-16",
+   "name": "MacBook Pro 16\"",
+   "category": "laptop",
+   "slug": "macbook-pro-16",
+   "pngW": 4893,
+   "pngH": 3164,
+   "svgW": 3262,
+   "svgH": 2109,
+   "year": 2024,
+   "screenLeft": 16.7,
+   "screenTop": 16.72,
+   "colors": [
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    }
+   ]
+  },
+  {
+   "id": "pc-laptop",
+   "name": "PC Laptop",
+   "category": "laptop",
+   "slug": "pc-laptop",
+   "pngW": 1600,
+   "pngH": 1160,
+   "svgW": 1280,
+   "svgH": 800,
+   "year": 2024,
+   "screenLeft": 10,
+   "screenTop": 9.4828,
+   "colors": [
+    {
+     "id": "dark",
+     "name": "Graphite",
+     "slug": "dark"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    }
+   ]
+  },
+  {
+   "id": "imac-24",
+   "name": "iMac 24\"",
+   "category": "laptop",
+   "slug": "imac-24",
+   "pngW": 3134,
+   "pngH": 2644,
+   "svgW": 2976,
+   "svgH": 1675,
+   "year": 2024,
+   "screenLeft": 2.55,
+   "screenTop": 3.1,
+   "colors": [
+    {
+     "id": "blue",
+     "name": "Blue",
+     "slug": "blue"
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "slug": "orange"
+    },
+    {
+     "id": "purple",
+     "name": "Purple",
+     "slug": "purple"
+    },
+    {
+     "id": "red",
+     "name": "Red",
+     "slug": "red"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    }
+   ]
+  },
+  {
+   "id": "pro-display-xdr",
+   "name": "Pro Display XDR",
+   "category": "laptop",
+   "slug": "pro-display-xdr",
+   "pngW": 4006,
+   "pngH": 2972,
+   "svgW": 3904,
+   "svgH": 2198,
+   "year": 2024,
+   "screenLeft": 1.32,
+   "screenTop": 1.82,
+   "colors": [
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    }
+   ]
+  },
+  {
+   "id": "apple-tv-4k",
+   "name": "Apple TV 4K",
+   "category": "tv",
+   "slug": "_css",
+   "pngW": 960,
+   "pngH": 590,
+   "svgW": 920,
+   "svgH": 518,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "black",
+     "name": "Black",
+     "slug": "black"
+    }
+   ]
+  },
+  {
+   "id": "tv-flat",
+   "name": "Flat Screen TV",
+   "category": "tv",
+   "slug": "_css",
+   "pngW": 960,
+   "pngH": 620,
+   "svgW": 900,
+   "svgH": 506,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "black",
+     "name": "Black",
+     "slug": "black"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    }
+   ]
+  },
+  {
+   "id": "browser-light",
+   "name": "Browser (Light)",
+   "category": "browser",
+   "slug": "_css",
+   "pngW": 960,
+   "pngH": 640,
+   "svgW": 960,
+   "svgH": 596,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "light",
+     "name": "Light",
+     "slug": "light"
+    }
+   ]
+  },
+  {
+   "id": "browser-dark",
+   "name": "Browser (Dark)",
+   "category": "browser",
+   "slug": "_css",
+   "pngW": 960,
+   "pngH": 640,
+   "svgW": 960,
+   "svgH": 596,
+   "year": 2024,
+   "colors": [
+    {
+     "id": "dark",
+     "name": "Dark",
+     "slug": "dark"
+    }
+   ]
+  },
+  {
+   "id": "iphone-15-pro-max",
+   "name": "iPhone 15 Pro Max",
+   "category": "phone",
+   "slug": "iphone-15-pro-max",
+   "pngW": 1613,
+   "pngH": 3495,
+   "svgW": 1290,
+   "svgH": 2797,
+   "year": 2023,
+   "colors": [
+    {
+     "id": "black-titanium",
+     "name": "Black Titanium",
+     "slug": "black-titanium"
+    },
+    {
+     "id": "dark-blue",
+     "name": "Dark Blue",
+     "slug": "dark-blue"
+    },
+    {
+     "id": "natural-titanium",
+     "name": "Natural Titanium",
+     "slug": "natural-titanium"
+    },
+    {
+     "id": "white-titanium",
+     "name": "White Titanium",
+     "slug": "white-titanium"
+    }
+   ]
+  },
+  {
+   "id": "iphone-15-pro",
+   "name": "iPhone 15 Pro",
+   "category": "phone",
+   "slug": "iphone-15-pro",
+   "pngW": 1474,
+   "pngH": 3195,
+   "svgW": 1179,
+   "svgH": 2557,
+   "year": 2023,
+   "colors": [
+    {
+     "id": "black-titanium",
+     "name": "Black Titanium",
+     "slug": "black-titanium"
+    },
+    {
+     "id": "dark-blue",
+     "name": "Dark Blue",
+     "slug": "dark-blue"
+    },
+    {
+     "id": "natural-titanium",
+     "name": "Natural Titanium",
+     "slug": "natural-titanium"
+    },
+    {
+     "id": "white-titanium",
+     "name": "White Titanium",
+     "slug": "white-titanium"
+    }
+   ]
+  },
+  {
+   "id": "iphone-15-plus",
+   "name": "iPhone 15 Plus",
+   "category": "phone",
+   "slug": "iphone-15-plus",
+   "pngW": 1613,
+   "pngH": 3495,
+   "svgW": 1290,
+   "svgH": 2797,
+   "year": 2023,
+   "colors": [
+    {
+     "id": "black",
+     "name": "Black",
+     "slug": "black"
+    },
+    {
+     "id": "blue",
+     "name": "Blue",
+     "slug": "blue"
+    },
+    {
+     "id": "green",
+     "name": "Green",
+     "slug": "green"
+    },
+    {
+     "id": "pink",
+     "name": "Pink",
+     "slug": "pink"
+    },
+    {
+     "id": "yellow",
+     "name": "Yellow",
+     "slug": "yellow"
+    }
+   ]
+  },
+  {
+   "id": "iphone-15",
+   "name": "iPhone 15",
+   "category": "phone",
+   "slug": "iphone-15",
+   "pngW": 1474,
+   "pngH": 3195,
+   "svgW": 1179,
+   "svgH": 2557,
+   "year": 2023,
+   "colors": [
+    {
+     "id": "black",
+     "name": "Black",
+     "slug": "black"
+    },
+    {
+     "id": "blue",
+     "name": "Blue",
+     "slug": "blue"
+    },
+    {
+     "id": "green",
+     "name": "Green",
+     "slug": "green"
+    },
+    {
+     "id": "pink",
+     "name": "Pink",
+     "slug": "pink"
+    },
+    {
+     "id": "yellow",
+     "name": "Yellow",
+     "slug": "yellow"
+    }
+   ]
+  },
+  {
+   "id": "nothing-phone",
+   "name": "Nothing Phone",
+   "category": "phone",
+   "slug": "nothing-phone",
+   "pngW": 930,
+   "pngH": 2066,
+   "svgW": 744,
+   "svgH": 1652,
+   "year": 2023,
+   "colors": [
+    {
+     "id": "black",
+     "name": "Black",
+     "slug": "black"
+    },
+    {
+     "id": "white",
+     "name": "White",
+     "slug": "white"
+    }
+   ]
+  },
+  {
+   "id": "macbook-air-m2",
+   "name": "MacBook Air M2",
+   "category": "laptop",
+   "slug": "macbook-air-m2",
+   "pngW": 1920,
+   "pngH": 1248,
+   "svgW": 1280,
+   "svgH": 832,
+   "year": 2023,
+   "screenLeft": 16.67,
+   "screenTop": 16.67,
+   "colors": [
+    {
+     "id": "midnight",
+     "name": "Midnight",
+     "slug": "midnight"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    },
+    {
+     "id": "space-gray",
+     "name": "Space Gray",
+     "slug": "space-gray"
+    },
+    {
+     "id": "starlight",
+     "name": "Starlight",
+     "slug": "starlight"
+    }
+   ]
+  },
+  {
+   "id": "imac-pro",
+   "name": "iMac Pro",
+   "category": "laptop",
+   "slug": "imac-pro",
+   "pngW": 3954,
+   "pngH": 3270,
+   "svgW": 3652,
+   "svgH": 2055,
+   "year": 2023,
+   "screenLeft": 4.1,
+   "screenTop": 5.29,
+   "colors": [
+    {
+     "id": "space-gray",
+     "name": "Space Gray",
+     "slug": "space-gray"
+    }
+   ]
+  },
+  {
+   "id": "iphone-14-pro-max",
+   "name": "iPhone 14 Pro Max",
+   "category": "phone",
+   "slug": "iphone-14-pro-max",
+   "pngW": 1613,
+   "pngH": 3495,
+   "svgW": 1290,
+   "svgH": 2796,
+   "year": 2022,
+   "colors": [
+    {
+     "id": "space-black",
+     "name": "Space Black",
+     "slug": "space-black"
+    }
+   ]
+  },
+  {
+   "id": "iphone-14-pro",
+   "name": "iPhone 14 Pro",
+   "category": "phone",
+   "slug": "iphone-14-pro",
+   "pngW": 1475,
+   "pngH": 3195,
+   "svgW": 1179,
+   "svgH": 2556,
+   "year": 2022,
+   "colors": [
+    {
+     "id": "gold",
+     "name": "Gold",
+     "slug": "gold"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    },
+    {
+     "id": "space-black",
+     "name": "Space Black",
+     "slug": "space-black"
+    }
+   ]
+  },
+  {
+   "id": "iphone-14-plus",
+   "name": "iPhone 14 Plus",
+   "category": "phone",
+   "slug": "iphone-14-plus",
+   "pngW": 1605,
+   "pngH": 3473,
+   "svgW": 1284,
+   "svgH": 2778,
+   "year": 2022,
+   "colors": [
+    {
+     "id": "blue",
+     "name": "Blue",
+     "slug": "blue"
+    },
+    {
+     "id": "midnight",
+     "name": "Midnight",
+     "slug": "midnight"
+    },
+    {
+     "id": "purple",
+     "name": "Purple",
+     "slug": "purple"
+    },
+    {
+     "id": "red",
+     "name": "Red",
+     "slug": "red"
+    },
+    {
+     "id": "starlight",
+     "name": "Starlight",
+     "slug": "starlight"
+    }
+   ]
+  },
+  {
+   "id": "iphone-14",
+   "name": "iPhone 14",
+   "category": "phone",
+   "slug": "iphone-14",
+   "pngW": 1463,
+   "pngH": 3165,
+   "svgW": 1171,
+   "svgH": 2532,
+   "year": 2022,
+   "colors": [
+    {
+     "id": "blue",
+     "name": "Blue",
+     "slug": "blue"
+    },
+    {
+     "id": "midnight",
+     "name": "Midnight",
+     "slug": "midnight"
+    },
+    {
+     "id": "purple",
+     "name": "Purple",
+     "slug": "purple"
+    },
+    {
+     "id": "red",
+     "name": "Red",
+     "slug": "red"
+    },
+    {
+     "id": "starlight",
+     "name": "Starlight",
+     "slug": "starlight"
+    }
+   ]
+  },
+  {
+   "id": "pixel-7-pro",
+   "name": "Pixel 7 Pro",
+   "category": "phone",
+   "slug": "pixel-7-pro",
+   "pngW": 600,
+   "pngH": 1301,
+   "svgW": 480,
+   "svgH": 1041,
+   "year": 2022,
+   "colors": [
+    {
+     "id": "hazel",
+     "name": "Hazel",
+     "slug": "hazel"
+    },
+    {
+     "id": "obsidian",
+     "name": "Obsidian",
+     "slug": "obsidian"
+    },
+    {
+     "id": "snow",
+     "name": "Snow",
+     "slug": "snow"
+    }
+   ]
+  },
+  {
+   "id": "macbook-air-13",
+   "name": "MacBook Air 13\"",
+   "category": "laptop",
+   "slug": "macbook-air-13",
+   "pngW": 3840,
+   "pngH": 2401,
+   "svgW": 2560,
+   "svgH": 1601,
+   "year": 2022,
+   "screenLeft": 16.67,
+   "screenTop": 16.7,
+   "colors": [
+    {
+     "id": "gold",
+     "name": "Gold",
+     "slug": "gold"
+    },
+    {
+     "id": "silver",
+     "name": "Silver",
+     "slug": "silver"
+    },
+    {
+     "id": "space-gray",
+     "name": "Space Gray",
+     "slug": "space-gray"
+    }
+   ]
+  }
+ ]
+}

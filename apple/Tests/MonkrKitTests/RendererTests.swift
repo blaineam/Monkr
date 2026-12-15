@@ -1,0 +1,168 @@
+import Testing
+import Foundation
+import CoreGraphics
+import ImageIO
+@testable import MonkrKit
+
+@Suite("Still renderer (synthetic device, hermetic)")
+struct RendererTests {
+    func near(_ a: (r: Int, g: Int, b: Int, a: Int), _ r: Int, _ g: Int, _ b: Int, tol: Int = 6) -> Bool {
+        abs(a.r - r) <= tol && abs(a.g - g) <= tol && abs(a.b - b) <= tol
+    }
+
+    @Test func screenshotFillsTheScreenFrameSurroundsItBackgroundShowsOutside() throws {
+        let px = try Synthetic.renderer().pixels(Synthetic.project())
+        #expect(px.w == 400 && px.h == 800)
+        #expect(near(px.at(200, 400), 255, 0, 0))                // screen centre: the red screenshot
+        #expect(near(px.at(104, 400), 26, 26, 31))               // bezel (x = 100 + 4): frame colour #1a1a1f
+        #expect(near(px.at(10, 10), 0, 0, 255))                  // canvas outside the device: background
+        #expect(px.at(10, 10).a == 255)
+    }
+
+    @Test func screenCornersAreRoundedByTheMask() throws {
+        // Art (22, 22) is inside the hole's bounding box but outside its rounded corner, so the
+        // background shows through the frame there instead of the screenshot.
+        let px = try Synthetic.renderer().pixels(Synthetic.project())
+        #expect(near(px.at(100 + 22, 200 + 22), 0, 0, 255))
+        #expect(near(px.at(100 + 60, 200 + 60), 255, 0, 0))      // well inside the corner curve
+    }
+
+    @Test func transparentBackgroundKeepsAlpha() throws {
+        let px = try Synthetic.renderer().pixels(Synthetic.project(background: .init(type: "transparent")))
+        #expect(px.at(10, 10).a == 0)
+        #expect(px.at(200, 400).a == 255)
+    }
+
+    @Test func linearGradientBackgroundRunsLeftToRight() throws {
+        let bg = MonkrProject.Background(type: "gradient", gradientCss: "linear-gradient(90deg, #000000, #ffffff)")
+        var p = Synthetic.project(background: bg)
+        p.sceneObjects = []
+        let px = try Synthetic.renderer().pixels(p)
+        #expect(px.at(2, 400).r < 8)
+        #expect(px.at(397, 400).r > 247)
+        #expect(abs(px.at(200, 400).r - 128) < 4)                // sRGB-space interpolation, like a browser
+    }
+
+    @Test func diagonalAngleGradientCornersMatchTheEndColours() throws {
+        let bg = MonkrProject.Background(type: "gradient", gradientCss: "linear-gradient(135deg, #ff0000, #0000ff)")
+        var p = Synthetic.project(background: bg); p.sceneObjects = []
+        let px = try Synthetic.renderer().pixels(p)
+        #expect(px.at(1, 1).r > 240 && px.at(1, 1).b < 15)
+        #expect(px.at(398, 798).b > 240 && px.at(398, 798).r < 15)
+    }
+
+    @Test func radialMeshLayerBrightensItsCentre() throws {
+        let bg = MonkrProject.Background(type: "gradient", gradientCss: "radial-gradient(circle at 50% 50%, #ffffff 0%, transparent 50%), #000000")
+        var p = Synthetic.project(background: bg); p.sceneObjects = []
+        let px = try Synthetic.renderer().pixels(p)
+        #expect(px.at(200, 400).r > 245)
+        #expect(px.at(2, 2).r < 5)
+    }
+
+    @Test func tiltNarrowsTheFarEdge() throws {
+        let r = try Synthetic.renderer()
+        let flat = try r.pixels(Synthetic.project())
+        var o = Synthetic.obj(); o.tiltY = 50
+        let tilted = try r.pixels(Synthetic.project(object: o))
+        // Right edge x = 300 at the middle row: bezel when flat, background once the far side recedes.
+        #expect(near(flat.at(297, 400), 26, 26, 31))
+        #expect(near(tilted.at(297, 400), 0, 0, 255))
+    }
+
+    @Test func rotationMovesTheCorners() throws {
+        var o = Synthetic.obj(); o.rotation = 90
+        let px = try Synthetic.renderer().pixels(Synthetic.project(object: o))
+        // Turned a quarter, the 200x400 device is 400 wide x 200 tall, so the canvas edge middle is now frame.
+        #expect(near(px.at(3, 400), 26, 26, 31))
+        #expect(near(px.at(200, 250), 0, 0, 255))                 // above the rotated device
+    }
+
+    @Test func dropShadowFallsBelowAndOffset() throws {
+        var o = Synthetic.obj()
+        o.shadow = .init(enabled: true, color: "rgba(0,0,0,1)", blur: 10, offsetX: 0, offsetY: 30)
+        let r = try Synthetic.renderer()
+        var p = Synthetic.project(background: .init(type: "solid", solidColor: "#ffffff"), object: o)
+        p.sceneObjects[0].shadow = o.shadow
+        let px = try r.pixels(p)
+        #expect(px.at(200, 600 + 15).r < 120)                    // under the bottom edge: shadow
+        #expect(px.at(200, 200 - 15).r > 245)                    // above the top edge: untouched
+    }
+
+    @Test func glowSurroundsTheDevice() throws {
+        var o = Synthetic.obj()
+        o.glow = .init(enabled: true, color: "rgba(255,0,0,1)", blur: 20, spread: 2)
+        let px = try Synthetic.renderer().pixels(Synthetic.project(background: .init(type: "solid", solidColor: "#000000"), object: o))
+        #expect(px.at(100 - 6, 400).r > 40)
+        #expect(px.at(5, 400).r < 5)
+    }
+
+    @Test func noFrameStyleShowsOnlyTheRoundedScreenshot() throws {
+        var o = Synthetic.obj(); o.frameStyle = "none"; o.borderRadius = 30
+        let px = try Synthetic.renderer().pixels(Synthetic.project(object: o))
+        #expect(near(px.at(200, 400), 255, 0, 0))
+        #expect(near(px.at(104, 400), 255, 0, 0))                // no bezel: screenshot reaches the edge
+    }
+
+    @Test func scaleTwoDoublesTheOutput() throws {
+        let px = try Synthetic.renderer().pixels(Synthetic.project(), scale: 2)
+        #expect(px.w == 800 && px.h == 1600)
+        #expect(near(px.at(400, 800), 255, 0, 0))
+    }
+
+    @Test func unknownDeviceAndBadScaleFail() throws {
+        let r = try Synthetic.renderer()
+        var p = Synthetic.project(); p.sceneObjects[0].deviceId = "nope"
+        #expect(throws: RenderError.unknownDevice("nope")) { try r.render(p) }
+        #expect(throws: RenderError.badScale(9)) { try r.render(Synthetic.project(), scale: 9) }
+    }
+
+    @Test func textBlocksAreReportedNotSilentlyDropped() throws {
+        let r = try Synthetic.renderer()
+        var p = Synthetic.project()
+        p.textBlocks = [.object(["text": .string("Hello")])]
+        _ = try r.render(p)
+        #expect(r.warnings.contains { $0.contains("text") })
+    }
+}
+
+func decode(_ data: Data) throws -> CGImage {
+    let src = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+    return try #require(CGImageSourceCreateImageAtIndex(src, 0, nil))
+}
+
+@Suite("Still export")
+struct ExportTests {
+    @Test func pngRoundTripsAndKeepsAlpha() throws {
+        let r = try Synthetic.renderer()
+        let data = try StillExporter(renderer: r).data(Synthetic.project(background: .init(type: "transparent")), format: .png, scale: 1)
+        let src = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+        let img = try #require(CGImageSourceCreateImageAtIndex(src, 0, nil))
+        #expect(img.width == 400 && img.height == 800)
+        #expect(Pixels(img).at(5, 5).a == 0)
+    }
+
+    @Test func jpegIsFlattenedOnBlack() throws {
+        let r = try Synthetic.renderer()
+        let data = try StillExporter(renderer: r).data(Synthetic.project(background: .init(type: "transparent")), format: .jpg, scale: 1)
+        #expect(data.starts(with: [0xFF, 0xD8]))
+        let img = try decode(data)
+        let p = Pixels(img).at(5, 5)
+        #expect(p.r < 8 && p.g < 8 && p.b < 8)
+    }
+
+    @Test func trimTransparentCropsToTheDevice() throws {
+        let r = try Synthetic.renderer()
+        var p = Synthetic.project(background: .init(type: "transparent"))
+        p.exportConfig.trimTransparent = true
+        let data = try StillExporter(renderer: r).data(p, format: .png, scale: 1)
+        let img = try decode(data)
+        #expect(abs(img.width - 200) <= 2 && abs(img.height - 400) <= 2)
+    }
+
+    @Test func trimLeavesAFullyVisibleImageAlone() throws {
+        let ctx = BackgroundPainter.bitmap(width: 4, height: 4)
+        ctx.setFillColor(CGColor(gray: 1, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        let img = ctx.makeImage()!
+        #expect(StillExporter.trimTransparent(img)?.width == 4)
+    }
+}

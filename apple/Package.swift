@@ -9,7 +9,7 @@ let package = Package(
     platforms: [.macOS(.v14), .iOS(.v17)],
     products: [.library(name: "MonkrKit", targets: ["MonkrKit"])],
     targets: [
-        .target(name: "MonkrKit"),
+        .target(name: "MonkrKit", resources: [.process("Resources")]),
         .testTarget(name: "MonkrKitTests", dependencies: ["MonkrKit"], resources: [.copy("Fixtures")]),
     ]
 )
