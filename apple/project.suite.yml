@@ -1,7 +1,7 @@
 # The Miller Suite build: project.yml plus the private MillerSuite package, the private registry and Apple's root.
 # The open-source build (project.yml alone) is the free tier and carries none of these.
 #
-#   MILLER_SUITE_PATH=~/Worktrees/ark-millersuite/MillerSuite \
+#   MILLER_SUITE_PATH=<your checkout of github.com/blaineam/ark>/MillerSuite \
 #   MILLER_SUITE_REGISTRY=.../_private/miller-suite-registry.json \
 #   MILLER_SUITE_ROOT_CERT=.../AppleRootCA-G3.cer \
 #   apple/tools/gen-suite-project.sh
