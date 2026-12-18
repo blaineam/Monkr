@@ -25,6 +25,11 @@ struct MonkrDocument: FileDocument {
         if let url = Bundle.main.url(forResource: "DemoScreen", withExtension: "jpg"), let data = try? Data(contentsOf: url) {
             p.sceneObjects[0].screenshotUrl = ScreenshotLoader.dataURL(from: data)
         }
+        if UserDefaults.standard.string(forKey: "MonkrScreenshotScene") == "light" {
+            p.background.gradientCss = "linear-gradient(160deg, #fdf2f8 0%, #e0e7ff 100%)"
+            p.background.gradientName = "Soft Sky"
+            p.sceneObjects[0].tiltY = 12
+        }
         if UserDefaults.standard.string(forKey: "MonkrScreenshotScene") == "tilt" {
             p.sceneObjects[0].tiltX = 14; p.sceneObjects[0].tiltY = -22; p.sceneObjects[0].rotation = -4
             p.background.gradientCss = "linear-gradient(145deg, #0f766e 0%, #1d4ed8 55%, #312e81 100%)"
