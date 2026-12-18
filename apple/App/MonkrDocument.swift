@@ -12,8 +12,26 @@ struct MonkrDocument: FileDocument {
     init() {
         var p = BatchRender.defaultProject(device: "iphone-17-pro-max", color: "cosmic-orange", canvas: "1320x2868")
         p.sceneObjects[0].shadow = .init(enabled: true, color: "rgba(0, 0, 0, 0.4)", blur: 60, offsetY: 24)
+        #if DEBUG
+        // Store screenshots only (compiled out of release builds): `-MonkrScreenshotMode YES` seeds a sample screenshot
+        // so nothing of the person's own is ever in a capture; `-MonkrScreenshotScene hero|tilt|export` picks the look.
+        if UserDefaults.standard.bool(forKey: "MonkrScreenshotMode") { Self.seedScreenshotScene(&p) }
+        #endif
         project = p
     }
+
+    #if DEBUG
+    static func seedScreenshotScene(_ p: inout MonkrProject) {
+        if let url = Bundle.main.url(forResource: "DemoScreen", withExtension: "jpg"), let data = try? Data(contentsOf: url) {
+            p.sceneObjects[0].screenshotUrl = ScreenshotLoader.dataURL(from: data)
+        }
+        if UserDefaults.standard.string(forKey: "MonkrScreenshotScene") == "tilt" {
+            p.sceneObjects[0].tiltX = 14; p.sceneObjects[0].tiltY = -22; p.sceneObjects[0].rotation = -4
+            p.background.gradientCss = "linear-gradient(145deg, #0f766e 0%, #1d4ed8 55%, #312e81 100%)"
+            p.background.gradientName = "Deep Sea"
+        }
+    }
+    #endif
 
     init(configuration: ReadConfiguration) throws {
         guard let data = configuration.file.regularFileContents else { throw CocoaError(.fileReadCorruptFile) }

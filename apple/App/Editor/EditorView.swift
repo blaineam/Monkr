@@ -56,7 +56,7 @@ struct EditorView: View {
                     if model.selectedObjectID == nil { model.selectedObjectID = project.sceneObjects.first?.id }
                     #if DEBUG
                     // QA only (compiled out of release builds): `-qaShowExport YES` opens the export sheet at launch.
-                    if UserDefaults.standard.bool(forKey: "qaShowExport") { showExport = true }
+                    if UserDefaults.standard.bool(forKey: "qaShowExport") || UserDefaults.standard.string(forKey: "MonkrScreenshotScene") == "export" { showExport = true }
                     #endif
                 }
         }
