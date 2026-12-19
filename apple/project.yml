@@ -82,9 +82,20 @@ targets:
         BUNDLE_LOADER: "$(TEST_HOST)"
         "TEST_HOST[sdk=macosx*]": "$(BUILT_PRODUCTS_DIR)/Monkr.app/Contents/MacOS/Monkr"
         "TEST_HOST[sdk=iphone*]": "$(BUILT_PRODUCTS_DIR)/Monkr.app/Monkr"
+  MonkrUITests:
+    type: bundle.ui-testing
+    supportedDestinations: [iOS, macOS]
+    sources: [UITests]
+    dependencies:
+      - target: Monkr
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Monkr
 schemes:
   Monkr:
     build:
       targets: { Monkr: all }
     test:
-      targets: [MonkrAppTests]
+      targets: [MonkrAppTests, MonkrUITests]
