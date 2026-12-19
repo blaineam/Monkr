@@ -14,6 +14,16 @@ struct PolicyTests {
         #expect(ExportPolicy.required(for: settings(), canvas: phone).isEmpty)
     }
 
+    @Test func stillsAreFreeUpTo2xAndTheLongEdgeCap() {
+        let small = MonkrProject.CanvasSize(width: 1920, height: 1080)
+        #expect(ExportPolicy.required(forStillScale: 1, canvas: phone).isEmpty)
+        #expect(ExportPolicy.required(forStillScale: 2, canvas: small).isEmpty)          // 3840 px
+        #expect(ExportPolicy.required(forStillScale: 3, canvas: small) == [.highResStills])
+        let appStorePhone = MonkrProject.CanvasSize(width: 1320, height: 2868)
+        #expect(ExportPolicy.required(forStillScale: 1, canvas: appStorePhone).isEmpty)     // the exact App Store size is free
+        #expect(ExportPolicy.required(forStillScale: 2, canvas: appStorePhone) == [.highResStills]) // 5736 px
+    }
+
     @Test func eachExtraNeedsItsOwnFeature() {
         #expect(ExportPolicy.required(for: settings { $0.scale = 2 }, canvas: phone) == [.video4K])
         #expect(ExportPolicy.required(for: settings { $0.fps = 60 }, canvas: phone) == [.video60fps])

@@ -30,6 +30,7 @@ struct PaidNote: View {
 extension ProFeature {
     var title: String {
         switch self {
+        case .highResStills: String(localized: "high-resolution images")
         case .video4K: String(localized: "4K video")
         case .video60fps: String(localized: "60 fps video")
         case .hevcVideo: String(localized: "HEVC video")
@@ -92,7 +93,7 @@ struct ExportSheet: View {
     private var videoPixels: (Int, Int) {
         (Int((project.canvasSize.width * videoScaleValue).rounded()), Int((project.canvasSize.height * videoScaleValue).rounded()))
     }
-    private var needed: Set<ProFeature> { kind == .video ? ExportPolicy.required(for: settings, canvas: project.canvasSize) : [] }
+    private var needed: Set<ProFeature> { kind == .video ? ExportPolicy.required(for: settings, canvas: project.canvasSize) : ExportPolicy.required(forStillScale: stillScale, canvas: project.canvasSize) }
     private var locked: Set<ProFeature> { entitlements.missing(needed) }
 
     var body: some View {
@@ -133,6 +134,7 @@ struct ExportSheet: View {
             Picker("Scale", selection: $stillScale) { Text("1×").tag(1); Text("2×").tag(2); Text("3×").tag(3) }
             Text("\(Int(project.canvasSize.width) * stillScale) × \(Int(project.canvasSize.height) * stillScale) px").font(.footnote).foregroundStyle(.secondary)
             Button { Task { await copyImage() } } label: { Label("Copy Image", systemImage: "doc.on.doc") }
+                .disabled(!locked.isEmpty)
         }
     }
 

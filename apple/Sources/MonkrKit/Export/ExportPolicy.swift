@@ -3,7 +3,7 @@ import Foundation
 /// The optional paid extras, named once so the app, the paywall and the tests agree. Nothing the web app does
 /// for free is on this list except performance-class video formats (see docs/native/DESIGN.md section 6).
 public enum ProFeature: String, CaseIterable, Sendable {
-    case video4K, video60fps, hevcVideo, alphaVideo, sequences, batchRender, shortcuts, commandLine, iCloudLibrary
+    case highResStills, video4K, video60fps, hevcVideo, alphaVideo, sequences, batchRender, shortcuts, commandLine, iCloudLibrary
 }
 
 /// What the free tier covers, as a pure function so it can be tested without a UI.
@@ -11,6 +11,15 @@ public enum ProFeature: String, CaseIterable, Sendable {
 public enum ExportPolicy {
     public static let freeMaxLongEdge = 1920.0
     public static let freeMaxFPS = 30
+    /// Free stills: up to 2x and no more than this many pixels on the long edge. Beyond either is the optional upgrade.
+    public static let freeMaxStillScale = 2
+    public static let freeMaxStillLongEdge = 4096.0
+
+    /// The paid features a still export needs. Empty means it is free.
+    public static func required(forStillScale scale: Int, canvas: MonkrProject.CanvasSize) -> Set<ProFeature> {
+        let long = max(canvas.width, canvas.height) * Double(scale)
+        return (scale > freeMaxStillScale || long > freeMaxStillLongEdge + 0.5) ? [.highResStills] : []
+    }
 
     /// The paid features a video export needs. Empty means it is free.
     public static func required(for s: VideoExporter.Settings, canvas: MonkrProject.CanvasSize) -> Set<ProFeature> {

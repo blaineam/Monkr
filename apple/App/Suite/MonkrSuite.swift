@@ -71,9 +71,11 @@ final class MonkrSuite {
         let verifier = SuiteVerifier(trust: trust, allowedBundleIDs: catalog.sellingBundleIDs.union([MonkrSuiteConfig.bundleID]),
                                      acceptedEnvironments: environments)
         let keychain = KeychainEntitlementStore(accessGroup: Self.keychainAccessGroup(), service: MonkrSuiteConfig.keychainService)
-        let stores: [SuiteEntitlementStore] = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-            ? [keychain]   // CKContainer traps when the container is not provisioned for the running build
-            : [keychain, CloudKitEntitlementStore(containerID: MonkrSuiteConfig.cloudContainer)]
+        // CKContainer traps when the container is not provisioned for the running build (a test host, an ad hoc or
+        // unsigned build, the simulator), so CloudKit is only touched when this binary carries the entitlement.
+        let stores: [SuiteEntitlementStore] = Self.cloudKitProvisioned()
+            ? [keychain, CloudKitEntitlementStore(containerID: MonkrSuiteConfig.cloudContainer)]
+            : [keychain]
         access = SuiteAccess(verifier: verifier, stores: stores, own: StoreKitSuiteSource(bundleID: MonkrSuiteConfig.bundleID), catalog: catalog)
     }
 
@@ -106,6 +108,21 @@ final class MonkrSuite {
             pro = true   // offline and unreadable: keep what we knew rather than lock out someone who paid
         }
         Entitlements.shared.apply(isPro: pro)
+    }
+
+    /// True only when the running binary was signed with the Suite's iCloud container.
+    static func cloudKitProvisioned() -> Bool {
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return false }
+        #if os(macOS)
+        guard let task = SecTaskCreateFromSelf(nil),
+              let value = SecTaskCopyValueForEntitlement(task, "com.apple.developer.icloud-container-identifiers" as CFString, nil) as? [String]
+        else { return false }
+        return value.contains(MonkrSuiteConfig.cloudContainer)
+        #elseif targetEnvironment(simulator)
+        return false
+        #else
+        return true   // device builds are always signed with their provisioning profile's entitlements
+        #endif
     }
 
     /// The shared keychain group needs the team prefix, read from the app's own default group via one probe item.
@@ -146,6 +163,7 @@ enum MonkrPaywall {
             headline: String(localized: "Monkr, with every export switched on"),
             covers: String(localized: "Included in Ultimate and Miller Suite"),
             features: [
+                f(.highResStills, String(localized: "Export images at 3x and above, or beyond 4096 px."), "photo.badge.plus"),
                 f(.video4K, String(localized: "Render video up to 4K, encoded on the hardware encoder."), "4k.tv"),
                 f(.video60fps, String(localized: "Smooth 60 fps motion for demos and trailers."), "speedometer"),
                 f(.hevcVideo, String(localized: "Smaller files at the same quality with HEVC."), "film"),
@@ -183,6 +201,9 @@ struct MonkrPaywallSheet: View {
 
     var body: some View {
         SuitePaywallView(model: model, content: MonkrPaywall.content, theme: MonkrPaywall.theme)
+            #if os(macOS)
+            .frame(width: 680, height: 760)
+            #endif
             .task {
                 model.onPurchased = {
                     await MonkrSuite.shared.refresh()
@@ -208,7 +229,10 @@ struct MonkrSuiteSection: View {
             Text(SuiteCopy.supportNote).font(.footnote).foregroundStyle(.secondary)
         }
         .sheet(isPresented: $showing) { MonkrPaywallSheet() }
-        .task { await MonkrSuite.shared.refresh() }
+        .task {
+            MonkrSuite.shared.start()   // idempotent: installs the paywall for the export sheet's upgrade button
+            await MonkrSuite.shared.refresh()
+        }
     }
 }
 #endif

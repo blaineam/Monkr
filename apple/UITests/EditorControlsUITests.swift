@@ -66,3 +66,36 @@ final class EditorControlsUITests: XCTestCase {
         app.typeKey(.escape, modifierFlags: [])
     }
 }
+
+/// The optional paid layer from the outside: the free tier exports, the extras explain themselves. Needs the Suite build.
+final class PaidLayerUITests: XCTestCase {
+    var app: XCUIApplication!
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication(); app.launch()
+        #if os(macOS)
+        if !app.windows.firstMatch.waitForExistence(timeout: 8) { app.typeKey("n", modifierFlags: .command) }
+        #endif
+    }
+    private func shot(_ name: String) {
+        let a = XCTAttachment(screenshot: app.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
+    }
+
+    func testHighResStillExplainsItselfAndPaywallOpens() throws {
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "add-device").firstMatch.waitForExistence(timeout: 30))
+        let full = XCTAttachment(string: app.windows.firstMatch.debugDescription); full.name = "window-tree"; full.lifetime = .keepAlways; add(full)
+        app.toolbars.buttons["Export"].firstMatch.click()
+        shot("09-after-export-click")
+        let scale = app.sheets.popUpButtons.element(boundBy: 1)
+        XCTAssertTrue(scale.waitForExistence(timeout: 10), "export sheet did not open"); sleep(1); shot("10-export-free")
+        XCTAssertFalse(app.staticTexts["This option is part of an optional upgrade."].exists, "1x must be free")
+        scale.click(); app.menuItems["3×"].click(); sleep(1); shot("11-export-3x")
+        XCTAssertTrue(app.staticTexts["This option is part of an optional upgrade."].waitForExistence(timeout: 5), "3x must say it is optional")
+        sleep(3)
+        let see = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@ OR title CONTAINS[c] %@", "upgrade options", "upgrade options")).firstMatch
+        let t = XCTAttachment(string: app.sheets.firstMatch.debugDescription); t.name = "sheet"; t.lifetime = .keepAlways; add(t)
+        XCTAssertTrue(see.waitForExistence(timeout: 5), "no upgrade entry in the Suite build")
+        see.click(); sleep(4); shot("12-paywall")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Restore'")).count > 0 || app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Restore'")).count > 0, "Restore Purchases missing")
+    }
+}
