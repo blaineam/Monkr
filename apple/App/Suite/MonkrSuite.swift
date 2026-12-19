@@ -63,11 +63,7 @@ final class MonkrSuite {
         } else {
             catalog = SuiteCatalog()   // registry absent: the Suite covers nothing, the free tier is unaffected
         }
-        #if DEBUG
-        let environments: Set<SuiteEnvironment> = [.production, .sandbox, .xcode]
-        #else
-        let environments: Set<SuiteEnvironment> = [.production]
-        #endif
+        let environments = Self.acceptedEnvironments()
         let verifier = SuiteVerifier(trust: trust, allowedBundleIDs: catalog.sellingBundleIDs.union([MonkrSuiteConfig.bundleID]),
                                      acceptedEnvironments: environments)
         let keychain = KeychainEntitlementStore(accessGroup: Self.keychainAccessGroup(), service: MonkrSuiteConfig.keychainService)
@@ -108,6 +104,18 @@ final class MonkrSuite {
             pro = true   // offline and unreadable: keep what we knew rather than lock out someone who paid
         }
         Entitlements.shared.apply(isPro: pro)
+    }
+
+    /// Production receipts always count. Debug and Xcode builds also accept sandbox and Xcode-test receipts, and so do
+    /// TestFlight and App Review builds (they carry a sandbox receipt), so a tester or reviewer can buy and unlock.
+    nonisolated static func acceptedEnvironments() -> Set<SuiteEnvironment> {
+        #if DEBUG
+        return [.production, .sandbox, .xcode]
+        #else
+        // KVC: the typed property is deprecated and warnings are errors.
+        let sandbox = (Bundle.main.value(forKey: "appStoreReceiptURL") as? URL)?.lastPathComponent == "sandboxReceipt"
+        return sandbox ? [.production, .sandbox] : [.production]
+        #endif
     }
 
     /// True only when the running binary was signed with the Suite's iCloud container.
@@ -201,6 +209,8 @@ struct MonkrPaywallSheet: View {
 
     var body: some View {
         SuitePaywallView(model: model, content: MonkrPaywall.content, theme: MonkrPaywall.theme)
+            // Re-read the Suite and Monkr's own entitlement after any purchase or restore made in the sheet.
+            .onDisappear { Task { await MonkrSuite.shared.refresh() } }
             #if os(macOS)
             .frame(width: 680, height: 760)
             #endif
