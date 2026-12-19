@@ -107,7 +107,7 @@ Alternative the owner may prefer: instead of feature gates, the Luma-style **mon
 
 Family: Monkr is a **utility** app, so a Suite or Ultimate subscription covers it (Player Won does not). Open for the owner: whether Monkr also gets its own standalone plan or a lifetime unlock, and at what price (undecided, so none are written anywhere). The code supports both: the app's own unlock is OR-ed with the Suite (`SuiteAppEntitlement`), never replaced by it. App Store product ids follow the existing pattern `<bundle id>.suite.<tier>.<period>` and an optional `<bundle id>.lifetime`; they hold no prices (StoreKit supplies `displayPrice`).
 
-Private pieces the owner supplies at integration time (never in this MIT repo): the Suite registry entry for Monkr's bundle id (`_private/miller-suite-registry.json`, `MillerSuiteRegistry.json` bundled at build), the prices file, the ASC products and the screenshot for review.
+Private pieces the owner supplies at integration time (never in this AGPL repo): the Suite registry entry for Monkr's bundle id (`_private/miller-suite-registry.json`, `MillerSuiteRegistry.json` bundled at build), the prices file, the ASC products and the screenshot for review.
 
 ### Native-only paid features, ranked (value to a buyer vs work for us)
 

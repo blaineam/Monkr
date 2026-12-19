@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" />
+  <img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="AGPL-3.0 License" />
   <img src="https://img.shields.io/badge/svelte-5-ff3e00.svg" alt="Svelte 5" />
   <img src="https://img.shields.io/badge/typescript-5.9-3178c6.svg" alt="TypeScript" />
   <img src="https://img.shields.io/badge/tailwind-4-38bdf8.svg" alt="Tailwind CSS 4" />
@@ -345,7 +345,7 @@ an issue first so the approach can be discussed before you build it.
 
 ## License
 
-[MIT](LICENSE) - do whatever you want with it.
+[GNU AGPL-3.0-or-later](LICENSE). Changes you share, including a modified version offered as an online service, must stay open under the same terms.
 
 ---
 
