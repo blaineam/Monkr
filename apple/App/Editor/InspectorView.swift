@@ -1,4 +1,5 @@
 import SwiftUI
+import ImageIO
 import PhotosUI
 import MonkrKit
 
@@ -215,15 +216,17 @@ struct InspectorView: View {
                 Text("Full").tag("default"); Text("Faded").tag("outline"); Text("None").tag("none")
             }
             .pickerStyle(.segmented)
-            HStack {
+            HStack(spacing: 12) {
+                if let url = object?.screenshotUrl { ScreenshotThumb(dataURL: url) }
                 ScreenshotSourceMenu(title: object?.screenshotUrl == nil ? "Choose Screenshot…" : "Replace Screenshot…", importing: $importing, showPhotoPicker: $showPhotoPicker)
+                Spacer(minLength: 0)
                 if object?.screenshotUrl != nil {
-                    Spacer()
                     Button(role: .destructive) { commit("Remove Screenshot") { if $0.sceneObjects.indices.contains(index) { $0.sceneObjects[index].screenshotUrl = nil } } } label: { Image(systemName: "trash") }
                         .buttonStyle(.borderless)
                         .accessibilityLabel("Remove screenshot")
                 }
             }
+            .frame(minHeight: 44, maxHeight: 56)
         }
     }
 
@@ -320,8 +323,9 @@ struct ScreenshotSourceMenu: View {
                 .accessibilityIdentifier("screenshot-from-photos")
             Button { importing = true } label: { Label("Files…", systemImage: "folder") }
                 .accessibilityIdentifier("screenshot-from-files")
-        } label: { Label(title, systemImage: "photo.badge.plus") }
+        } label: { Label(title, systemImage: "photo.badge.plus").labelStyle(.titleAndIcon) }
         .menuStyle(.button)
+        .lineLimit(1)
         .accessibilityIdentifier("choose-screenshot")
         .modifier(ProminentIf(on: prominent))
     }
@@ -331,5 +335,29 @@ private struct ProminentIf: ViewModifier {
     let on: Bool
     func body(content: Content) -> some View {
         if on { content.buttonStyle(.borderedProminent).controlSize(.large) } else { content.fixedSize() }
+    }
+}
+
+/// A small preview of the chosen screenshot, decoded off the main path and cached by the data URL it came from.
+struct ScreenshotThumb: View {
+    let dataURL: String
+    @State private var image: CGImage?
+    var body: some View {
+        Group {
+            if let image { Image(decorative: image, scale: 1).resizable().scaledToFit() }
+            else { Image(systemName: "photo").foregroundStyle(.secondary) }
+        }
+        .frame(width: 36, height: 44)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .accessibilityHidden(true)
+        .task(id: dataURL.hashValue) {
+            let url = dataURL
+            image = await Task.detached(priority: .utility) { () -> CGImage? in
+                guard let comma = url.firstIndex(of: ","), let data = Data(base64Encoded: String(url[url.index(after: comma)...])),
+                      let src = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+                return CGImageSourceCreateThumbnailAtIndex(src, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                    kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: 160] as CFDictionary)
+            }.value
+        }
     }
 }

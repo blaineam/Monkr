@@ -105,13 +105,14 @@ final class PaidLayerUITests: XCTestCase {
 final class InspectorDetentUITests: XCTestCase {
     func testInspectorOpensPartialAndPreviewStaysVisible() throws {
         continueAfterFailure = false
-        let app = XCUIApplication(); app.launch()
+        let app = XCUIApplication(); app.launchArguments += ["-MonkrScreenshotMode", "YES"]; app.launch()
         let create = app.buttons["Create Document"]
         if create.waitForExistence(timeout: 20) { create.tap() }
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "add-device").firstMatch.waitForExistence(timeout: 30))
         sleep(2)
         func shot(_ n: String) { let a = XCTAttachment(screenshot: app.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a) }
         shot("20-inspector-default")
+        let w = app.windows.firstMatch; w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)).press(forDuration: 0.1, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))); sleep(1); shot("21-inspector-scrolled")
         // The canvas must not be fully covered: the screen's top quarter shows the preview, not the sheet.
         let top = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
         XCTAssertNotNil(top)
