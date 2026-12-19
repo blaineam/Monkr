@@ -42,4 +42,11 @@ public struct DeviceLayout: Equatable, Sendable {
     public func corners(tiltX: Double, tiltY: Double) -> [Point] {
         Camera.quad(width: displayWidth, height: displayHeight, tiltX: tiltX, tiltY: tiltY).map(toCanvas)
     }
+
+    /// The same corners pushed `z` css px along the device's own normal (negative = away from the lens), for the body-depth slices.
+    public func corners(tiltX: Double, tiltY: Double, z: Double) -> [Point] {
+        let w = displayWidth, h = displayHeight
+        return [Point(-w / 2, -h / 2), Point(w / 2, -h / 2), Point(w / 2, h / 2), Point(-w / 2, h / 2)]
+            .map { Camera.project($0, z: z, tiltX: tiltX, tiltY: tiltY) }.map(toCanvas)
+    }
 }

@@ -125,6 +125,31 @@ public final class MonkrRenderer: @unchecked Sendable {
         warp.setValue(CIVector(cgPoint: c[3]), forKey: "inputBottomLeft")
         var image = warp.outputImage!
 
+        // Body depth: stack flat slices of the silhouette, in the band's finish, behind the front face (web `bodyDepth`).
+        if let depth = o.bodyDepth, depth > 0.5, o.frameStyle == "default", device.supportsBodyDepth {
+            let d = min(60, depth)
+            let hex = device.bodyColor(colorID: o.deviceColorId)
+            let col = CSSColor.parse(hex) ?? RGBA(0.23, 0.24, 0.25)
+            let shade = 0.72                                          // the walls sit in shade relative to the lit band
+            let tint = artImage.applyingFilter("CIColorMatrix", parameters: [
+                "inputRVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputGVector": CIVector(x: 0, y: 0, z: 0, w: 0),
+                "inputBVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
+                "inputBiasVector": CIVector(x: col.r * shade, y: col.g * shade, z: col.b * shade, w: 0)])
+            let steps = max(2, Int(min(40, d * 1.5)))
+            var stack: CIImage?
+            for i in stride(from: steps, through: 1, by: -1) {
+                let z = -d * Double(i) / Double(steps)
+                let q = layout.corners(tiltX: o.tiltX, tiltY: o.tiltY, z: z).map { CGPoint(x: $0.x * s, y: H - $0.y * s) }
+                let f = CIFilter(name: "CIPerspectiveTransform")!
+                f.setValue(tint, forKey: kCIInputImageKey)
+                f.setValue(CIVector(cgPoint: q[0]), forKey: "inputTopLeft"); f.setValue(CIVector(cgPoint: q[1]), forKey: "inputTopRight")
+                f.setValue(CIVector(cgPoint: q[2]), forKey: "inputBottomRight"); f.setValue(CIVector(cgPoint: q[3]), forKey: "inputBottomLeft")
+                let slice = f.outputImage!
+                stack = stack.map { slice.composited(over: $0) } ?? slice
+            }
+            if let stack { image = image.composited(over: stack) }
+        }
+
         let unit = layout.scale * s                               // css px in the object's space -> output px
         let rot = layout.rotationDegrees * .pi / 180
         if o.glow.enabled, let col = CSSColor.parse(o.glow.color) {

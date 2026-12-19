@@ -1,6 +1,7 @@
 import SwiftUI
 import ImageIO
 import PhotosUI
+import UniformTypeIdentifiers
 import MonkrKit
 
 typealias CommitAction = (String, (inout MonkrProject) -> Void) -> Void
@@ -28,6 +29,7 @@ struct InspectorView: View {
                 positionSection
             }
             backgroundSection
+            TextInspector(document: $document, commit: commit, beginGesture: beginGesture, endGesture: endGesture)
             canvasSection
             if object != nil {
                 shadowSection
@@ -96,6 +98,10 @@ struct InspectorView: View {
                 }
                 .multilineTextAlignment(.trailing).textFieldStyle(.roundedBorder).labelsHidden()
             }
+            Button { commit("Swap Orientation") { let w = $0.canvasSize.width; $0.canvasSize.width = $0.canvasSize.height; $0.canvasSize.height = w; $0.canvasSize.presetName = "Custom" } } label: {
+                Label("Swap Portrait and Landscape", systemImage: "rectangle.landscape.rotate")
+            }
+            .accessibilityIdentifier("swap-orientation")
             LabeledContent("Padding") {
                 Slider(value: Binding(get: { project.padding }, set: { document.project.padding = $0 }), in: 0...300, step: 1) { editing in editing ? beginGesture() : endGesture("Change Padding") }
             }
@@ -124,7 +130,9 @@ struct InspectorView: View {
             case "solid":
                 ColorPicker("Color", selection: Binding(get: { Color(css: project.background.solidColor) }, set: { c in commit("Change Background Color") { $0.background.solidColor = c.hexString } }), supportsOpacity: false)
             case "image":
-                Text("Image backgrounds come from the web editor for now. Open a project that has one.").font(.footnote).foregroundStyle(.secondary)
+                BackgroundImageControls(hasImage: project.background.imageUrl != nil,
+                    set: { url in commit("Set Background Image") { $0.background.imageUrl = url; $0.background.type = "image" } },
+                    clear: { commit("Remove Background Image") { $0.background.imageUrl = nil } })
             case "transparent":
                 Text("Exports keep the transparency (PNG).").font(.footnote).foregroundStyle(.secondary)
             default:
@@ -216,6 +224,21 @@ struct InspectorView: View {
                 Text("Full").tag("default"); Text("Faded").tag("outline"); Text("None").tag("none")
             }
             .pickerStyle(.segmented)
+            if object?.frameStyle == "none" {
+                slider("Corner Radius", \.borderRadius, 0...80, name: "Change Corner Radius", unit: "px")
+            }
+            if object?.frameStyle == "default", model.devices.device(id: object?.deviceId ?? "")?.supportsBodyDepth == true {
+                LabeledContent {
+                    HStack {
+                        Slider(value: Binding(get: { object?.bodyDepth ?? 0 }, set: { v in
+                            guard document.project.sceneObjects.indices.contains(index) else { return }
+                            document.project.sceneObjects[index].bodyDepth = v == 0 ? nil : v
+                        }), in: 0...60, step: 1) { editing in editing ? beginGesture() : endGesture("Change Body Depth") }
+                            .accessibilityLabel(Text("Body Depth")).accessibilityIdentifier("body-depth")
+                        Text("\(Int(object?.bodyDepth ?? 0))px").monospacedDigit().frame(width: 52, alignment: .trailing).foregroundStyle(.secondary)
+                    }
+                } label: { Text("Body Depth") }
+            }
             HStack(spacing: 12) {
                 if let url = object?.screenshotUrl { ScreenshotThumb(dataURL: url) }
                 ScreenshotSourceMenu(title: object?.screenshotUrl == nil ? "Choose Screenshot…" : "Replace Screenshot…", importing: $importing, showPhotoPicker: $showPhotoPicker)
@@ -262,6 +285,16 @@ struct InspectorView: View {
             Toggle("Shadow", isOn: Binding(get: { object?.shadow.enabled ?? false }, set: { v in commit("Toggle Shadow") { $0.sceneObjects[index].shadow.enabled = v } }))
             if object?.shadow.enabled == true {
                 ColorPicker("Color", selection: Binding(get: { Color(css: object?.shadow.color ?? "") }, set: { c in commit("Change Shadow Color") { $0.sceneObjects[index].shadow.color = c.cssString; $0.sceneObjects[index].shadow.opacity = nil } }))
+                LabeledContent {
+                    HStack {
+                        Slider(value: Binding(get: { object?.shadow.opacity ?? CSSColor.parse(object?.shadow.color ?? "")?.a ?? 1 }, set: { v in
+                            guard document.project.sceneObjects.indices.contains(index) else { return }
+                            document.project.sceneObjects[index].shadow.opacity = v
+                        }), in: 0...1, step: 0.01) { editing in editing ? beginGesture() : endGesture("Change Shadow") }
+                            .accessibilityLabel(Text("Shadow Opacity"))
+                        Text("\(Int(((object?.shadow.opacity ?? CSSColor.parse(object?.shadow.color ?? "")?.a ?? 1) * 100).rounded()))%").monospacedDigit().frame(width: 52, alignment: .trailing).foregroundStyle(.secondary)
+                    }
+                } label: { Text("Opacity") }
                 slider("Blur", \.shadow.blur, 0...200, name: "Change Shadow")
                 slider("Offset X", \.shadow.offsetX, -100...100, name: "Change Shadow")
                 slider("Offset Y", \.shadow.offsetY, -100...100, name: "Change Shadow")
@@ -358,6 +391,41 @@ struct ScreenshotThumb: View {
                 return CGImageSourceCreateThumbnailAtIndex(src, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true,
                     kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: 160] as CFDictionary)
             }.value
+        }
+    }
+}
+
+/// Pick the background picture from the photo library or the Files app.
+struct BackgroundImageControls: View {
+    let hasImage: Bool
+    let set: (String) -> Void
+    let clear: () -> Void
+    @State private var pickingPhoto = false
+    @State private var pickingFile = false
+    @State private var photo: PhotosPickerItem?
+
+    var body: some View {
+        HStack {
+            Menu {
+                Button { pickingPhoto = true } label: { Label("Photo Library…", systemImage: "photo.on.rectangle") }
+                Button { pickingFile = true } label: { Label("Files…", systemImage: "folder") }
+            } label: { Label(hasImage ? "Replace Image…" : "Choose Image…", systemImage: "photo.badge.plus").labelStyle(.titleAndIcon) }
+                .menuStyle(.button).lineLimit(1).accessibilityIdentifier("choose-background-image")
+            Spacer(minLength: 0)
+            if hasImage { Button(role: .destructive, action: clear) { Image(systemName: "trash") }.buttonStyle(.borderless).accessibilityLabel("Remove background image") }
+        }
+        .photosPicker(isPresented: $pickingPhoto, selection: $photo, matching: .images)
+        .onChange(of: photo) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self) { await MainActor.run { set(ScreenshotLoader.dataURL(from: data)) } }
+                await MainActor.run { photo = nil }
+            }
+        }
+        .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.image]) { result in
+            guard case .success(let url) = result else { return }
+            let scoped = url.startAccessingSecurityScopedResource(); defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            if let dataURL = try? ScreenshotLoader.dataURL(from: url) { set(dataURL) }
         }
     }
 }

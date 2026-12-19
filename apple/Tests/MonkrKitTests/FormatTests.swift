@@ -64,3 +64,18 @@ struct FormatTests {
         #expect(!s.contains("60.0"))
     }
 }
+
+@Suite struct WebParityRoundTripTests {
+    @Test func bodyDepthTextBlocksAndShadowOpacitySurviveAnOpenAndSave() throws {
+        let json = ##"{"version":3,"background":{"type":"image","solidColor":"#000","gradientCss":"","gradientName":"","imageUrl":"data:image/png;base64,AAAA"},"canvasSize":{"width":1000,"height":500,"presetName":"Custom"},"padding":40,"exportConfig":{"scale":2,"format":"png"},"textBlocks":[{"id":"t1","text":"Hello","fontSize":64,"position":"custom","x":30,"y":20,"arcDegrees":12,"pathType":"wave","shadow":{"enabled":true,"color":"rgba(0,0,0,0.5)","blur":8,"offsetX":1,"offsetY":2}}],"sceneObjects":[{"id":"a","deviceId":"iphone-17-pro-max","deviceColorId":"cosmic-orange","x":50,"y":50,"scale":1,"rotation":0,"tiltX":5,"tiltY":-20,"shadow":{"enabled":true,"color":"#000000","blur":40,"spread":2,"offsetX":0,"offsetY":20,"opacity":0.35},"frameStyle":"default","bodyDepth":24,"borderRadius":16,"glow":{"enabled":false,"color":"#fff","blur":20},"extraScreenshots":[],"futureField":{"keep":true}}]}"##
+        let p = try MonkrProject(data: Data(json.utf8))
+        #expect(p.sceneObjects[0].bodyDepth == 24)
+        #expect(p.sceneObjects[0].shadow.opacity == 0.35)
+        #expect(p.textBlocks.count == 1 && p.textBlocks[0].object?["pathType"]?.string == "wave")
+        let back = try MonkrProject(data: try p.encoded())
+        #expect(back.sceneObjects[0].bodyDepth == 24)
+        #expect(back.sceneObjects[0].extras["futureField"] != nil)
+        #expect(back.background.imageUrl == "data:image/png;base64,AAAA")
+        #expect(back.textBlocks == p.textBlocks)
+    }
+}
