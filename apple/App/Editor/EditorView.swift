@@ -24,7 +24,10 @@ struct EditorView: View {
     @State private var showInspector = true
     @State private var showExport = false
     @State private var importing = false
+    @State private var showPhotoPicker = false
     @State private var photoItem: PhotosPickerItem?
+    @State private var importingProject = false
+    @State private var projectError: String?
     @State private var gestureStart: MonkrProject?
     @State private var dragOrigin: (x: Double, y: Double, scale: Double)?
     @FocusState private var canvasFocused: Bool
@@ -36,8 +39,10 @@ struct EditorView: View {
     var body: some View {
         GeometryReader { geo in
             CanvasPreview(image: model.preview, size: project.canvasSize, error: model.renderError, artMissing: model.artMissing,
-                          needsScreenshot: !model.isPlaying && selectedObject?.screenshotUrl == nil,
-                          chooseScreenshot: { importing = true },
+                          needsScreenshot: !model.isPlaying && !project.sceneObjects.isEmpty && selectedObject?.screenshotUrl == nil,
+                          hasDevice: !project.sceneObjects.isEmpty,
+                          importing: $importing, showPhotoPicker: $showPhotoPicker,
+                          addDevice: { addDeviceFromCanvas() },
                           move: { dx, dy in moveSelected(dxPercent: dx, dyPercent: dy) },
                           resize: { factor in resizeSelected(by: factor) },
                           gestureEnded: { endCanvasGesture() })
@@ -45,7 +50,7 @@ struct EditorView: View {
                 .defaultFocus($canvasFocused, true)
                 .dropDestination(for: URL.self) { urls, _ in
                     guard let url = urls.first, let data = try? ScreenshotLoader.dataURL(from: url) else { return false }
-                    commit("Set Screenshot") { $0.sceneObjects[selectedIndex(in: $0)].screenshotUrl = data }
+                    commit("Set Screenshot") { if !$0.sceneObjects.isEmpty { $0.sceneObjects[selectedIndex(in: $0)].screenshotUrl = data } }
                     return true
                 }
                 .task(id: PreviewKey(project: project, edge: max(geo.size.width, geo.size.height))) {
@@ -62,7 +67,7 @@ struct EditorView: View {
         }
         .frame(minWidth: 560, minHeight: 420)
         .inspector(isPresented: $showInspector) {
-            InspectorView(document: $document, model: model, commit: commit, beginGesture: beginGesture, endGesture: endGesture, importing: $importing, photoItem: $photoItem)
+            InspectorView(document: $document, model: model, commit: commit, beginGesture: beginGesture, endGesture: endGesture, importing: $importing, showPhotoPicker: $showPhotoPicker, importingProject: $importingProject)
                 .inspectorColumnWidth(min: 290, ideal: 330, max: 440)
         }
         .toolbar {
@@ -77,21 +82,56 @@ struct EditorView: View {
             }
         }
         .focusedSceneValue(\.showExport, $showExport)
-        .sheet(isPresented: $showExport) { ExportSheet(project: project, renderer: model.renderer) }
+        .sheet(isPresented: $showExport) {
+            ExportSheet(project: project, renderer: model.renderer)
+                #if os(iOS)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                #endif
+        }
+        .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
+        .fileImporter(isPresented: $importingProject, allowedContentTypes: [.monkrProject, .json]) { result in
+            guard case .success(let url) = result else { return }
+            openWebProject(at: url)
+        }
+        .alert("Can't open that project", isPresented: Binding(get: { projectError != nil }, set: { if !$0 { projectError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(projectError ?? "") }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.png, .jpeg, .heic]) { result in
             guard case .success(let url) = result, let data = try? ScreenshotLoader.dataURL(from: url) else { return }
-            commit("Set Screenshot") { $0.sceneObjects[selectedIndex(in: $0)].screenshotUrl = data }
+            commit("Set Screenshot") { if !$0.sceneObjects.isEmpty { $0.sceneObjects[selectedIndex(in: $0)].screenshotUrl = data } }
         }
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self) {
-                    commit("Set Screenshot") { $0.sceneObjects[selectedIndex(in: $0)].screenshotUrl = ScreenshotLoader.dataURL(from: data) }
+                    commit("Set Screenshot") { if !$0.sceneObjects.isEmpty { $0.sceneObjects[selectedIndex(in: $0)].screenshotUrl = ScreenshotLoader.dataURL(from: data) } }
                 }
                 photoItem = nil
             }
         }
         .onDisappear { model.stop() }
+    }
+
+    /// Replaces this mockup with a `.monkr` project saved from the web editor. One undo step brings the old one back.
+    private func openWebProject(at url: URL) {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let project = try MonkrProject(data: try Data(contentsOf: url))
+            let old = document.project
+            document.project = project
+            registerUndo(restoring: old, name: "Open Web Project")
+            model.selectedObjectID = project.sceneObjects.first?.id
+        } catch {
+            projectError = "That file isn't a Monkr project the editor can read."
+        }
+    }
+
+    private func addDeviceFromCanvas() {
+        var newID = ""
+        commit("Add Device") { newID = DeviceEditing.add(to: &$0) }
+        model.selectedObjectID = newID
     }
 
     private var selectedObject: MonkrProject.SceneObject? {
@@ -127,7 +167,7 @@ struct EditorView: View {
     private func toggleExport() { model.stop(); showExport = true }
 
     private func selectedIndex(in p: MonkrProject) -> Int {
-        p.sceneObjects.firstIndex { $0.id == model.selectedObjectID } ?? 0
+        DeviceEditing.index(of: model.selectedObjectID, in: p) ?? 0
     }
 
     // MARK: Editing with undo
@@ -175,7 +215,10 @@ struct CanvasPreview: View {
     let error: String?
     let artMissing: Bool
     let needsScreenshot: Bool
-    let chooseScreenshot: () -> Void
+    let hasDevice: Bool
+    @Binding var importing: Bool
+    @Binding var showPhotoPicker: Bool
+    let addDevice: () -> Void
     let move: (Double, Double) -> Void
     let resize: (Double) -> Void
     let gestureEnded: () -> Void
@@ -204,14 +247,23 @@ struct CanvasPreview: View {
                             .onEnded { _ in gestureEnded() })
                         .accessibilityLabel("Preview of the mockup")
                         .accessibilityHint("Drag to move the device. Use the inspector for exact values.")
-                    if needsScreenshot && !artMissing {
-                        VStack(spacing: 10) {
-                            Image(systemName: "photo.badge.arrow.down").font(.system(size: 30, weight: .light)).foregroundStyle(.secondary)
-                            Text("Drop a screenshot here").font(.headline)
-                            Button("Choose Screenshot…", action: chooseScreenshot).buttonStyle(.borderedProminent)
+                    if !artMissing && (needsScreenshot || !hasDevice) {
+                        VStack(spacing: 14) {
+                            Image(systemName: hasDevice ? "photo.badge.arrow.down" : "iphone.gen3").font(.system(size: 34, weight: .light)).foregroundStyle(.secondary)
+                            if hasDevice {
+                                Text("Add your screenshot").font(.headline)
+                                Text("Pick one, or drop an image here.").font(.subheadline).foregroundStyle(.secondary)
+                                ScreenshotSourceMenu(title: "Choose Screenshot", importing: $importing, showPhotoPicker: $showPhotoPicker, prominent: true)
+                            } else {
+                                Text("No devices yet").font(.headline)
+                                Text("Add a device to frame a screenshot.").font(.subheadline).foregroundStyle(.secondary)
+                                Button("Add Device", action: addDevice).buttonStyle(.borderedProminent).controlSize(.large)
+                            }
                         }
-                        .padding(20)
-                        .background(.regularMaterial, in: .rect(cornerRadius: 14))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 28).padding(.vertical, 22)
+                        .background(.regularMaterial, in: .rect(cornerRadius: 18))
+                        .shadow(color: .black.opacity(0.18), radius: 14, y: 4)
                     }
                 } else {
                     ProgressView()

@@ -12,10 +12,11 @@ struct InspectorView: View {
     let beginGesture: () -> Void
     let endGesture: (String) -> Void
     @Binding var importing: Bool
-    @Binding var photoItem: PhotosPickerItem?
+    @Binding var showPhotoPicker: Bool
+    @Binding var importingProject: Bool
 
     private var project: MonkrProject { document.project }
-    private var index: Int { project.sceneObjects.firstIndex { $0.id == model.selectedObjectID } ?? 0 }
+    private var index: Int { DeviceEditing.index(of: model.selectedObjectID, in: project) ?? 0 }
     private var object: MonkrProject.SceneObject? { project.sceneObjects.indices.contains(index) ? project.sceneObjects[index] : nil }
 
     var body: some View {
@@ -139,37 +140,69 @@ struct InspectorView: View {
 
     private var devicesSection: some View {
         Section("Devices") {
-            Picker("Editing", selection: Binding(get: { model.selectedObjectID ?? project.sceneObjects.first?.id ?? "" }, set: { model.selectedObjectID = $0 })) {
-                ForEach(Array(project.sceneObjects.enumerated()), id: \.element.id) { i, o in
-                    Text("\(i + 1). \(model.devices.device(id: o.deviceId)?.name ?? o.deviceId)").tag(o.id)
+            if project.sceneObjects.isEmpty {
+                Text("No devices yet. Add one to start a mockup.").font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(Array(project.sceneObjects.enumerated()), id: \.element.id) { i, o in
+                let selected = o.id == (model.selectedObjectID ?? project.sceneObjects.first?.id)
+                HStack(spacing: 12) {
+                    Button { model.selectedObjectID = o.id } label: {
+                        Label("\(i + 1). \(model.devices.device(id: o.deviceId)?.name ?? o.deviceId)", systemImage: selected ? "checkmark.circle.fill" : "circle")
+                            .labelStyle(.titleAndIcon).foregroundStyle(selected ? Color.accentColor : Color.primary)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("device-row-\(i + 1)")
+                    Spacer(minLength: 0)
+                    Menu {
+                        deviceChoices { d in changeDevice(id: o.id, to: d) }
+                    } label: { Image(systemName: "arrow.left.arrow.right.circle") }
+                    .menuStyle(.borderlessButton).fixedSize()
+                    .help("Change this device to another model")
+                    .accessibilityLabel("Change device \(i + 1)")
+                    .accessibilityIdentifier("change-device-\(i + 1)")
+                    Button(role: .destructive) { removeDevice(id: o.id) } label: { Image(systemName: "trash") }
+                        .buttonStyle(.borderless)
+                        .help("Remove this device")
+                        .accessibilityLabel("Remove device \(i + 1)")
+                        .accessibilityIdentifier("remove-device-\(i + 1)")
                 }
             }
             HStack {
                 Button { addDevice() } label: { Label("Add Device", systemImage: "plus") }
-                Button(role: .destructive) { removeDevice() } label: { Label("Remove", systemImage: "minus") }
-                    .disabled(project.sceneObjects.count < 2)
-            }
-            Menu("Layout") {
-                ForEach(model.presets.templates) { t in
-                    Button(t.name) { commit("Apply Layout") { $0.apply(template: t) } }
+                    .accessibilityIdentifier("add-device")
+                Spacer()
+                Menu("Layout") {
+                    ForEach(model.presets.templates) { t in
+                        Button(t.name) { commit("Apply Layout") { $0.apply(template: t) } }
+                    }
                 }
+                .fixedSize()
+            }
+            .buttonStyle(.borderless)
+            Button { importingProject = true } label: { Label("Open a Web Project…", systemImage: "square.and.arrow.down.on.square") }
+                .buttonStyle(.borderless)
+                .help("Replace this mockup with a .monkr project saved from the web editor")
+                .accessibilityIdentifier("open-web-project")
+        }
+    }
+
+    /// The model choices, by category, shared by the per-device menu and the Model row.
+    @ViewBuilder private func deviceChoices(_ choose: @escaping (DeviceMeta) -> Void) -> some View {
+        ForEach(deviceGroups, id: \.0) { category, list in
+            Section(category.capitalized) {
+                ForEach(list) { d in Button(d.name) { choose(d) } }
             }
         }
     }
 
     private var deviceSection: some View {
         Section("Device") {
-            Picker("Model", selection: Binding(get: { object?.deviceId ?? "" }, set: { id in
-                guard let d = model.devices.device(id: id) else { return }
-                commit("Change Device") { p in
-                    guard p.sceneObjects.indices.contains(index) else { return }
-                    p.sceneObjects[index].deviceId = id
-                    p.sceneObjects[index].deviceColorId = d.colors.first?.id ?? ""
-                }
-            })) {
-                ForEach(deviceGroups, id: \.0) { category, list in
-                    Section(category.capitalized) { ForEach(list) { Text($0.name).tag($0.id) } }
-                }
+            LabeledContent("Model") {
+                Menu {
+                    deviceChoices { d in changeDevice(id: object?.id ?? "", to: d) }
+                } label: { Text(model.devices.device(id: object?.deviceId ?? "")?.name ?? "Choose…") }
+                .menuStyle(.borderlessButton).fixedSize()
+                .accessibilityIdentifier("model-menu")
             }
             if let device = model.devices.device(id: object?.deviceId ?? ""), device.colors.count > 1 {
                 Picker("Color", selection: Binding(
@@ -183,12 +216,11 @@ struct InspectorView: View {
             }
             .pickerStyle(.segmented)
             HStack {
-                #if os(iOS)
-                PhotosPicker(selection: $photoItem, matching: .images) { Label("Photo Library…", systemImage: "photo") }
-                #endif
-                Button { importing = true } label: { Label(object?.screenshotUrl == nil ? "Choose Screenshot…" : "Replace Screenshot…", systemImage: "photo.badge.plus") }
+                ScreenshotSourceMenu(title: object?.screenshotUrl == nil ? "Choose Screenshot…" : "Replace Screenshot…", importing: $importing, showPhotoPicker: $showPhotoPicker)
                 if object?.screenshotUrl != nil {
-                    Button(role: .destructive) { commit("Remove Screenshot") { $0.sceneObjects[index].screenshotUrl = nil } } label: { Image(systemName: "trash") }
+                    Spacer()
+                    Button(role: .destructive) { commit("Remove Screenshot") { if $0.sceneObjects.indices.contains(index) { $0.sceneObjects[index].screenshotUrl = nil } } } label: { Image(systemName: "trash") }
+                        .buttonStyle(.borderless)
                         .accessibilityLabel("Remove screenshot")
                 }
             }
@@ -258,19 +290,46 @@ struct InspectorView: View {
     // MARK: Devices
 
     private func addDevice() {
-        commit("Add Device") { p in
-            var o = p.sceneObjects.last ?? MonkrProject.SceneObject()
-            o.id = UUID().uuidString; o.screenshotUrl = nil; o.extraScreenshots = []; o.x = min(o.x + 10, 100); o.scale *= 0.9
-            p.sceneObjects.append(o)
-            model.selectedObjectID = o.id
-        }
+        var newID = ""
+        commit("Add Device") { newID = DeviceEditing.add(to: &$0) }
+        model.selectedObjectID = newID
     }
 
-    private func removeDevice() {
-        let id = object?.id
-        commit("Remove Device") { p in
-            p.sceneObjects.removeAll { $0.id == id }
-            model.selectedObjectID = p.sceneObjects.first?.id
-        }
+    private func removeDevice(id: String) {
+        var next: String?
+        commit("Remove Device") { next = DeviceEditing.remove(id: id, from: &$0) }
+        model.selectedObjectID = next
+    }
+
+    private func changeDevice(id: String, to device: DeviceMeta) {
+        commit("Change Device") { DeviceEditing.change(id: id, to: device, in: &$0) }
+        model.selectedObjectID = id
+    }
+}
+
+/// "Choose Screenshot…": asks whether the picture comes from the photo library or the Files app.
+struct ScreenshotSourceMenu: View {
+    let title: String
+    @Binding var importing: Bool
+    @Binding var showPhotoPicker: Bool
+    var prominent = false
+
+    var body: some View {
+        Menu {
+            Button { showPhotoPicker = true } label: { Label("Photo Library…", systemImage: "photo.on.rectangle") }
+                .accessibilityIdentifier("screenshot-from-photos")
+            Button { importing = true } label: { Label("Files…", systemImage: "folder") }
+                .accessibilityIdentifier("screenshot-from-files")
+        } label: { Label(title, systemImage: "photo.badge.plus") }
+        .menuStyle(.button)
+        .accessibilityIdentifier("choose-screenshot")
+        .modifier(ProminentIf(on: prominent))
+    }
+}
+
+private struct ProminentIf: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on { content.buttonStyle(.borderedProminent).controlSize(.large) } else { content.fixedSize() }
     }
 }

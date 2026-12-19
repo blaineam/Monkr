@@ -43,11 +43,11 @@ final class StoreShotsTests: XCTestCase {
         model.selectedObjectID = project.sceneObjects[0].id
         let binding = Binding(get: { d }, set: { d = $0 })
         return HStack(spacing: 0) {
-            CanvasPreview(image: image, size: project.canvasSize, error: nil, artMissing: false, needsScreenshot: false,
-                          chooseScreenshot: {}, move: { _, _ in }, resize: { _ in }, gestureEnded: {})
+            CanvasPreview(image: image, size: project.canvasSize, error: nil, artMissing: false, needsScreenshot: false, hasDevice: true, importing: .constant(false), showPhotoPicker: .constant(false), addDevice: {},
+                          move: { _, _ in }, resize: { _ in }, gestureEnded: {})
             Divider()
             InspectorView(document: binding, model: model, commit: { _, _ in }, beginGesture: {}, endGesture: { _ in },
-                          importing: .constant(false), photoItem: .constant(nil))
+                          importing: .constant(false), showPhotoPicker: .constant(false), importingProject: .constant(false))
                 .frame(width: 340)
         }
     }

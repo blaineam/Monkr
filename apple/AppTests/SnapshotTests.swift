@@ -24,12 +24,12 @@ final class SnapshotTests: XCTestCase {
         var project = doc.project
         project.sceneObjects[0].screenshotUrl = nil
         let image = try model.renderer.previewImage(project, longEdge: 900)
-        try write("canvas", CanvasPreview(image: image, size: project.canvasSize, error: nil, artMissing: false, needsScreenshot: true, chooseScreenshot: {}, move: { _, _ in }, resize: { _ in }, gestureEnded: {}), size: CGSize(width: 520, height: 700))
+        try write("canvas", CanvasPreview(image: image, size: project.canvasSize, error: nil, artMissing: false, needsScreenshot: true, hasDevice: true, importing: .constant(false), showPhotoPicker: .constant(false), addDevice: {}, move: { _, _ in }, resize: { _ in }, gestureEnded: {}), size: CGSize(width: 520, height: 700))
         model.selectedObjectID = project.sceneObjects[0].id
         var d = doc
         let binding = Binding(get: { d }, set: { d = $0 })
         try write("inspector", InspectorView(document: binding, model: model, commit: { _, _ in }, beginGesture: {}, endGesture: { _ in },
-                                             importing: .constant(false), photoItem: .constant(nil)), size: CGSize(width: 360, height: 1500))
+                                             importing: .constant(false), showPhotoPicker: .constant(false), importingProject: .constant(false)), size: CGSize(width: 360, height: 1500))
         try write("export", ExportSheet(project: project, renderer: model.renderer), size: CGSize(width: 440, height: 520))
     }
 }
