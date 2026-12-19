@@ -21,7 +21,8 @@ final class StoreShotsTests: XCTestCase {
         return url
     }
 
-    private func document(scene: String) -> MonkrDocument {
+    /// The canvas aspect that fills the editor's canvas area on each layout, so the artboard has no empty margins.
+    private func document(scene: String, canvas: CGSize? = nil, deviceScale: Double = 1.15) -> MonkrDocument {
         UserDefaults.standard.set(scene, forKey: "MonkrScreenshotScene")
         var d = MonkrDocument()
         MonkrDocument.seedScreenshotScene(&d.project)
@@ -29,8 +30,9 @@ final class StoreShotsTests: XCTestCase {
         d.project.canvasSize = .init(width: 1600, height: 1000)
         d.project.sceneObjects[0].scale = 1.12
         #else
-        d.project.sceneObjects[0].scale = 2.0
+        d.project.sceneObjects[0].scale = deviceScale
         #endif
+        if let canvas { d.project.canvasSize = .init(width: canvas.width, height: canvas.height) }
         return d
     }
 
@@ -80,15 +82,18 @@ final class StoreShotsTests: XCTestCase {
         }
     }
     #else
-    private func png<V: View>(_ view: V, size: CGSize, scale: CGFloat) async throws -> Data {
+    private func png<V: View>(_ view: V, size: CGSize, scale: CGFloat, wide: Bool = false) async throws -> Data {
         let host = UIHostingController(rootView: NavigationStack { view }.environment(\.colorScheme, .dark))
+        host.overrideUserInterfaceStyle = .dark
+        host.view.backgroundColor = .black
+        if wide { host.traitOverrides.horizontalSizeClass = .regular }
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         let win = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: CGRect(origin: .zero, size: size))
         win.frame = CGRect(origin: .zero, size: size)
         win.rootViewController = host
         win.alpha = 1
         win.makeKeyAndVisible()
-        try await Task.sleep(for: .seconds(3))
+        try await Task.sleep(for: .seconds(7))
         let fmt = UIGraphicsImageRendererFormat(); fmt.scale = scale; fmt.opaque = true
         let img = UIGraphicsImageRenderer(size: size, format: fmt).image { ctx in
             if !host.view.drawHierarchy(in: host.view.bounds, afterScreenUpdates: true) { host.view.layer.render(in: ctx.cgContext) }
@@ -97,15 +102,41 @@ final class StoreShotsTests: XCTestCase {
         return img.pngData()!
     }
 
+    /// The editor, or for the "export" scene the export sheet itself (a sheet does not present inside an off-screen host).
+    private func sceneView(_ scene: String, _ d: MonkrDocument, _ binding: Binding<MonkrDocument>) -> AnyView {
+        if scene == "export" { return AnyView(ExportSheet(project: d.project, renderer: EditorModel().renderer)) }
+        return AnyView(EditorView(document: binding))
+    }
+
     func testPhoneAndPadStoreShots() async throws {
         let dir = try outDir()
         let idiom = UIDevice.current.userInterfaceIdiom
-        let (size, scale, key): (CGSize, CGFloat, String) = idiom == .pad ? (CGSize(width: 1032, height: 1376), 2, "ipad") : (CGSize(width: 440, height: 956), 3, "iphone")
-        for scene in ["hero", "tilt", "light"] {
-            var d = document(scene: scene)
+        let (size, scale, key, canvas): (CGSize, CGFloat, String, CGSize) = idiom == .pad
+            ? (CGSize(width: 1032, height: 1376), 2, "ipad", CGSize(width: 1000, height: 1900))
+            : (CGSize(width: 440, height: 956), 3, "iphone", CGSize(width: 1110, height: 1990))
+        for scene in ["hero", "tilt", "light", "export"] {
+            var d = document(scene: scene, canvas: canvas)
             let binding = Binding(get: { d }, set: { d = $0 })
-            let view = EditorView(document: binding)
-            try await png(view, size: size, scale: scale).write(to: dir.appendingPathComponent("\(key)-\(scene).png"))
+            try await png(sceneView(scene, d, binding), size: size, scale: scale).write(to: dir.appendingPathComponent("\(key)-\(scene).png"))
+        }
+    }
+
+    /// iPhone Duo: the two panels are rendered at their logical sizes (cover 466x678, inner 951x669 at 3x = the exact App Store
+    /// pixels, 1398x2034 and 2853x2007). The inner panel is a regular-width layout, so it is hosted with that size class.
+    /// Not a capture of the Duo simulator (the fold cannot be scripted); layout is driven by the size the view is given.
+    func testDuoStoreShots() async throws {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { throw XCTSkip("Duo renders run on the iPhone simulator") }
+        let dir = try outDir()
+        let panels: [(String, CGSize, CGSize, Bool)] = [
+            ("duo-cover", CGSize(width: 466, height: 678), CGSize(width: 1000, height: 1500), false),
+            ("duo-inner", CGSize(width: 951, height: 669), CGSize(width: 1300, height: 1250), true)
+        ]
+        for (key, size, canvas, wide) in panels {
+            for scene in ["hero", "tilt", "light", "export"] {
+                var d = document(scene: scene, canvas: canvas)
+                let binding = Binding(get: { d }, set: { d = $0 })
+                try await png(sceneView(scene, d, binding), size: size, scale: 3, wide: wide).write(to: dir.appendingPathComponent("\(key)-\(scene).png"))
+            }
         }
     }
     #endif

@@ -1,6 +1,6 @@
 // Draws the Monkr app icon with Core Graphics (no assets, no fonts) and writes the AppIcon asset catalog.
 // Usage: swift Design/make-icon.swift App/Resources/Assets.xcassets/AppIcon.appiconset
-// Palette is deep indigo to violet with a cool teal rim light: nothing between hue 32 and 68 (no yellow, gold or amber).
+// The Monkr M monogram: magenta-to-violet on near-black; nothing between hue 32 and 68 (no yellow, gold or amber).
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -36,25 +36,27 @@ func device(_ c: CGContext, center: CGPoint, size: CGSize, angle: CGFloat, scree
     c.restoreGState()
 }
 
+/// The Monkr "M" monogram (the same mark as the web app's favicon): a heavy M in the magenta-to-violet accent on near-black.
 func draw(_ side: Int, margin: CGFloat, roundedMask: Bool) -> CGImage {
     let n = CGFloat(side)
     let c = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     let tile = CGRect(x: n * margin, y: n * margin, width: n * (1 - 2 * margin), height: n * (1 - 2 * margin))
     if roundedMask { c.addPath(rounded(tile, tile.width * 0.2237)); c.clip() }
-    let bg = CGGradient(colorsSpace: cs, colors: [rgb(0x1b0f4d), rgb(0x4a2a9c), rgb(0x7a3fd0)] as CFArray, locations: [0, 0.6, 1])!
+    let bg = CGGradient(colorsSpace: cs, colors: [rgb(0x18181b), rgb(0x09090b)] as CFArray, locations: [0, 1])!
     c.drawLinearGradient(bg, start: CGPoint(x: tile.minX, y: tile.maxY), end: CGPoint(x: tile.maxX, y: tile.minY), options: [])
-    // cool teal bloom behind the devices
-    let bloom = CGGradient(colorsSpace: cs, colors: [rgb(0x38d5e0, 0.38), rgb(0x38d5e0, 0)] as CFArray, locations: [0, 1])!
-    c.drawRadialGradient(bloom, startCenter: CGPoint(x: tile.midX + tile.width * 0.08, y: tile.midY), startRadius: 0,
-                         endCenter: CGPoint(x: tile.midX + tile.width * 0.08, y: tile.midY), endRadius: tile.width * 0.55, options: [])
+    let glow = CGGradient(colorsSpace: cs, colors: [rgb(0xec4899, 0.22), rgb(0x09090b, 0)] as CFArray, locations: [0, 1])!
+    c.drawRadialGradient(glow, startCenter: CGPoint(x: tile.midX, y: tile.midY), startRadius: 0, endCenter: CGPoint(x: tile.midX, y: tile.midY), endRadius: tile.width * 0.5, options: [])
+    // The M as one polygon, in tile units measured from the top-left (flipped to Core Graphics below).
     let u = tile.width
-    let screenBack = [rgb(0x2a6ee0), rgb(0x56d8e8)]
-    let screenFront = [rgb(0xff5d8f), rgb(0x8a5cff)]
-    // back device (smaller, tilted the other way), then the front device
-    device(c, center: CGPoint(x: tile.midX - u * 0.17, y: tile.midY + u * 0.04), size: CGSize(width: u * 0.31, height: u * 0.62),
-           angle: 0.20, screen: screenBack, body: rgb(0x12102a), rim: rgb(0x7fe9f2, 0.9), shadow: u * 0.04, alpha: 0.96)
-    device(c, center: CGPoint(x: tile.midX + u * 0.12, y: tile.midY - u * 0.02), size: CGSize(width: u * 0.38, height: u * 0.76),
-           angle: -0.13, screen: screenFront, body: rgb(0x0e0c24), rim: rgb(0xc7b6ff, 0.95), shadow: u * 0.06)
+    func P(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: tile.minX + x * u, y: tile.maxY - y * u) }
+    let x0: CGFloat = 0.215, x1: CGFloat = 0.785, t: CGFloat = 0.255, b: CGFloat = 0.745, s: CGFloat = 0.125, cx: CGFloat = 0.5
+    let v: CGFloat = 0.545, shoulder: CGFloat = 0.40
+    let pts = [P(x0, b), P(x0, t), P(x0 + s, t), P(cx, v - 0.02), P(x1 - s, t), P(x1, t), P(x1, b), P(x1 - s, b), P(x1 - s, shoulder), P(cx, v + 0.115), P(x0 + s, shoulder), P(x0 + s, b)]
+    let m = CGMutablePath(); m.addLines(between: pts); m.closeSubpath()
+    c.saveGState(); c.addPath(m); c.clip()
+    let accent = CGGradient(colorsSpace: cs, colors: [rgb(0xec4899), rgb(0x8b5cf6)] as CFArray, locations: [0, 1])!
+    c.drawLinearGradient(accent, start: P(x0, t), end: P(x1, b), options: [])
+    c.restoreGState()
     return c.makeImage()!
 }
 
