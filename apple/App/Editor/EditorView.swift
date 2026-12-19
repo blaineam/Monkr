@@ -22,6 +22,8 @@ struct EditorView: View {
     @Binding var document: MonkrDocument
     @State private var model = EditorModel()
     @State private var showInspector = true
+    @State private var inspectorDetent: PresentationDetent = .medium
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showExport = false
     @State private var importing = false
     @State private var showPhotoPicker = false
@@ -36,6 +38,17 @@ struct EditorView: View {
 
     private var project: MonkrProject { document.project }
 
+    /// Height the compact-width inspector sheet covers at its current detent (0 when it is a side column or hidden).
+    private func sheetInset(in height: CGFloat) -> CGFloat {
+        #if os(iOS)
+        guard sizeClass == .compact, showInspector else { return 0 }
+        if inspectorDetent == .large { return 0 }
+        return inspectorDetent == .medium ? height * 0.5 : 220
+        #else
+        return 0
+        #endif
+    }
+
     var body: some View {
         GeometryReader { geo in
             CanvasPreview(image: model.preview, size: project.canvasSize, error: model.renderError, artMissing: model.artMissing,
@@ -46,6 +59,9 @@ struct EditorView: View {
                           move: { dx, dy in moveSelected(dxPercent: dx, dyPercent: dy) },
                           resize: { factor in resizeSelected(by: factor) },
                           gestureEnded: { endCanvasGesture() })
+                // Compact width: the inspector is a bottom sheet, so keep the preview in the part of the screen the sheet leaves free.
+                .padding(.bottom, sheetInset(in: geo.size.height))
+                .animation(.snappy, value: inspectorDetent)
                 .focusable().focused($canvasFocused).focusEffectDisabled()
                 .defaultFocus($canvasFocused, true)
                 .dropDestination(for: URL.self) { urls, _ in
@@ -69,6 +85,10 @@ struct EditorView: View {
         .inspector(isPresented: $showInspector) {
             InspectorView(document: $document, model: model, commit: commit, beginGesture: beginGesture, endGesture: endGesture, importing: $importing, showPhotoPicker: $showPhotoPicker, importingProject: $importingProject)
                 .inspectorColumnWidth(min: 290, ideal: 330, max: 440)
+                // iPhone/compact: the inspector is a sheet; let it rest at a small or half height so the preview stays visible and editable above it.
+                .presentationDetents([.height(220), .medium, .large], selection: $inspectorDetent)
+                .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                .presentationContentInteraction(.scrolls)
         }
         .toolbar {
             ToolbarItemGroup {

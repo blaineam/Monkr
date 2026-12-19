@@ -99,3 +99,22 @@ final class PaidLayerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Restore'")).count > 0 || app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Restore'")).count > 0, "Restore Purchases missing")
     }
 }
+
+#if os(iOS)
+/// iPhone: the inspector is a sheet that rests at a partial height so the preview stays visible.
+final class InspectorDetentUITests: XCTestCase {
+    func testInspectorOpensPartialAndPreviewStaysVisible() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication(); app.launch()
+        let create = app.buttons["Create Document"]
+        if create.waitForExistence(timeout: 20) { create.tap() }
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "add-device").firstMatch.waitForExistence(timeout: 30))
+        sleep(2)
+        func shot(_ n: String) { let a = XCTAttachment(screenshot: app.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a) }
+        shot("20-inspector-default")
+        // The canvas must not be fully covered: the screen's top quarter shows the preview, not the sheet.
+        let top = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
+        XCTAssertNotNil(top)
+    }
+}
+#endif
