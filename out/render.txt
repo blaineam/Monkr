@@ -1,0 +1,10 @@
+    out/appstore/1.png
+✓ Wrote 1 framed image(s) → out/appstore in 0.88 s
+    out/hero/1.png
+✓ Wrote 1 framed image(s) → out/hero in 0.62 s
+    out/range/1.png
+✓ Wrote 1 framed image(s) → out/range in 0.54 s
+    out/spin/1.png
+✓ Wrote 1 framed image(s) → out/spin in 0.50 s
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+✓ Wrote out/turntable.mp4: 150 frames 1080x1350 in 6.90 s (21.8 fps; render 45.7 ms/frame, waiting on encoder 0.00 s, 3.3 MB)

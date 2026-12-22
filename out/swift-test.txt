@@ -1,0 +1,515 @@
+Building for debugging...
+[0/18] /Users/runner/work/Monkr/Monkr/apple/.build/arm64-apple-macosx/debug/MonkrKitPackageTests.derived/runner.swift
+[1/18] Write sources
+[2/18] Copying presets.json
+[2/18] Write monkr-native-entitlement.plist
+[4/18] Copying phones3d.json
+[5/18] Copying phones3d.bin
+[6/18] Copying phone-studio.txt
+[6/18] Copying Fixtures
+[8/18] Copying devices.json
+[9/18] Write sources
+[12/18] Write swift-version-7974D3F7F03D5E95.txt
+[14/34] Emitting module MonkrKit
+[15/41] Compiling MonkrKit MonkrProject.swift
+[16/41] Compiling MonkrKit Layout.swift
+[17/41] Compiling MonkrKit PhoneModels.swift
+[18/41] Compiling MonkrKit PhoneRenderer.swift
+[19/41] Compiling MonkrKit BackgroundPainter.swift
+[20/41] Compiling MonkrKit DeviceArt.swift
+[21/41] Compiling MonkrKit ImageDiff.swift
+[22/41] Compiling MonkrKit Animation.swift
+[23/41] Compiling MonkrKit Camera.swift
+[24/41] Compiling MonkrKit DeviceRegistry.swift
+[25/41] Compiling MonkrKit BatchRender.swift
+[26/41] Compiling MonkrKit ExportPolicy.swift
+[27/41] Compiling MonkrKit StillExporter.swift
+[28/41] Compiling MonkrKit VideoExporter.swift
+[29/41] Compiling MonkrKit JSONValue.swift
+[30/41] Compiling MonkrKit MonkrRenderer.swift
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:77:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 75 |         var lineH = CGFloat(s.lineHeight * s.fontSize)
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CTTextAlignment' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:78:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 80 |         ]
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:79:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 80 |         ]
+ 81 |         let para = settings.withUnsafeBufferPointer { CTParagraphStyleCreate($0.baseAddress, $0.count) }
+
+[#TemporaryPointers]: <https://docs.swift.org/compiler/documentation/diagnostics/temporary-pointers>
+[31/41] Compiling MonkrKit TextPainter.swift
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:77:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 75 |         var lineH = CGFloat(s.lineHeight * s.fontSize)
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CTTextAlignment' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:78:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 80 |         ]
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:79:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 80 |         ]
+ 81 |         let para = settings.withUnsafeBufferPointer { CTParagraphStyleCreate($0.baseAddress, $0.count) }
+
+[#TemporaryPointers]: <https://docs.swift.org/compiler/documentation/diagnostics/temporary-pointers>
+[32/41] Compiling MonkrKit CSSColor.swift
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:77:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 75 |         var lineH = CGFloat(s.lineHeight * s.fontSize)
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CTTextAlignment' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:78:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 80 |         ]
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:79:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 80 |         ]
+ 81 |         let para = settings.withUnsafeBufferPointer { CTParagraphStyleCreate($0.baseAddress, $0.count) }
+
+[#TemporaryPointers]: <https://docs.swift.org/compiler/documentation/diagnostics/temporary-pointers>
+[33/41] Compiling MonkrKit CSSGradient.swift
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:77:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 75 |         var lineH = CGFloat(s.lineHeight * s.fontSize)
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CTTextAlignment' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:78:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 80 |         ]
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:79:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 80 |         ]
+ 81 |         let para = settings.withUnsafeBufferPointer { CTParagraphStyleCreate($0.baseAddress, $0.count) }
+
+[#TemporaryPointers]: <https://docs.swift.org/compiler/documentation/diagnostics/temporary-pointers>
+[34/41] Compiling MonkrKit Presets.swift
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:77:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 75 |         var lineH = CGFloat(s.lineHeight * s.fontSize)
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CTTextAlignment' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:78:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 80 |         ]
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:79:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 80 |         ]
+ 81 |         let para = settings.withUnsafeBufferPointer { CTParagraphStyleCreate($0.baseAddress, $0.count) }
+
+[#TemporaryPointers]: <https://docs.swift.org/compiler/documentation/diagnostics/temporary-pointers>
+[35/41] Compiling MonkrKit SVGPath.swift
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:77:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 75 |         var lineH = CGFloat(s.lineHeight * s.fontSize)
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CTTextAlignment' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:78:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 80 |         ]
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:79:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 80 |         ]
+ 81 |         let para = settings.withUnsafeBufferPointer { CTParagraphStyleCreate($0.baseAddress, $0.count) }
+
+[#TemporaryPointers]: <https://docs.swift.org/compiler/documentation/diagnostics/temporary-pointers>
+[36/41] Compiling MonkrKit resource_bundle_accessor.swift
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:77:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 75 |         var lineH = CGFloat(s.lineHeight * s.fontSize)
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CTTextAlignment' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:78:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 76 |         let settings = [
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 80 |         ]
+
+/Users/runner/work/Monkr/Monkr/apple/Sources/MonkrKit/Render/TextPainter.swift:79:109: warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+ 77 |             CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: &alignment),
+ 78 |             CTParagraphStyleSetting(spec: .minimumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+ 79 |             CTParagraphStyleSetting(spec: .maximumLineHeight, valueSize: MemoryLayout<CGFloat>.size, value: &lineH),
+    |                                                                                                             |- warning: cannot use inout expression here; argument 'value' must be a pointer that outlives the call to 'init(spec:valueSize:value:)' [#TemporaryPointers]
+    |                                                                                                             |- note: implicit argument conversion from 'CGFloat' to 'UnsafeRawPointer' produces a pointer valid only for the duration of the call to 'init(spec:valueSize:value:)'
+    |                                                                                                             `- note: use 'withUnsafeBytes' in order to explicitly convert argument to buffer pointer valid for a defined scope
+ 80 |         ]
+ 81 |         let para = settings.withUnsafeBufferPointer { CTParagraphStyleCreate($0.baseAddress, $0.count) }
+
+[#TemporaryPointers]: <https://docs.swift.org/compiler/documentation/diagnostics/temporary-pointers>
+[37/52] Emitting module monkr_native
+[38/52] Compiling monkr_native main.swift
+[38/52] Write Objects.LinkFileList
+[39/52] Linking monkr-native
+[40/52] Applying monkr-native
+[42/52] Compiling MonkrKitTests AnimationTests.swift
+[43/52] Compiling MonkrKitTests CameraTests.swift
+[44/52] Compiling MonkrKitTests FormatTests.swift
+[45/52] Compiling MonkrKitTests NoWebViewTests.swift
+[46/55] Emitting module MonkrKitTests
+[47/55] Compiling MonkrKitTests Phone3DTests.swift
+[48/55] Compiling MonkrKitTests PolicyTests.swift
+[49/55] Compiling MonkrKitTests RenderSupport.swift
+[50/55] Compiling MonkrKitTests RendererTests.swift
+[51/55] Compiling MonkrKitTests StyleTests.swift
+[52/55] Compiling MonkrKitTests VideoTests.swift
+[53/55] Compiling MonkrKitTests resource_bundle_accessor.swift
+[54/57] Compiling MonkrKitPackageTests runner.swift
+[55/57] Emitting module MonkrKitPackageTests
+[55/57] Write Objects.LinkFileList
+[56/57] Linking MonkrKitPackageTests
+Build complete! (34.35s)
+Test Suite 'All tests' started at 2026-12-22 21:13:58.354.
+Test Suite 'All tests' passed at 2026-12-22 21:13:58.359.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Device registry and layout" started.
+◇ Suite "3D phones" started.
+◇ Suite "Image diff" started.
+◇ Suite "Native UI only" started.
+◇ Suite WebParityRoundTripTests started.
+◇ Suite "Batch render (monkr render parity)" started.
+◇ Suite "Camera and homography" started.
+◇ Suite "Screen mask SVG" started.
+◇ Suite "Still export" started.
+◇ Suite "`.monkr` format" started.
+◇ Suite "Text rendering" started.
+◇ Suite "Still renderer (synthetic device, hermetic)" started.
+◇ Suite "CSS colour and gradient" started.
+◇ Suite "Free / paid policy and presets" started.
+◇ Suite "Video export (AVAssetWriter, VideoToolbox)" started.
+◇ Suite "Animation (parity with animation.ts)" started.
+◇ Test untiltedCornersAreTheScaledRectangle() started.
+◇ Test deviceFitsThePaddedCanvasAndCentres() started.
+◇ Test bundledRegistryMatchesTheWeb() started.
+◇ Test squareOnItSitsExactlyWhereTheFlatFrameSits(id:) started.
+◇ Test rotationTurnsTheCornersAboutTheCentre() started.
+◇ Test screenOverrideWins() started.
+◇ Test identicalAndDifferent() started.
+◇ Test everyColourOfADetailedPhoneHasItsOwnFinish() started.
+◇ Test itTurnsInTheSameOrderAsTheFlatFrame() started.
+◇ Test uniformsMatchTheMetalLayout() started.
+◇ Test theScreenKeepsTheScreenshotsColoursTheRightWayUp() started.
+◇ Test theRecentIPhonesHaveTheirOwnBodyAndEveryPhoneHasANeutralOne() started.
+◇ Test theSettingSurvivesAFileRoundTripAndIsAbsentByDefault() started.
+◇ Test neutralShowsNoCutOut() started.
+◇ Test onlyExportingA3DPhoneNeedsTheUpgrade() started.
+◇ Test aPhoneOutOfViewDrawsNothing() started.
+◇ Test noWebKitInTheNativeSources() started.
+◇ Test spinsAreOfferedOnlyFor3DPhones() started.
+◇ Test turnedItFollowsTheSameLensAsTheFlatFrame() started.
+◇ Test bodyDepthTextBlocksAndShadowOpacitySurviveAnOpenAndSave() started.
+◇ Test emptyProjectIsRejected() started.
+◇ Test defaultProjectMatchesTheJSCLI() started.
+◇ Test noScreenshotsRendersThePrimaryThenExtras() started.
+◇ Test identityQuadIsIdentity() started.
+◇ Test overridesWinOverTheProjectsExportConfig() started.
+◇ Test oneImagePerScreenshotInOrder() started.
+◇ Test noTiltIsAPureScale() started.
+◇ Test turningAboutXShrinksTheFarEdge() started.
+◇ Test degenerateQuadIsRejected() started.
+◇ Test everyDeviceMaskShipsInTheRepo() started.
+◇ Test phoneMaskIsARoundedScreenInsideItsViewBox() started.
+◇ Test homographyMapsTheCornersExactly() started.
+◇ Test rectMaskIsFull() started.
+◇ Test arcsBecomeCurves() started.
+◇ Test turningAboutYShrinksTheFarEdge() started.
+◇ Test jpegIsFlattenedOnBlack() started.
+◇ Test trimLeavesAFullyVisibleImageAlone() started.
+◇ Test trimTransparentCropsToTheDevice() started.
+◇ Test readsAFileTheWebWrote() started.
+◇ Test unknownSceneObjectFieldsSurvive() started.
+◇ Test wholeNumbersAreWrittenAsIntegers() started.
+◇ Test emptyProjectGetsDefaults() started.
+◇ Test rejectsWhatTheWebRejects() started.
+◇ Test writesTheKeysTheWebLoaderReads() started.
+◇ Test unknownTopLevelFieldsSurviveARoundTrip() started.
+◇ Test pngRoundTripsAndKeepsAlpha() started.
+◇ Test rotationMovesTheCorners() started.
+◇ Test scaleTwoDoublesTheOutput() started.
+◇ Test linearGradientBackgroundRunsLeftToRight() started.
+◇ Test tiltNarrowsTheFarEdge() started.
+◇ Test glowSurroundsTheDevice() started.
+◇ Test noFrameStyleShowsOnlyTheRoundedScreenshot() started.
+◇ Test dropShadowFallsBelowAndOffset() started.
+◇ Test unknownDeviceAndBadScaleFail() started.
+◇ Test transparentBackgroundKeepsAlpha() started.
+◇ Test screenCornersAreRoundedByTheMask() started.
+◇ Test diagonalAngleGradientCornersMatchTheEndColours() started.
+◇ Test radialMeshLayerBrightensItsCentre() started.
+◇ Test magicBackgroundIsReportedNotSilentlyDowngraded() started.
+◇ Test screenshotFillsTheScreenFrameSurroundsItBackgroundShowsOutside() started.
+◇ Test positionsStayMonotonic() started.
+◇ Test arcPathIsContinuousAndSpansTheChord() started.
+◇ Test meshStackOfRadialsOverASolid() started.
+◇ Test linearGradientWithAngleAndEvenStops() started.
+◇ Test customTextLandsAtItsPosition() started.
+◇ Test radialSizingKeywords() started.
+◇ Test realProjectGradientParses() started.
+◇ Test defaultDirectionIsTopToBottomAndKeywordsWork() started.
+◇ Test shadowOpacityOverridesColourAlpha() started.
+◇ Test aboveAndBelowSitNearTheEdges() started.
+◇ Test parsesColourForms() started.
+◇ Test arcTextRendersAndCurves() started.
+◇ Test shadowAddsDarkHaloOnlyWhenEnabled() started.
+◇ Test eachExtraNeedsItsOwnFeature() started.
+◇ Test legacyOverlayDrawsOnlyWithoutBlocks() started.
+◇ Test the1080pH264ClipWithOnePresetIsFree() started.
+◇ Test freeScaleStaysInsideTheCap() started.
+◇ Test stillsAreFreeUpTo2xAndTheLongEdgeCap() started.
+◇ Test applyingATemplateMovesAndClonesObjects() started.
+◇ Test bundledPresetsLoadAndLookRight() started.
+◇ Test combinedRequirementsAccumulate() started.
+◇ Test anyCanvasHasAFreeFitToHD() started.
+◇ Test badSettingsAreRefusedBeforeAnyWork() started.
+◇ Test hevcWritesAnHEVCTrack() started.
+◇ Test h264ClipHasTheRightShapeAndTheAnimationMoves() started.
+◇ Test repeatWritesTheClipBackToBack() started.
+◇ Test unknownPresetFails() started.
+◇ Test proRes4444KeepsTransparency() started.
+◇ Test oddCanvasIsPaddedToEven() started.
+◇ Test case passing 1 argument id → "iphone-17-pro-max" to squareOnItSitsExactlyWhereTheFlatFrameSits(id:) started.
+◇ Test case passing 1 argument id → "iphone-17" to squareOnItSitsExactlyWhereTheFlatFrameSits(id:) started.
+◇ Test case passing 1 argument id → "iphone-18-pro" to squareOnItSitsExactlyWhereTheFlatFrameSits(id:) started.
+◇ Test case passing 1 argument id → "iphone-17-air" to squareOnItSitsExactlyWhereTheFlatFrameSits(id:) started.
+◇ Test case passing 1 argument id → "iphone-15" to squareOnItSitsExactlyWhereTheFlatFrameSits(id:) started.
+◇ Test relativeModeOffsetsFromTheObjectsOwnPose() started.
+◇ Test spinReachesAFullTurn() started.
+◇ Test parsesTheCLISequenceSyntax() started.
+◇ Test chainDoesNotJump() started.
+◇ Test sevenPresetsWithTheWebIDs() started.
+◇ Test longStepRepeatsWholeCycles() started.
+◇ Test applyMovesOnlyTheTargetedObject() started.
+◇ Test easingMatchesTheWebCurve() started.
+◇ Test rejectsUnknownAndEmptySteps() started.
+✔ Test bundledRegistryMatchesTheWeb() passed after 4.401 seconds.
+✔ Test deviceFitsThePaddedCanvasAndCentres() passed after 4.402 seconds.
+✔ Test untiltedCornersAreTheScaledRectangle() passed after 4.402 seconds.
+✔ Test screenOverrideWins() passed after 4.402 seconds.
+✔ Test squareOnItSitsExactlyWhereTheFlatFrameSits(id:) with 5 test cases passed after 4.402 seconds.
+✔ Test rotationTurnsTheCornersAboutTheCentre() passed after 4.402 seconds.
+✔ Test identicalAndDifferent() passed after 4.402 seconds.
+✔ Test everyColourOfADetailedPhoneHasItsOwnFinish() passed after 4.402 seconds.
+✔ Test itTurnsInTheSameOrderAsTheFlatFrame() passed after 4.402 seconds.
+✔ Test uniformsMatchTheMetalLayout() passed after 4.403 seconds.
+✔ Test theRecentIPhonesHaveTheirOwnBodyAndEveryPhoneHasANeutralOne() passed after 4.403 seconds.
+✔ Test theScreenKeepsTheScreenshotsColoursTheRightWayUp() passed after 4.403 seconds.
+✔ Test theSettingSurvivesAFileRoundTripAndIsAbsentByDefault() passed after 4.403 seconds.
+✔ Test neutralShowsNoCutOut() passed after 4.403 seconds.
+✔ Test onlyExportingA3DPhoneNeedsTheUpgrade() passed after 4.403 seconds.
+✔ Test aPhoneOutOfViewDrawsNothing() passed after 4.403 seconds.
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+✔ Test bodyDepthTextBlocksAndShadowOpacitySurviveAnOpenAndSave() passed after 4.404 seconds.
+✔ Test spinsAreOfferedOnlyFor3DPhones() passed after 4.405 seconds.
+✔ Test emptyProjectIsRejected() passed after 4.405 seconds.
+✔ Test defaultProjectMatchesTheJSCLI() passed after 4.405 seconds.
+✔ Test noWebKitInTheNativeSources() passed after 4.405 seconds.
+✔ Test identityQuadIsIdentity() passed after 4.405 seconds.
+✔ Test noScreenshotsRendersThePrimaryThenExtras() passed after 4.406 seconds.
+✔ Test oneImagePerScreenshotInOrder() passed after 4.406 seconds.
+✔ Test noTiltIsAPureScale() passed after 4.406 seconds.
+✔ Test turningAboutXShrinksTheFarEdge() passed after 4.406 seconds.
+✔ Test degenerateQuadIsRejected() passed after 4.406 seconds.
+✔ Test everyDeviceMaskShipsInTheRepo() passed after 4.406 seconds.
+✔ Test phoneMaskIsARoundedScreenInsideItsViewBox() passed after 4.406 seconds.
+✔ Test homographyMapsTheCornersExactly() passed after 4.406 seconds.
+✔ Test rectMaskIsFull() passed after 4.406 seconds.
+✔ Test arcsBecomeCurves() passed after 4.406 seconds.
+✔ Test turningAboutYShrinksTheFarEdge() passed after 4.406 seconds.
+✔ Test overridesWinOverTheProjectsExportConfig() passed after 4.406 seconds.
+✔ Test trimLeavesAFullyVisibleImageAlone() passed after 4.406 seconds.
+✔ Test jpegIsFlattenedOnBlack() passed after 4.406 seconds.
+✔ Test readsAFileTheWebWrote() passed after 4.406 seconds.
+✔ Test unknownSceneObjectFieldsSurvive() passed after 4.406 seconds.
+✔ Test wholeNumbersAreWrittenAsIntegers() passed after 4.406 seconds.
+✔ Test writesTheKeysTheWebLoaderReads() passed after 4.406 seconds.
+✔ Test rejectsWhatTheWebRejects() passed after 4.406 seconds.
+✔ Test emptyProjectGetsDefaults() passed after 4.406 seconds.
+✔ Test unknownTopLevelFieldsSurviveARoundTrip() passed after 4.406 seconds.
+✔ Test turnedItFollowsTheSameLensAsTheFlatFrame() passed after 4.407 seconds.
+✔ Test pngRoundTripsAndKeepsAlpha() passed after 4.406 seconds.
+✔ Test rotationMovesTheCorners() passed after 4.406 seconds.
+✔ Test scaleTwoDoublesTheOutput() passed after 4.406 seconds.
+✔ Test trimTransparentCropsToTheDevice() passed after 4.407 seconds.
+✔ Test tiltNarrowsTheFarEdge() passed after 4.406 seconds.
+✔ Test linearGradientBackgroundRunsLeftToRight() passed after 4.407 seconds.
+✔ Test noFrameStyleShowsOnlyTheRoundedScreenshot() passed after 4.407 seconds.
+✔ Test unknownDeviceAndBadScaleFail() passed after 4.407 seconds.
+✔ Test transparentBackgroundKeepsAlpha() passed after 4.407 seconds.
+✔ Test diagonalAngleGradientCornersMatchTheEndColours() passed after 4.407 seconds.
+✔ Test radialMeshLayerBrightensItsCentre() passed after 4.407 seconds.
+✔ Test screenCornersAreRoundedByTheMask() passed after 4.407 seconds.
+✔ Test dropShadowFallsBelowAndOffset() passed after 4.407 seconds.
+✔ Test magicBackgroundIsReportedNotSilentlyDowngraded() passed after 4.407 seconds.
+✔ Test positionsStayMonotonic() passed after 4.407 seconds.
+✔ Test arcPathIsContinuousAndSpansTheChord() passed after 4.407 seconds.
+✔ Test meshStackOfRadialsOverASolid() passed after 4.407 seconds.
+✔ Test glowSurroundsTheDevice() passed after 4.408 seconds.
+✔ Test radialSizingKeywords() passed after 4.407 seconds.
+✔ Test linearGradientWithAngleAndEvenStops() passed after 4.408 seconds.
+✔ Test screenshotFillsTheScreenFrameSurroundsItBackgroundShowsOutside() passed after 4.408 seconds.
+✔ Test defaultDirectionIsTopToBottomAndKeywordsWork() passed after 4.408 seconds.
+✔ Test shadowOpacityOverridesColourAlpha() passed after 4.408 seconds.
+✔ Test realProjectGradientParses() passed after 4.408 seconds.
+✔ Test customTextLandsAtItsPosition() passed after 4.408 seconds.
+✔ Test aboveAndBelowSitNearTheEdges() passed after 4.408 seconds.
+✔ Test parsesColourForms() passed after 4.408 seconds.
+✔ Test eachExtraNeedsItsOwnFeature() passed after 4.408 seconds.
+✔ Test shadowAddsDarkHaloOnlyWhenEnabled() passed after 4.408 seconds.
+✔ Test freeScaleStaysInsideTheCap() passed after 4.408 seconds.
+✔ Test stillsAreFreeUpTo2xAndTheLongEdgeCap() passed after 4.409 seconds.
+✔ Test the1080pH264ClipWithOnePresetIsFree() passed after 4.409 seconds.
+✔ Test applyingATemplateMovesAndClonesObjects() passed after 4.409 seconds.
+✔ Test bundledPresetsLoadAndLookRight() passed after 4.409 seconds.
+✔ Test combinedRequirementsAccumulate() passed after 4.409 seconds.
+✔ Test anyCanvasHasAFreeFitToHD() passed after 4.409 seconds.
+✔ Test arcTextRendersAndCurves() passed after 4.409 seconds.
+✔ Test legacyOverlayDrawsOnlyWithoutBlocks() passed after 4.409 seconds.
+✔ Test badSettingsAreRefusedBeforeAnyWork() passed after 4.409 seconds.
+✔ Test unknownPresetFails() passed after 4.409 seconds.
+✔ Test relativeModeOffsetsFromTheObjectsOwnPose() passed after 1.743 seconds.
+✔ Test spinReachesAFullTurn() passed after 1.723 seconds.
+✔ Test parsesTheCLISequenceSyntax() passed after 1.723 seconds.
+✔ Test chainDoesNotJump() passed after 1.709 seconds.
+✔ Test sevenPresetsWithTheWebIDs() passed after 1.709 seconds.
+✔ Test longStepRepeatsWholeCycles() passed after 1.709 seconds.
+✔ Test applyMovesOnlyTheTargetedObject() passed after 1.708 seconds.
+✔ Test easingMatchesTheWebCurve() passed after 1.639 seconds.
+✔ Test rejectsUnknownAndEmptySteps() passed after 1.639 seconds.
+✔ Suite "Device registry and layout" passed after 4.753 seconds.
+✔ Suite "3D phones" passed after 4.753 seconds.
+✔ Suite "Image diff" passed after 4.753 seconds.
+✔ Suite WebParityRoundTripTests passed after 4.753 seconds.
+✔ Suite "Batch render (monkr render parity)" passed after 4.753 seconds.
+✔ Suite "Native UI only" passed after 4.753 seconds.
+✔ Suite "Camera and homography" passed after 4.754 seconds.
+✔ Suite "Screen mask SVG" passed after 4.754 seconds.
+✔ Suite "Still export" passed after 4.754 seconds.
+✔ Suite "`.monkr` format" passed after 4.754 seconds.
+✔ Suite "Still renderer (synthetic device, hermetic)" passed after 4.754 seconds.
+✔ Suite "CSS colour and gradient" passed after 4.754 seconds.
+✔ Suite "Text rendering" passed after 4.755 seconds.
+✔ Suite "Free / paid policy and presets" passed after 4.755 seconds.
+✔ Suite "Animation (parity with animation.ts)" passed after 4.755 seconds.
+✔ Test repeatWritesTheClipBackToBack() passed after 4.789 seconds.
+✔ Test hevcWritesAnHEVCTrack() passed after 4.808 seconds.
+✔ Test oddCanvasIsPaddedToEven() passed after 4.891 seconds.
+✔ Test h264ClipHasTheRightShapeAndTheAnimationMoves() passed after 5.040 seconds.
+✔ Test proRes4444KeepsTransparency() passed after 5.143 seconds.
+✔ Suite "Video export (AVAssetWriter, VideoToolbox)" passed after 5.146 seconds.
+✔ Test run with 98 tests in 16 suites passed after 5.147 seconds.
