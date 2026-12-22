@@ -1,0 +1,126 @@
+// The look of Monkr's 3D phones: how a phone is posed, and how each material answers a photographer's light set-up.
+//
+// Written in the part of the shading languages that GLSL and Metal share, so one file drives the app (PhoneRenderer
+// adds a Metal header) and the preview tool on any computer (tools/phones3d adds a GLSL header). Keep to that part:
+// no global constants, no inout, no array literals, and vec3(0.0) instead of a bare scalar in min and max.
+//
+// View space is y-up here, with the camera on +z. Lights belong to the camera, so highlights travel as the phone turns.
+
+struct StudioLook {
+	vec3 metal;       // band, buttons and the one-piece shell, linear
+	vec3 back;        // back glass, linear
+	vec3 ring;        // camera collars, linear
+	vec3 band;        // antenna breaks, linear
+	float gloss;      // 0 satin ... 1 polished band
+	float reflect;    // strength of reflections on the front glass, 0...1
+};
+
+vec3 studioLinear(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
+vec3 studioEncode(vec3 c) { return pow(clamp(c, vec3(0.0), vec3(1.0)), vec3(1.0 / 2.2)); }
+
+// A rectangular soft light seen in direction d: centre c, right u, up v, half size in tangents, edge softness s.
+float studioPanel(vec3 d, vec3 c, vec3 u, vec3 v, vec2 size, float s) {
+	float t = dot(d, c);
+	if (t <= 0.02) { return 0.0; }
+	vec2 p = vec2(dot(d, u), dot(d, v)) / t;
+	vec2 e = smoothstep(vec2(-s), vec2(s), size - abs(p));
+	return e.x * e.y * smoothstep(0.02, 0.2, t);
+}
+
+// Light arriving from direction d, blurred for a surface of roughness r.
+vec3 studioLight(vec3 d, float r) {
+	float s = 0.05 + r * 1.5;
+	float keep = 1.0 / (1.0 + r * 1.2);
+	float up = d.y * 0.5 + 0.5;
+	vec3 room = mix(vec3(0.045, 0.046, 0.05), vec3(0.30, 0.31, 0.33), smoothstep(0.15, 1.0, up));
+	// Big key above and to the left, tall strips on both sides, a low fill, and two rims from behind.
+	float key = studioPanel(d, vec3(-0.485, 0.728, 0.485), vec3(0.707, 0.0, 0.707), vec3(0.515, 0.686, -0.515), vec2(0.62, 0.42), s);
+	float left = studioPanel(d, vec3(-0.970, 0.0, 0.243), vec3(0.243, 0.0, 0.970), vec3(0.0, 1.0, 0.0), vec2(0.20, 1.6), s);
+	float right = studioPanel(d, vec3(0.958, 0.0, 0.287), vec3(0.287, 0.0, -0.958), vec3(0.0, 1.0, 0.0), vec2(0.28, 1.3), s);
+	float fill = studioPanel(d, vec3(0.30, -0.80, 0.52), vec3(0.866, 0.0, -0.5), vec3(0.40, 0.60, 0.69), vec2(0.8, 0.25), s);
+	float rimA = studioPanel(d, vec3(-0.60, 0.35, -0.72), vec3(0.768, 0.0, -0.64), vec3(0.22, 0.94, 0.27), vec2(0.35, 1.0), s);
+	float rimB = studioPanel(d, vec3(0.62, 0.25, -0.744), vec3(-0.768, 0.0, -0.64), vec3(-0.16, 0.97, 0.19), vec2(0.35, 1.0), s);
+	return room + keep * (vec3(2.3, 2.28, 2.22) * key + vec3(1.5, 1.55, 1.62) * left + vec3(1.9, 1.88, 1.84) * right
+		+ vec3(0.42, 0.42, 0.45) * fill + vec3(1.5, 1.54, 1.6) * rimA + vec3(1.3, 1.3, 1.32) * rimB);
+}
+
+// Soft light on a matt surface facing n.
+vec3 studioSoft(vec3 n) {
+	float key = max(0.0, dot(n, vec3(-0.485, 0.728, 0.485)));
+	float side = max(0.0, dot(n, vec3(0.958, 0.0, 0.287)));
+	float front = max(0.0, n.z);
+	float rim = max(0.0, dot(n, vec3(-0.60, 0.35, -0.72)));
+	return vec3(0.26) + vec3(0.12) * n.y + vec3(0.62) * key + vec3(0.26) * side + vec3(0.22) * front + vec3(0.20) * rim;
+}
+
+// How much of the light a surface sends back at this angle (split-sum fit by Karis).
+vec2 studioGloss(float r, float nv) {
+	vec4 q = r * vec4(-1.0, -0.0275, -0.572, 0.022) + vec4(1.0, 0.0425, 1.04, -0.04);
+	float a = min(q.x * q.x, exp2(-9.28 * nv)) * q.x + q.y;
+	return vec2(-1.04, 1.04) * a + q.zw;
+}
+
+vec3 studioMetal(vec3 color, vec3 n, vec3 v, float r) {
+	float nv = max(0.02, dot(n, v));
+	vec2 g = studioGloss(r, nv);
+	return studioLight(reflect(-v, n), r) * (color * g.x + vec3(g.y)) + color * studioSoft(n) * 0.42;
+}
+
+vec3 studioGlass(vec3 color, vec3 n, vec3 v, float r, float level) {
+	float nv = max(0.02, dot(n, v));
+	vec2 g = studioGloss(r, nv);
+	return color * studioSoft(n) + studioLight(reflect(-v, n), r) * (0.04 * g.x + g.y) * level;
+}
+
+// The painted inside of a camera: dark barrel, two element rims, a coated violet-blue pupil.
+vec3 studioLens(vec2 uv, vec3 n, vec3 v) {
+	vec2 p = uv * 2.0 - vec2(1.0);
+	float q = length(p + v.xy * vec2(-0.10, 0.10));
+	vec3 c = vec3(0.004, 0.004, 0.006);
+	c += vec3(0.011, 0.011, 0.013) * smoothstep(0.98, 0.84, length(p)) * smoothstep(0.70, 0.76, q);
+	c += vec3(0.05, 0.05, 0.06) * smoothstep(0.03, 0.0, abs(q - 0.72));
+	c += vec3(0.022, 0.030, 0.060) * smoothstep(0.02, 0.0, abs(q - 0.50));
+	float pupil = smoothstep(0.46, 0.10, q);
+	c += mix(vec3(0.010, 0.022, 0.070), vec3(0.075, 0.030, 0.120), clamp(p.y * 0.9 + 0.5, 0.0, 1.0)) * pupil;
+	c += vec3(0.30, 0.34, 0.46) * smoothstep(0.17, 0.0, length(p - vec2(-0.24, -0.28)));
+	vec3 coat = vec3(0.75, 0.82, 1.15);
+	float nv = max(0.02, dot(n, v));
+	vec2 g = studioGloss(0.04, nv);
+	return c + max(studioLight(reflect(-v, n), 0.04) - vec3(0.10), vec3(0.0)) * coat * (0.035 * g.x + g.y) * 0.8;
+}
+
+// Colour of one point, ready for an sRGB image. `shot` is the screenshot's own colour there, already sRGB.
+vec4 studioShade(float material, vec3 normal, vec3 toEye, vec2 uv, float shade, vec3 shot, StudioLook look) {
+	vec3 v = normalize(toEye);
+	vec3 n = normalize(normal);
+	int m = int(material + 0.5);
+	vec3 c = vec3(0.0);
+	if (m == 1 || m == 9) {
+		// The screen keeps the screenshot's exact colours; reflections are laid over it like light on glass.
+		float nv = max(0.02, dot(n, v));
+		vec2 g = studioGloss(0.05, nv);
+		vec3 glare = max(studioEncode(studioLight(reflect(-v, n), 0.05) * (0.04 * g.x + g.y)) - vec3(0.11), vec3(0.0)) * look.reflect;
+		vec3 base = m == 1 ? shot : vec3(0.0);
+		return vec4(base + glare * (vec3(1.0) - base), 1.0);
+	}
+	if (m == 0) { c = studioMetal(look.metal, n, v, mix(0.42, 0.16, look.gloss)); }
+	else if (m == 2) {
+		float nv = max(0.02, dot(n, v));
+		vec2 g = studioGloss(0.05, nv);
+		c = vec3(0.0015) + max(studioLight(reflect(-v, n), 0.05) - vec3(0.12), vec3(0.0)) * (0.04 * g.x + g.y) * max(0.2, look.reflect);
+	}
+	else if (m == 3) { c = studioGlass(look.back, n, v, 0.34, 1.0); }
+	else if (m == 4) { c = studioLens(uv, n, v); }
+	else if (m == 5) { c = studioMetal(look.ring, n, v, 0.20); }
+	else if (m == 6) {
+		float q = length(uv * 2.0 - vec2(1.0));
+		vec3 warm = mix(vec3(0.86, 0.80, 0.66), vec3(0.52, 0.48, 0.40), smoothstep(0.2, 0.9, q));
+		c = studioGlass(warm * (0.86 + 0.14 * cos(q * 21.0)), n, v, 0.12, 1.0);
+	}
+	else if (m == 7) { c = vec3(0.004, 0.004, 0.005) + look.metal * 0.05; }
+	else { c = studioGlass(look.band, n, v, 0.45, 0.8); }
+	c = c * shade;
+	// A gentle shoulder keeps highlights from clipping flat.
+	c = c * (vec3(1.0) + c * 0.18) / (vec3(1.0) + c * 0.62);
+	return vec4(studioEncode(c), 1.0);
+}

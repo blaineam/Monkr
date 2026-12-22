@@ -36,6 +36,7 @@ extension ProFeature {
         case .hevcVideo: String(localized: "HEVC video")
         case .alphaVideo: String(localized: "transparent video")
         case .sequences: String(localized: "chained animations")
+        case .device3D: String(localized: "3D phones")
         case .batchRender: String(localized: "batch render")
         case .shortcuts: String(localized: "Shortcuts actions")
         case .commandLine: String(localized: "command-line tool")
@@ -93,7 +94,10 @@ struct ExportSheet: View {
     private var videoPixels: (Int, Int) {
         (Int((project.canvasSize.width * videoScaleValue).rounded()), Int((project.canvasSize.height * videoScaleValue).rounded()))
     }
-    private var needed: Set<ProFeature> { kind == .video ? ExportPolicy.required(for: settings, canvas: project.canvasSize) : ExportPolicy.required(forStillScale: stillScale, canvas: project.canvasSize) }
+    private var needed: Set<ProFeature> {
+        (kind == .video ? ExportPolicy.required(for: settings, canvas: project.canvasSize) : ExportPolicy.required(forStillScale: stillScale, canvas: project.canvasSize))
+            .union(ExportPolicy.required(for: project))
+    }
     private var locked: Set<ProFeature> { entitlements.missing(needed) }
 
     var body: some View {
@@ -140,7 +144,7 @@ struct ExportSheet: View {
 
     private var videoOptions: some View {
         Section("Video") {
-            Picker("Animation", selection: $presetID) { ForEach(Animation.presets, id: \.id) { Text($0.name).tag($0.id) } }
+            Picker("Animation", selection: $presetID) { ForEach(Animation.available(for: project), id: \.id) { Text($0.name).tag($0.id) } }
             LabeledContent("Length") { Slider(value: $seconds, in: 1...15, step: 0.5) { Text("Length") }.labelsHidden(); Text("\(seconds, format: .number.precision(.fractionLength(1))) s").monospacedDigit() }
             Picker("Frame rate", selection: $fps) { Text("24").tag(24); Text("30").tag(30); Text("60").tag(60) }
             Picker("Size", selection: $videoSize) {

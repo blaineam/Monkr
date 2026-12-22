@@ -31,6 +31,21 @@ enum DeviceEditing {
         return p.sceneObjects[min(i, p.sceneObjects.count - 1)].id
     }
 
+    /// Turns the 3D phone on or off. A phone that is still flat gets a first angle, so the change is there to see;
+    /// turning it off brings a far-turned phone back within what the flat frame can show.
+    static func set3D(_ on: Bool, at i: Int, in p: inout MonkrProject) {
+        guard p.sceneObjects.indices.contains(i) else { return }
+        var m = p.sceneObjects[i].model3d ?? .init()
+        m.enabled = on
+        p.sceneObjects[i].model3d = m
+        if on {
+            if p.sceneObjects[i].tiltX == 0 && p.sceneObjects[i].tiltY == 0 { p.sceneObjects[i].tiltX = 8; p.sceneObjects[i].tiltY = -28 }
+        } else {
+            p.sceneObjects[i].tiltX = max(-60, min(60, p.sceneObjects[i].tiltX))
+            p.sceneObjects[i].tiltY = max(-60, min(60, p.sceneObjects[i].tiltY))
+        }
+    }
+
     /// Swaps the model, keeping the screenshot, position and look. The colour falls back to the new model's first.
     static func change(id: String, to device: DeviceMeta, in p: inout MonkrProject) {
         guard let i = p.sceneObjects.firstIndex(where: { $0.id == id }) else { return }

@@ -81,6 +81,15 @@ final class StoreShotsTests: XCTestCase {
             try await png(view, size: size, scale: 2).write(to: dir.appendingPathComponent("mac-\(scene).png"))
         }
     }
+
+    /// The 3D phone in the editor, and the export sheet with its note about the optional upgrade.
+    func testMacPhone3DShots() async throws {
+        let dir = try outDir()
+        let view = try editor(scene: "3d", model: EditorModel(), canvasSize: nil)
+        try await png(view, size: CGSize(width: 1440, height: 900), scale: 2).write(to: dir.appendingPathComponent("mac-3d.png"))
+        let sheet = ExportSheet(project: document(scene: "3d").project, renderer: EditorModel().renderer)
+        try await png(sheet, size: CGSize(width: 480, height: 560), scale: 2).write(to: dir.appendingPathComponent("mac-3d-export.png"))
+    }
     #else
     private func png<V: View>(_ view: V, size: CGSize, scale: CGFloat, wide: Bool = false) async throws -> Data {
         let host = UIHostingController(rootView: NavigationStack { view }.environment(\.colorScheme, .dark))
@@ -114,7 +123,7 @@ final class StoreShotsTests: XCTestCase {
         let (size, scale, key, canvas): (CGSize, CGFloat, String, CGSize) = idiom == .pad
             ? (CGSize(width: 1032, height: 1376), 2, "ipad", CGSize(width: 1000, height: 1900))
             : (CGSize(width: 440, height: 956), 3, "iphone", CGSize(width: 1110, height: 1990))
-        for scene in ["hero", "tilt", "light", "export"] {
+        for scene in ["hero", "tilt", "light", "3d", "export"] {
             var d = document(scene: scene, canvas: canvas)
             let binding = Binding(get: { d }, set: { d = $0 })
             try await png(sceneView(scene, d, binding), size: size, scale: scale).write(to: dir.appendingPathComponent("\(key)-\(scene).png"))

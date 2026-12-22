@@ -79,6 +79,18 @@ public struct MonkrProject: Equatable, Sendable {
         }
     }
 
+    /// Draws the device as a real 3D phone (native only). The web editor ignores the key and shows the flat frame.
+    public struct Model3D: Equatable, Sendable {
+        public var enabled: Bool
+        public var body: PhoneBody
+        /// Strength of the reflections on the front glass, 0...1. The screenshot's own colours never change.
+        public var reflections: Double
+        public var extras: [String: JSONValue]
+        public init(enabled: Bool = true, body: PhoneBody = .device, reflections: Double = 0.35, extras: [String: JSONValue] = [:]) {
+            self.enabled = enabled; self.body = body; self.reflections = reflections; self.extras = extras
+        }
+    }
+
     public struct ExtraScreenshot: Equatable, Sendable {
         public var url: String
         public init(url: String) { self.url = url }
@@ -98,16 +110,17 @@ public struct MonkrProject: Equatable, Sendable {
         public var bodyDepth: Double?
         public var borderRadius: Double
         public var glow: Glow
+        public var model3d: Model3D?
         public var extras: [String: JSONValue]
         public init(id: String = UUID().uuidString, deviceId: String = "iphone-16-pro", deviceColorId: String = "natural-titanium",
                     screenshotUrl: String? = nil, extraScreenshots: [ExtraScreenshot] = [], x: Double = 50, y: Double = 50,
                     scale: Double = 1, rotation: Double = 0, tiltX: Double = 0, tiltY: Double = 0, shadow: Shadow = .init(),
                     frameStyle: String = "default", bodyDepth: Double? = nil, borderRadius: Double = 16,
-                    glow: Glow = .init(), extras: [String: JSONValue] = [:]) {
+                    glow: Glow = .init(), model3d: Model3D? = nil, extras: [String: JSONValue] = [:]) {
             self.id = id; self.deviceId = deviceId; self.deviceColorId = deviceColorId; self.screenshotUrl = screenshotUrl
             self.extraScreenshots = extraScreenshots; self.x = x; self.y = y; self.scale = scale; self.rotation = rotation
             self.tiltX = tiltX; self.tiltY = tiltY; self.shadow = shadow; self.frameStyle = frameStyle
-            self.bodyDepth = bodyDepth; self.borderRadius = borderRadius; self.glow = glow; self.extras = extras
+            self.bodyDepth = bodyDepth; self.borderRadius = borderRadius; self.glow = glow; self.model3d = model3d; self.extras = extras
         }
     }
 }
@@ -179,7 +192,7 @@ extension MonkrProject.Background {
 
 extension MonkrProject.SceneObject {
     static let ownKeys: Set<String> = ["id", "deviceId", "deviceColorId", "screenshotUrl", "screenshotFile", "extraScreenshots", "x", "y",
-                                        "scale", "rotation", "tiltX", "tiltY", "shadow", "frameStyle", "bodyDepth", "borderRadius", "glow"]
+                                        "scale", "rotation", "tiltX", "tiltY", "shadow", "frameStyle", "bodyDepth", "borderRadius", "glow", "model3d"]
     init(_ d: [String: JSONValue]) {
         let s = d.obj("shadow"), g = d.obj("glow")
         self.init(
@@ -192,6 +205,7 @@ extension MonkrProject.SceneObject {
                           blur: s.double("blur", 60), spread: s.double("spread", 0), offsetX: s.double("offsetX", 0), offsetY: s.double("offsetY", 24)),
             frameStyle: d.string("frameStyle", "default"), bodyDepth: d["bodyDepth"]?.double, borderRadius: d.double("borderRadius", 16),
             glow: .init(enabled: g.bool("enabled", false), color: g.string("color", "rgba(255,255,255,0.6)"), blur: g.double("blur", 20), spread: g.double("spread", 2)),
+            model3d: d["model3d"]?.object.map(MonkrProject.Model3D.init),
             extras: d.without(Self.ownKeys))
     }
     var json: [String: JSONValue] {
@@ -209,7 +223,20 @@ extension MonkrProject.SceneObject {
         o["frameStyle"] = .string(frameStyle)
         if let bodyDepth { o["bodyDepth"] = .number(bodyDepth) }
         o["borderRadius"] = .number(borderRadius)
+        if let model3d { o["model3d"] = .object(model3d.json) }
         o["glow"] = .object(["enabled": .bool(glow.enabled), "color": .string(glow.color), "blur": .number(glow.blur), "spread": .number(glow.spread)])
+        return o
+    }
+}
+
+extension MonkrProject.Model3D {
+    init(_ d: [String: JSONValue]) {
+        self.init(enabled: d.bool("enabled", true), body: PhoneBody(rawValue: d.string("body", "")) ?? .device,
+                  reflections: min(1, max(0, d.double("reflections", 0.35))), extras: d.without(["enabled", "body", "reflections"]))
+    }
+    var json: [String: JSONValue] {
+        var o = extras
+        o["enabled"] = .bool(enabled); o["body"] = .string(body.rawValue); o["reflections"] = .number(reflections)
         return o
     }
 }

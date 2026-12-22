@@ -2,7 +2,7 @@ import Foundation
 import CoreImage
 import CoreGraphics
 
-public enum RenderError: Error, Equatable { case emptyCanvas, unknownDevice(String), missingFrame(String), badScale(Double) }
+public enum RenderError: Error, Equatable { case emptyCanvas, unknownDevice(String), missingFrame(String), missingModel(String), badScale(Double) }
 
 /// Renders a `MonkrProject` to a Core Image graph (GPU on Metal) the same way the web editor composes its
 /// DOM: background, then each scene object (screenshot masked into the screen, frame art over it, tilt,
@@ -20,6 +20,8 @@ public final class MonkrRenderer: @unchecked Sendable {
     private var shotCache: [String: CIImage] = [:]
     private var maskCache: [String: CIImage] = [:]
     private var bgCache: (key: String, image: CIImage)?
+    /// Built on the first 3D phone; a failure (no GPU) is remembered so the flat frame is used without trying again.
+    private lazy var phones = Result { try PhoneRenderer() }
 
     public init(registry: DeviceRegistry = .bundled, art: DeviceArtSource, context: CIContext? = nil) {
         self.registry = registry; self.art = art
@@ -104,6 +106,13 @@ public final class MonkrRenderer: @unchecked Sendable {
         let shot = o.screenshotUrl.flatMap(screenshot)
         let layout = DeviceLayout(object: o, device: device, canvas: p.canvasSize, padding: p.padding,
                                   screenshotSize: shot.map { (Double($0.extent.width), Double($0.extent.height)) })
+        if o.isPhone3D() {
+            do {
+                let canvas = CGSize(width: (p.canvasSize.width * s).rounded(), height: H)
+                guard let phone = try phone3D(o, device: device, layout: layout, shot: shot, scale: s, canvas: canvas) else { return nil }
+                return Self.lit(phone, o, unit: layout.scale * s, rotation: layout.rotationDegrees)
+            } catch { note("3D phones need a GPU this machine does not offer (using the flat frame): \(error)") }
+        }
         guard var artImage = try deviceArt(o, device: device, layout: layout, shot: shot) else { return nil }
 
         // Pre-shrink with Lanczos so the perspective warp samples near 1:1 (no aliasing on big art).
@@ -150,8 +159,13 @@ public final class MonkrRenderer: @unchecked Sendable {
             if let stack { image = image.composited(over: stack) }
         }
 
-        let unit = layout.scale * s                               // css px in the object's space -> output px
-        let rot = layout.rotationDegrees * .pi / 180
+        return Self.lit(image, o, unit: layout.scale * s, rotation: layout.rotationDegrees)
+    }
+
+    /// The object's own glow and shadow under it. `unit` is output px per css px in the object's space.
+    static func lit(_ layer: CIImage, _ o: MonkrProject.SceneObject, unit: Double, rotation: Double) -> CIImage {
+        var image = layer
+        let rot = rotation * .pi / 180
         if o.glow.enabled, let col = CSSColor.parse(o.glow.color) {
             image = Self.dropShadow(of: image, color: col, dx: 0, dy: 0, sigma: o.glow.blur / 2 * unit, spread: 0)
         }
@@ -162,6 +176,21 @@ public final class MonkrRenderer: @unchecked Sendable {
             image = Self.dropShadow(of: image, color: col, dx: dx, dy: dy, sigma: o.shadow.blur / 2 * unit, spread: o.shadow.spread * unit)
         }
         return image
+    }
+
+    /// The device as a real 3D phone, already in its place on an output `canvas` in size.
+    func phone3D(_ o: MonkrProject.SceneObject, device: DeviceMeta, layout: DeviceLayout, shot: CIImage?, scale s: Double, canvas: CGSize) throws -> CIImage? {
+        lock.lock(); let made = phones; lock.unlock()
+        let renderer = try made.get(), library = PhoneModelLibrary.bundled, look = o.model3d ?? .init()
+        guard let model = library.model(for: device.id, body: look.body) else { throw RenderError.missingModel(device.id) }
+        // Keep enough of the phone beyond the canvas edge that its shadow or glow still falls back into the picture.
+        var reach = 0.0
+        if o.shadow.enabled { reach = o.shadow.blur * 1.5 + max(0, o.shadow.spread) + max(abs(o.shadow.offsetX), abs(o.shadow.offsetY)) }
+        if o.glow.enabled { reach = max(reach, o.glow.blur * 1.5) }
+        return try renderer.layer(model, finish: library.finish(for: device, colorID: o.deviceColorId),
+                                  pose: .init(layout: layout, tiltX: o.tiltX, tiltY: o.tiltY, scale: s), reflections: look.reflections,
+                                  canvas: canvas, margin: (reach * layout.scale * s).rounded(.up),
+                                  shot: shot.flatMap { image in o.screenshotUrl.map { ("\($0.count):\($0.hashValue)", image) } }, context: context)
     }
 
     /// The device in its own flat space: art pixels, y-up, extent (0,0,w,h).

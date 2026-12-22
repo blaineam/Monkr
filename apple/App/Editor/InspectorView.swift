@@ -227,7 +227,8 @@ struct InspectorView: View {
             if object?.frameStyle == "none" {
                 slider("Corner Radius", \.borderRadius, 0...80, name: "Change Corner Radius", unit: "px")
             }
-            if object?.frameStyle == "default", model.devices.device(id: object?.deviceId ?? "")?.supportsBodyDepth == true {
+            if object?.frameStyle == "default" { phone3DControls }
+            if object?.frameStyle == "default", !is3D, model.devices.device(id: object?.deviceId ?? "")?.supportsBodyDepth == true {
                 LabeledContent {
                     HStack {
                         Slider(value: Binding(get: { object?.bodyDepth ?? 0 }, set: { v in
@@ -253,6 +254,49 @@ struct InspectorView: View {
         }
     }
 
+    private var is3D: Bool { object?.isPhone3D() ?? false }
+
+    @ViewBuilder private var phone3DControls: some View {
+        let bodies = PhoneModelLibrary.bundled.bodies(for: object?.deviceId ?? "")
+        if !bodies.isEmpty {
+            Toggle("3D Phone", isOn: Binding(get: { is3D }, set: { on in
+                commit("Toggle 3D Phone") { DeviceEditing.set3D(on, at: index, in: &$0) }
+                if !Animation.available(for: document.project).contains(where: { $0.id == model.presetID }) { model.presetID = "float" }
+            }))
+                .accessibilityIdentifier("phone-3d")
+            if is3D {
+                if bodies.contains(.device) {
+                    Picker("Body", selection: Binding(get: { object?.model3d?.body ?? .device }, set: { b in
+                        commit("Change 3D Body") { if $0.sceneObjects.indices.contains(index) { $0.sceneObjects[index].model3d?.body = b } }
+                    })) {
+                        Text("This Phone").tag(PhoneBody.device); Text("Neutral").tag(PhoneBody.neutral)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("phone-3d-body")
+                    if object?.model3d?.body != .neutral {
+                        Text("Apple's marketing rules don't allow 3D pictures of its products in App Store marketing. Choose Neutral for those.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                } else {
+                    Text("This phone is shown with a neutral body.").font(.footnote).foregroundStyle(.secondary)
+                }
+                LabeledContent {
+                    HStack {
+                        Slider(value: Binding(get: { object?.model3d?.reflections ?? 0 }, set: { v in
+                            guard document.project.sceneObjects.indices.contains(index) else { return }
+                            document.project.sceneObjects[index].model3d?.reflections = v
+                        }), in: 0...1, step: 0.05) { editing in editing ? beginGesture() : endGesture("Change Reflections") }
+                            .accessibilityLabel(Text("Glass Reflections"))
+                        Text("\(Int(((object?.model3d?.reflections ?? 0) * 100).rounded()))%").monospacedDigit().frame(width: 52, alignment: .trailing).foregroundStyle(.secondary)
+                    }
+                } label: { Text("Glass Reflections") }
+                if !Entitlements.shared.has(.device3D) {
+                    Text("Free to try here. Exporting a 3D phone is part of the optional upgrade.").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
     private var deviceGroups: [(String, [DeviceMeta])] {
         let order = ["phone", "tablet", "laptop", "watch", "tv", "browser", "other"]
         return Dictionary(grouping: model.devices.devices, by: \.category)
@@ -266,8 +310,8 @@ struct InspectorView: View {
             slider("Up–Down", \.y, -20...120, name: "Move Device", step: 0.5, unit: "%")
             slider("Size", \.scale, 0.2...2.5, name: "Resize Device", step: 0.01)
             slider("Rotate", \.rotation, -180...180, name: "Rotate Device", unit: "°")
-            slider("Tilt Forward", \.tiltX, -60...60, name: "Tilt Device", unit: "°")
-            slider("Tilt Sideways", \.tiltY, -60...60, name: "Tilt Device", unit: "°")
+            slider("Tilt Forward", \.tiltX, is3D ? -90...90 : -60...60, name: "Tilt Device", unit: "°")
+            slider("Tilt Sideways", \.tiltY, is3D ? -180...180 : -60...60, name: "Tilt Device", unit: "°")
             Button("Reset Position") {
                 let d = MonkrProject.SceneObject()
                 commit("Reset Position") { p in
@@ -317,7 +361,7 @@ struct InspectorView: View {
         @Bindable var model = model
         return Section("Animation") {
             Picker("Preset", selection: $model.presetID) {
-                ForEach(Animation.presets, id: \.id) { Text($0.name).tag($0.id) }
+                ForEach(Animation.available(for: project), id: \.id) { Text($0.name).tag($0.id) }
             }
             Text("Press Play in the toolbar to preview it here. Choose Export to save it as a video.").font(.footnote).foregroundStyle(.secondary)
         }

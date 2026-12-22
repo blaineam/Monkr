@@ -171,6 +171,7 @@ enum MonkrPaywall {
             headline: String(localized: "Monkr, with every export switched on"),
             covers: String(localized: "Included in Ultimate and Miller Suite"),
             features: [
+                f(.device3D, String(localized: "Turn a true 3D phone to any angle, front or back, in pictures and video."), "rotate.3d"),
                 f(.highResStills, String(localized: "Export images at 3x and above, or beyond 4096 px."), "photo.badge.plus"),
                 f(.video4K, String(localized: "Render video up to 4K, encoded on the hardware encoder."), "4k.tv"),
                 f(.video60fps, String(localized: "Smooth 60 fps motion for demos and trailers."), "speedometer"),

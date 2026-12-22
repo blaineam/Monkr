@@ -1,0 +1,649 @@
+{
+ "version": 1,
+ "unit": 0.002857142857142857,
+ "models": [
+  {
+   "device": "iphone-18-pro",
+   "body": "device",
+   "size": [
+    71.9,
+    150,
+    8.75
+   ],
+   "vertexOffset": 0,
+   "vertexCount": 13523,
+   "indexOffset": 216368,
+   "indexCount": 40404,
+   "centerX": 0.50037,
+   "centerY": 1.022222,
+   "artAspect": 2.044444,
+   "perMM": 0.01340339,
+   "screenAspect": 0.459954
+  },
+  {
+   "device": "iphone-18-pro",
+   "body": "neutral",
+   "size": [
+    71.9,
+    150,
+    8.75
+   ],
+   "vertexOffset": 297176,
+   "vertexCount": 4303,
+   "indexOffset": 366024,
+   "indexCount": 12900,
+   "centerX": 0.50037,
+   "centerY": 1.022222,
+   "artAspect": 2.044444,
+   "perMM": 0.01340339,
+   "screenAspect": 0.459954
+  },
+  {
+   "device": "iphone-18-pro-max",
+   "body": "device",
+   "size": [
+    78,
+    163.4,
+    8.75
+   ],
+   "vertexOffset": 391824,
+   "vertexCount": 13523,
+   "indexOffset": 608192,
+   "indexCount": 40404,
+   "centerX": 0.5,
+   "centerY": 1.020068,
+   "artAspect": 2.040816,
+   "perMM": 0.01231467,
+   "screenAspect": 0.460251
+  },
+  {
+   "device": "iphone-18-pro-max",
+   "body": "neutral",
+   "size": [
+    78,
+    163.4,
+    8.75
+   ],
+   "vertexOffset": 689000,
+   "vertexCount": 4303,
+   "indexOffset": 757848,
+   "indexCount": 12900,
+   "centerX": 0.5,
+   "centerY": 1.020068,
+   "artAspect": 2.040816,
+   "perMM": 0.01231467,
+   "screenAspect": 0.460251
+  },
+  {
+   "device": "iphone-17-pro",
+   "body": "device",
+   "size": [
+    71.9,
+    150,
+    8.75
+   ],
+   "vertexOffset": 783648,
+   "vertexCount": 13523,
+   "indexOffset": 1000016,
+   "indexCount": 40404,
+   "centerX": 0.500332,
+   "centerY": 1.08687,
+   "artAspect": 2.17374,
+   "perMM": 0.01199906,
+   "screenAspect": 0.459779
+  },
+  {
+   "device": "iphone-17-pro",
+   "body": "neutral",
+   "size": [
+    71.9,
+    150,
+    8.75
+   ],
+   "vertexOffset": 1080824,
+   "vertexCount": 4303,
+   "indexOffset": 1149672,
+   "indexCount": 12900,
+   "centerX": 0.500332,
+   "centerY": 1.08687,
+   "artAspect": 2.17374,
+   "perMM": 0.01199906,
+   "screenAspect": 0.459779
+  },
+  {
+   "device": "iphone-17-pro-max",
+   "body": "device",
+   "size": [
+    78,
+    163.4,
+    8.75
+   ],
+   "vertexOffset": 1175472,
+   "vertexCount": 13523,
+   "indexOffset": 1391840,
+   "indexCount": 40404,
+   "centerX": 0.5,
+   "centerY": 1.086364,
+   "artAspect": 2.172727,
+   "perMM": 0.01097125,
+   "screenAspect": 0.460091
+  },
+  {
+   "device": "iphone-17-pro-max",
+   "body": "neutral",
+   "size": [
+    78,
+    163.4,
+    8.75
+   ],
+   "vertexOffset": 1472648,
+   "vertexCount": 4303,
+   "indexOffset": 1541496,
+   "indexCount": 12900,
+   "centerX": 0.5,
+   "centerY": 1.086364,
+   "artAspect": 2.172727,
+   "perMM": 0.01097125,
+   "screenAspect": 0.460091
+  },
+  {
+   "device": "iphone-17",
+   "body": "device",
+   "size": [
+    71.5,
+    149.6,
+    7.95
+   ],
+   "vertexOffset": 1567296,
+   "vertexCount": 11138,
+   "indexOffset": 1745504,
+   "indexCount": 33258,
+   "centerX": 0.5,
+   "centerY": 1.086538,
+   "artAspect": 2.17374,
+   "perMM": 0.01200126,
+   "screenAspect": 0.459779
+  },
+  {
+   "device": "iphone-17",
+   "body": "neutral",
+   "size": [
+    71.5,
+    149.6,
+    7.95
+   ],
+   "vertexOffset": 1812020,
+   "vertexCount": 4303,
+   "indexOffset": 1880868,
+   "indexCount": 12900,
+   "centerX": 0.5,
+   "centerY": 1.086538,
+   "artAspect": 2.17374,
+   "perMM": 0.01200126,
+   "screenAspect": 0.459779
+  },
+  {
+   "device": "iphone-17-air",
+   "body": "device",
+   "size": [
+    74.7,
+    156.2,
+    5.64
+   ],
+   "vertexOffset": 1906668,
+   "vertexCount": 10654,
+   "indexOffset": 2077132,
+   "indexCount": 31824,
+   "centerX": 0.500317,
+   "centerY": 1.085397,
+   "artAspect": 2.171429,
+   "perMM": 0.01149147,
+   "screenAspect": 0.460526
+  },
+  {
+   "device": "iphone-17-air",
+   "body": "neutral",
+   "size": [
+    74.7,
+    156.2,
+    5.64
+   ],
+   "vertexOffset": 2140780,
+   "vertexCount": 4303,
+   "indexOffset": 2209628,
+   "indexCount": 12900,
+   "centerX": 0.500317,
+   "centerY": 1.085397,
+   "artAspect": 2.171429,
+   "perMM": 0.01149147,
+   "screenAspect": 0.460526
+  },
+  {
+   "device": "iphone-16-pro-max",
+   "body": "neutral",
+   "size": [
+    77.6,
+    163,
+    8.25
+   ],
+   "vertexOffset": 2235428,
+   "vertexCount": 4303,
+   "indexOffset": 2304276,
+   "indexCount": 12900,
+   "centerX": 0.500303,
+   "centerY": 1.08697,
+   "artAspect": 2.173939,
+   "perMM": 0.01098875,
+   "screenAspect": 0.460091
+  },
+  {
+   "device": "iphone-16-pro",
+   "body": "neutral",
+   "size": [
+    71.5,
+    149.6,
+    8.25
+   ],
+   "vertexOffset": 2330076,
+   "vertexCount": 4303,
+   "indexOffset": 2398924,
+   "indexCount": 12900,
+   "centerX": 0.5,
+   "centerY": 1.087202,
+   "artAspect": 2.174403,
+   "perMM": 0.01198271,
+   "screenAspect": 0.459779
+  },
+  {
+   "device": "iphone-16-plus",
+   "body": "neutral",
+   "size": [
+    77.8,
+    160.9,
+    7.8
+   ],
+   "vertexOffset": 2424724,
+   "vertexCount": 4303,
+   "indexOffset": 2493572,
+   "indexCount": 12900,
+   "centerX": 0.49969,
+   "centerY": 1.083695,
+   "artAspect": 2.16739,
+   "perMM": 0.01121989,
+   "screenAspect": 0.461208
+  },
+  {
+   "device": "iphone-16",
+   "body": "neutral",
+   "size": [
+    71.6,
+    147.6,
+    7.8
+   ],
+   "vertexOffset": 2519372,
+   "vertexCount": 4303,
+   "indexOffset": 2588220,
+   "indexCount": 12900,
+   "centerX": 0.499661,
+   "centerY": 1.083786,
+   "artAspect": 2.166893,
+   "perMM": 0.01228937,
+   "screenAspect": 0.461087
+  },
+  {
+   "device": "iphone-15-pro-max",
+   "body": "neutral",
+   "size": [
+    76.7,
+    159.9,
+    8.25
+   ],
+   "vertexOffset": 2614020,
+   "vertexCount": 4303,
+   "indexOffset": 2682868,
+   "indexCount": 12900,
+   "centerX": 0.49969,
+   "centerY": 1.083695,
+   "artAspect": 2.16677,
+   "perMM": 0.01121914,
+   "screenAspect": 0.461208
+  },
+  {
+   "device": "iphone-15-pro",
+   "body": "neutral",
+   "size": [
+    70.6,
+    146.6,
+    8.25
+   ],
+   "vertexOffset": 2708668,
+   "vertexCount": 4303,
+   "indexOffset": 2777516,
+   "indexCount": 12900,
+   "centerX": 0.498982,
+   "centerY": 1.084125,
+   "artAspect": 2.167571,
+   "perMM": 0.01227125,
+   "screenAspect": 0.461087
+  },
+  {
+   "device": "iphone-15-plus",
+   "body": "neutral",
+   "size": [
+    77.8,
+    160.9,
+    7.8
+   ],
+   "vertexOffset": 2803316,
+   "vertexCount": 4303,
+   "indexOffset": 2872164,
+   "indexCount": 12900,
+   "centerX": 0.49969,
+   "centerY": 1.083695,
+   "artAspect": 2.16677,
+   "perMM": 0.01120396,
+   "screenAspect": 0.461208
+  },
+  {
+   "device": "iphone-15",
+   "body": "neutral",
+   "size": [
+    71.6,
+    147.6,
+    7.8
+   ],
+   "vertexOffset": 2897964,
+   "vertexCount": 4303,
+   "indexOffset": 2966812,
+   "indexCount": 12900,
+   "centerX": 0.499661,
+   "centerY": 1.083446,
+   "artAspect": 2.167571,
+   "perMM": 0.01228937,
+   "screenAspect": 0.461087
+  },
+  {
+   "device": "iphone-14-pro-max",
+   "body": "neutral",
+   "size": [
+    77.6,
+    160.7,
+    7.85
+   ],
+   "vertexOffset": 2992612,
+   "vertexCount": 4303,
+   "indexOffset": 3061460,
+   "indexCount": 12900,
+   "centerX": 0.49969,
+   "centerY": 1.083385,
+   "artAspect": 2.16677,
+   "perMM": 0.01120087,
+   "screenAspect": 0.461373
+  },
+  {
+   "device": "iphone-14-pro",
+   "body": "neutral",
+   "size": [
+    71.5,
+    147.5,
+    7.85
+   ],
+   "vertexOffset": 3087260,
+   "vertexCount": 4303,
+   "indexOffset": 3156108,
+   "indexCount": 12900,
+   "centerX": 0.500339,
+   "centerY": 1.08339,
+   "artAspect": 2.166102,
+   "perMM": 0.0122508,
+   "screenAspect": 0.461268
+  },
+  {
+   "device": "iphone-14-plus",
+   "body": "neutral",
+   "size": [
+    78.1,
+    160.8,
+    7.8
+   ],
+   "vertexOffset": 3181908,
+   "vertexCount": 4303,
+   "indexOffset": 3250756,
+   "indexCount": 12900,
+   "centerX": 0.500312,
+   "centerY": 1.081308,
+   "artAspect": 2.163863,
+   "perMM": 0.0112325,
+   "screenAspect": 0.462203
+  },
+  {
+   "device": "iphone-14",
+   "body": "neutral",
+   "size": [
+    71.5,
+    146.7,
+    7.8
+   ],
+   "vertexOffset": 3276556,
+   "vertexCount": 4303,
+   "indexOffset": 3345404,
+   "indexCount": 12900,
+   "centerX": 0.5,
+   "centerY": 1.08134,
+   "artAspect": 2.163363,
+   "perMM": 0.01236084,
+   "screenAspect": 0.46248
+  },
+  {
+   "device": "nothing-phone",
+   "body": "neutral",
+   "size": [
+    76.4,
+    162.1,
+    8.6
+   ],
+   "vertexOffset": 3371204,
+   "vertexCount": 4303,
+   "indexOffset": 3440052,
+   "indexCount": 12900,
+   "centerX": 0.499462,
+   "centerY": 1.110753,
+   "artAspect": 2.221505,
+   "perMM": 0.01141418,
+   "screenAspect": 0.450363
+  },
+  {
+   "device": "pixel-7-pro",
+   "body": "neutral",
+   "size": [
+    76.6,
+    162.9,
+    8.9
+   ],
+   "vertexOffset": 3465852,
+   "vertexCount": 4303,
+   "indexOffset": 3534700,
+   "indexCount": 12900,
+   "centerX": 0.5,
+   "centerY": 1.09,
+   "artAspect": 2.168333,
+   "perMM": 0.01109661,
+   "screenAspect": 0.461095
+  }
+ ],
+ "finishes": {
+  "iphone-18-pro": {
+   "black": {
+    "metal": "#3b3a3d",
+    "back": "#2e2e31",
+    "ring": "#4a494d",
+    "band": "#38383a",
+    "gloss": 0
+   },
+   "silver": {
+    "metal": "#dcdcdc",
+    "back": "#e6e6e6",
+    "ring": "#e2e2e2",
+    "band": "#d4d4d2",
+    "gloss": 0
+   },
+   "burgundy": {
+    "metal": "#8a4a58",
+    "back": "#8d5560",
+    "ring": "#93606c",
+    "band": "#7a4a54",
+    "gloss": 0
+   },
+   "glacier": {
+    "metal": "#b7c7dc",
+    "back": "#c0cfe2",
+    "ring": "#c6d3e4",
+    "band": "#abbace",
+    "gloss": 0
+   }
+  },
+  "iphone-18-pro-max": {
+   "black": {
+    "metal": "#3b3a3d",
+    "back": "#2e2e31",
+    "ring": "#4a494d",
+    "band": "#38383a",
+    "gloss": 0
+   },
+   "silver": {
+    "metal": "#dcdcdc",
+    "back": "#e6e6e6",
+    "ring": "#e2e2e2",
+    "band": "#d4d4d2",
+    "gloss": 0
+   },
+   "burgundy": {
+    "metal": "#8a4a58",
+    "back": "#8d5560",
+    "ring": "#93606c",
+    "band": "#7a4a54",
+    "gloss": 0
+   },
+   "glacier": {
+    "metal": "#b7c7dc",
+    "back": "#c0cfe2",
+    "ring": "#c6d3e4",
+    "band": "#abbace",
+    "gloss": 0
+   }
+  },
+  "iphone-17-pro": {
+   "cosmic-orange": {
+    "metal": "#f0803c",
+    "back": "#ef9156",
+    "ring": "#f39a63",
+    "band": "#e08a55",
+    "gloss": 0
+   },
+   "deep-blue": {
+    "metal": "#434e6b",
+    "back": "#3f4963",
+    "ring": "#56617d",
+    "band": "#48526b",
+    "gloss": 0
+   },
+   "silver": {
+    "metal": "#dcdcdc",
+    "back": "#e6e6e6",
+    "ring": "#e2e2e2",
+    "band": "#d4d4d2",
+    "gloss": 0
+   }
+  },
+  "iphone-17-pro-max": {
+   "cosmic-orange": {
+    "metal": "#f0803c",
+    "back": "#ef9156",
+    "ring": "#f39a63",
+    "band": "#e08a55",
+    "gloss": 0
+   },
+   "deep-blue": {
+    "metal": "#434e6b",
+    "back": "#3f4963",
+    "ring": "#56617d",
+    "band": "#48526b",
+    "gloss": 0
+   },
+   "silver": {
+    "metal": "#dcdcdc",
+    "back": "#e6e6e6",
+    "ring": "#e2e2e2",
+    "band": "#d4d4d2",
+    "gloss": 0
+   }
+  },
+  "iphone-17": {
+   "black": {
+    "metal": "#3a3b3e",
+    "back": "#2c2d30",
+    "ring": "#4a4b4e",
+    "band": "#38393b",
+    "gloss": 0
+   },
+   "white": {
+    "metal": "#dededc",
+    "back": "#efefed",
+    "ring": "#e6e6e4",
+    "band": "#d6d6d3",
+    "gloss": 0
+   },
+   "lavender": {
+    "metal": "#c3b8d2",
+    "back": "#cfc4de",
+    "ring": "#d0c7dc",
+    "band": "#b8aec6",
+    "gloss": 0
+   },
+   "mist-blue": {
+    "metal": "#a3b4cf",
+    "back": "#9fb2d0",
+    "ring": "#b3c1d8",
+    "band": "#a9b7cd",
+    "gloss": 0
+   },
+   "sage": {
+    "metal": "#a3ae8c",
+    "back": "#a9b492",
+    "ring": "#b4bda0",
+    "band": "#9aa585",
+    "gloss": 0
+   }
+  },
+  "iphone-17-air": {
+   "cloud-white": {
+    "metal": "#e2e2e0",
+    "back": "#efefed",
+    "ring": "#ececea",
+    "band": "#d6d6d4",
+    "gloss": 0.9
+   },
+   "light-gold": {
+    "metal": "#e0d2b8",
+    "back": "#ece2cf",
+    "ring": "#eadec8",
+    "band": "#d3c7b0",
+    "gloss": 0.9
+   },
+   "sky-blue": {
+    "metal": "#c9d8e6",
+    "back": "#d0deea",
+    "ring": "#dbe5ee",
+    "band": "#bfcedb",
+    "gloss": 0.9
+   },
+   "space-black": {
+    "metal": "#3a3a3e",
+    "back": "#1f1f22",
+    "ring": "#4a4a4e",
+    "band": "#333336",
+    "gloss": 0.9
+   }
+  }
+ }
+}

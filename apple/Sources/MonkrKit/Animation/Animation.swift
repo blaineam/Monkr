@@ -60,7 +60,22 @@ public enum Animation {
         preset("slide-in", "Slide In", 1500, property: "x", [(0, 120), (1500, 50)]),
     ]
 
-    public static func preset(id: String) -> AnimationPreset? { presets.first { $0.id == id } }
+    /// Moves that only make sense for a 3D phone, whose back exists. Native only, so not part of the web's list.
+    public static let phonePresets: [AnimationPreset] = [
+        preset("turntable", "Turntable", 5000, property: "tiltY", [(0, 0), (5000, 360)]),
+        preset("reveal", "Turn to Front", 2200, property: "tiltY", [(0, 180), (2200, 0)]),
+        AnimationPreset(id: "orbit", name: "Orbit", duration: 5000) { id in
+            [AnimationTrack(targetID: id, property: "tiltY", keyframes: [.init(time: 0, value: -38), .init(time: 2500, value: 38), .init(time: 5000, value: -38)]),
+             AnimationTrack(targetID: id, property: "tiltX", keyframes: [.init(time: 0, value: 8), .init(time: 2500, value: -6), .init(time: 5000, value: 8)])]
+        },
+    ]
+
+    /// The presets that suit a project: the 3D moves join when it has a 3D phone.
+    public static func available(for project: MonkrProject) -> [AnimationPreset] {
+        project.sceneObjects.contains { $0.isPhone3D() } ? phonePresets + presets : presets
+    }
+
+    public static func preset(id: String) -> AnimationPreset? { (presets + phonePresets).first { $0.id == id } }
 
     public static func scale(_ tracks: [AnimationTrack], from: Double, to: Double) -> [AnimationTrack] {
         guard from != to, from > 0 else { return tracks }

@@ -18,6 +18,21 @@ final class DeviceEditingTests: XCTestCase {
         XCTAssertEqual(DeviceEditing.index(of: "stale", in: p), 0)
     }
 
+    func testTurningOn3DGivesAFlatPhoneAnAngleAndOffKeepsItShowable() {
+        var p = project()
+        XCTAssertNil(p.sceneObjects[0].model3d)
+        DeviceEditing.set3D(true, at: 0, in: &p)
+        XCTAssertTrue(p.sceneObjects[0].isPhone3D())
+        XCTAssertNotEqual(p.sceneObjects[0].tiltY, 0)
+        p.sceneObjects[0].tiltY = 170; p.sceneObjects[0].model3d?.body = .neutral
+        DeviceEditing.set3D(false, at: 0, in: &p)
+        XCTAssertFalse(p.sceneObjects[0].isPhone3D())
+        XCTAssertEqual(p.sceneObjects[0].tiltY, 60)
+        DeviceEditing.set3D(true, at: 0, in: &p)
+        XCTAssertEqual(p.sceneObjects[0].model3d?.body, .neutral)          // the choice is remembered
+        DeviceEditing.set3D(true, at: 9, in: &p)                           // a stale index is ignored
+    }
+
     func testRemoveSelectsTheNeighbourAndAnyDeviceCanGo() {
         var p = project()
         let a = p.sceneObjects[0].id

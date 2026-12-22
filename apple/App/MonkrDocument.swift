@@ -14,7 +14,7 @@ struct MonkrDocument: FileDocument {
         p.sceneObjects[0].shadow = .init(enabled: true, color: "rgba(0, 0, 0, 0.4)", blur: 60, offsetY: 24)
         #if DEBUG
         // Store screenshots only (compiled out of release builds): `-MonkrScreenshotMode YES` seeds a sample screenshot
-        // so nothing of the person's own is ever in a capture; `-MonkrScreenshotScene hero|tilt|export` picks the look.
+        // so nothing of the person's own is ever in a capture; `-MonkrScreenshotScene hero|tilt|3d|export` picks the look.
         if UserDefaults.standard.bool(forKey: "MonkrScreenshotMode") { Self.seedScreenshotScene(&p) }
         #endif
         project = p
@@ -29,6 +29,12 @@ struct MonkrDocument: FileDocument {
             p.background.gradientCss = "linear-gradient(160deg, #fdf2f8 0%, #e0e7ff 100%)"
             p.background.gradientName = "Soft Sky"
             p.sceneObjects[0].tiltY = 12
+        }
+        if UserDefaults.standard.string(forKey: "MonkrScreenshotScene") == "3d" {
+            p.sceneObjects[0].deviceId = "iphone-18-pro"; p.sceneObjects[0].deviceColorId = "burgundy"
+            p.sceneObjects[0].model3d = .init(); p.sceneObjects[0].tiltX = 8; p.sceneObjects[0].tiltY = -34
+            p.background.gradientCss = "linear-gradient(160deg, #f5e9ee 0%, #d9c3d8 100%)"
+            p.background.gradientName = "Custom"
         }
         if UserDefaults.standard.string(forKey: "MonkrScreenshotScene") == "tilt" {
             p.sceneObjects[0].tiltX = 14; p.sceneObjects[0].tiltY = -22; p.sceneObjects[0].rotation = -4
