@@ -2,6 +2,9 @@ import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
 import MonkrKit
+#if canImport(MillerSuite)
+import MillerSuite
+#endif
 
 extension FocusedValues {
     @Entry var showExport: Binding<Bool>?
@@ -100,9 +103,16 @@ struct EditorView: View {
                 .help("Preview the chosen animation")
                 Button { showInspector.toggle() } label: { Label("Inspector", systemImage: "sidebar.trailing") }
             }
+            #if canImport(MillerSuite) && os(iOS)
+            ToolbarItem(placement: .secondaryAction) {
+                Button { PlansOffer.center.open() } label: { Label(SuiteDiscoveryCopy.plans(), systemImage: "sparkles") }
+                    .accessibilityIdentifier("editor.plans")
+            }
+            #endif
         }
         .focusedSceneValue(\.showExport, $showExport)
-        .sheet(isPresented: $showExport) {
+        .plansOffer()
+        .sheet(isPresented: $showExport, onDismiss: { PlansOffer.calmMoment() }) {
             ExportSheet(project: project, renderer: model.renderer)
                 #if os(iOS)
                 .presentationDetents([.medium, .large])
@@ -184,7 +194,7 @@ struct EditorView: View {
         endGesture("Move Device")
     }
 
-    private func toggleExport() { model.stop(); showExport = true }
+    private func toggleExport() { model.stop(); PlansOffer.startedSomething(); showExport = true }
 
     private func selectedIndex(in p: MonkrProject) -> Int {
         DeviceEditing.index(of: model.selectedObjectID, in: p) ?? 0

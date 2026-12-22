@@ -19,6 +19,11 @@ struct MonkrApp: App {
             EditorView(document: file.$document)
         }
         .defaultSize(width: 1180, height: 820)
-        .commands { EditorCommands() }
+        .commands {
+            EditorCommands()
+            #if canImport(MillerSuite)
+            PlansCommands()
+            #endif
+        }
     }
 }
