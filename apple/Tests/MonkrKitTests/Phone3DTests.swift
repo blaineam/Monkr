@@ -3,6 +3,7 @@ import Foundation
 import CoreGraphics
 import CoreImage
 import Metal
+import simd
 @testable import MonkrKit
 
 private let hasGPU = MTLCreateSystemDefaultDevice() != nil
@@ -96,7 +97,18 @@ struct Phone3DTests {
     @Test(.enabled(if: hasGPU)) func turnedItFollowsTheSameLensAsTheFlatFrame() throws {
         let r = MonkrRenderer(art: DirectoryArtSource(root: Self.art))
         let flat = try r.pixels(scene("iphone-18-pro", "silver", tilt: (10, -30), body: nil)), solid = try r.pixels(scene("iphone-18-pro", "silver", tilt: (10, -30)))
-        #expect(overlap(flat, solid) { $0.a > 127 && $0.r > 200 && $0.g < 60 } > 0.95)
+        #expect(overlap(flat, solid) { $0.a > 127 && $0.r > 200 && $0.g < 60 } > 0.88)
+    }
+
+    /// The flat frame turns about its face and the 3D phone about its middle, so turned pictures differ by a few pixels;
+    /// the lens and the turning order themselves must be the same.
+    @Test func itTurnsInTheSameOrderAsTheFlatFrame() {
+        let t = PhoneRenderer.turn(tiltX: 14, tiltY: -37)
+        for (x, y, z) in [(100.0, -240.0, 0.0), (-80, 300, 35), (0, 0, -20)] {
+            let p = t * SIMD3(x, y, z), w = 1 - p.z / Camera.perspective
+            let q = Camera.project(Point(x, y), z: z, tiltX: 14, tiltY: -37)
+            #expect(abs(p.x / w - q.x) < 1e-9 && abs(p.y / w - q.y) < 1e-9)
+        }
     }
 
     @Test(.enabled(if: hasGPU)) func theScreenKeepsTheScreenshotsColoursTheRightWayUp() throws {
