@@ -10,7 +10,9 @@ import MillerSuite
 @MainActor
 enum PlansOffer {
     #if canImport(MillerSuite)
-    static let center: SuiteOfferCenter = {
+    static let center = makeCenter()
+
+    private static func makeCenter() -> SuiteOfferCenter {
         let center = SuiteOfferCenter(
             policy: SuiteOfferPolicy(appID: MonkrSuiteConfig.bundleID, rules: .utility),
             productIDs: [MonkrProducts.lifetimeID] + MonkrProducts.subscriptionIDs + StoreKitSuiteSource.productIDs(bundleID: MonkrSuiteConfig.bundleID, family: .utility),
@@ -30,7 +32,7 @@ enum PlansOffer {
         center.isEnabled = UserDefaults.standard.string(forKey: "MonkrScreenshotScene") == nil
         #endif
         return center
-    }()
+    }
     #endif
 
     static func finishedSomething() {
