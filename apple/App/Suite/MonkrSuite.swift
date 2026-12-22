@@ -240,6 +240,7 @@ struct MonkrSuiteSection: View {
             Text(SuiteCopy.supportNote).font(.footnote).foregroundStyle(.secondary)
         }
         .sheet(isPresented: $showing) { MonkrPaywallSheet() }
+        .onChange(of: showing) { _, open in if open { PlansOffer.plansOpened() } }
         .task {
             MonkrSuite.shared.start()   // idempotent: installs the paywall for the export sheet's upgrade button
             await MonkrSuite.shared.refresh()

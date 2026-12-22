@@ -24,6 +24,7 @@ struct PaidNote: View {
             }
         }
         .sheet(isPresented: $showing) { entitlements.makePaywall?() }
+        .onChange(of: showing) { _, open in if open { PlansOffer.plansOpened() } }
     }
 }
 
@@ -125,7 +126,10 @@ struct ExportSheet: View {
         #if DEBUG
         .onAppear { applyQAOverrides() }
         #endif
-        .fileExporter(isPresented: $exporting, document: file, contentType: contentType, defaultFilename: name) { _ in dismiss() }
+        .fileExporter(isPresented: $exporting, document: file, contentType: contentType, defaultFilename: name) { result in
+            if case .success = result { PlansOffer.finishedSomething() }
+            dismiss()
+        }
     }
 
     private var contentType: UTType {
@@ -173,6 +177,7 @@ struct ExportSheet: View {
             if let image = UIImage(data: data) { UIPasteboard.general.image = image }
             #endif
             copied = true
+            PlansOffer.finishedSomething()
         } catch { errorText = String(describing: error) }
     }
 
