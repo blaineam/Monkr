@@ -138,10 +138,10 @@ export function buildPhone(spec, { neutral = false } = {}) {
 		...turn({ in: 0, h: -z + backTurn }, { in: cap, h: -z }, 9, MAT.metal).reverse(),
 		...turn({ in: 0, h: z - frontTurn }, { in: rim, h: z - 0.12 }, 7, MAT.metal)
 	];
-	sweep(m, front, body, [...wall, { in: rim + 0.12, h: z - 0.45, mat: MAT.metal, ao: 0.35 }]);
+	sweep(m, front, body, [...wall, { in: rim + 0.05, h: z - 0.55, mat: MAT.metal, ao: 0.35 }]);
 
 	// Front glass: a black border with a fine polished edge, the screen, and the camera cut-out.
-	sweep(m, front, body, [{ in: rim + 0.1, h: z - 0.4, mat: MAT.bezel, ao: 0.5 }, { in: rim + 0.12, h: z - 0.14, mat: MAT.bezel }, { in: rim + 0.42, h: z, mat: MAT.bezel }]);
+	sweep(m, front, body, [{ in: rim + 0.08, h: z - 0.55, mat: MAT.bezel, ao: 0.5 }, { in: rim + 0.12, h: z - 0.16, mat: MAT.bezel }, { in: rim + 0.42, h: z, mat: MAT.bezel }]);
 	const [sx, sy, sw, sh] = spec.screen;
 	const sl = X(sx), sr = X(sx + sw), st = Y(sy), sb = Y(sy + sh);
 	const glass = outline((sl + sr) / 2, (st + sb) / 2, sr - sl, sb - st, 0.2929 * spec.radius * px, 24);

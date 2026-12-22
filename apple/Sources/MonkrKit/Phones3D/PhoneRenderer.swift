@@ -223,7 +223,7 @@ final class PhoneRenderer: @unchecked Sendable {
         float2 q = float2(u.place.x * p.x + u.place.z * p.y, u.place.y * p.x + u.place.w * p.y) + u.center * w;
         PhoneOut o;
         // y runs down the page and up the texture: see the note where the layer is made.
-        o.position = float4(q.x / u.canvas.x * 2.0 - w, q.y / u.canvas.y * 2.0 - w, (1000.0 - p.z) * 0.0009, w);
+        o.position = float4(q.x / u.canvas.x * 2.0 - w, q.y / u.canvas.y * 2.0 - w, (1000.0 - p.z) * 0.0008, w);
         float3 n = u.turn * (float3(char3(v.normal)) / 127.0);
         o.normal = float3(n.x, -n.y, n.z);
         o.toEye = float3(-p.x, p.y, u.lens - p.z);

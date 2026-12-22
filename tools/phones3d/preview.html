@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Monkr 3D phones</title>
+<meta name="claude:search" content="An interactive preview of the 3D phones built for Monkr, a device mockup app. Drag to turn a phone to any angle, switch model, finish and body, and drop in your own screenshot. One large phone on a ground tinted by its finish, with the controls beside or below it. Also known as a 3D product viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--tone:#8a4a58;--bg:light-dark(color-mix(in oklab,var(--tone) 24%,#fff),color-mix(in oklab,var(--tone) 26%,#0c0d10));--ink:light-dark(#16171b,#f3f3f5);--soft:light-dark(#0000000f,#ffffff1c);--quiet:light-dark(#3f4148,#c3c5cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;transition:background .4s}
+main{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 24px;max-width:1240px;margin:auto;padding:0 24px}
+#stage{position:relative;height:100vh;height:100dvh;min-height:460px;touch-action:pan-y;cursor:grab}
+#stage:active{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;outline-offset:-6px}
+#floor{position:absolute;left:18%;right:18%;bottom:3%;height:7%;background:radial-gradient(closest-side,#0000004d,#0000);pointer-events:none}
+aside{align-self:center;padding:24px 0;display:grid;gap:18px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+p{margin:0;color:var(--quiet)}
+fieldset{border:0;margin:0;padding:0}legend,.lab{font-weight:500;padding:0;margin-bottom:8px;display:flex;justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button,.file{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sw{width:44px;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+.sw[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.sw{background:var(--c)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+input[type=range]{width:100%;accent-color:var(--ink);height:32px;margin:0}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+small{font-size:14px;color:var(--quiet)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:0 16px}#stage{height:62vh;height:62dvh;min-height:380px}aside{padding:4px 0 32px;gap:16px}h1{font-size:26px}}
+</style></head><body>
+<main>
+<div id="stage"><div id="floor"></div><canvas id="view" tabindex="0" role="img" aria-label="A 3D phone. Drag, or use the arrow keys, to turn it."></canvas></div>
+<aside>
+<div><h1>Monkr 3D phones</h1><p id="hint">Drag the phone to turn it. Nothing you load here leaves this page.</p></div>
+<fieldset><legend>Phone</legend><div class="row" id="models"></div></fieldset>
+<fieldset><legend><span>Finish</span><span id="fname"></span></legend><div class="row" id="finishes"></div></fieldset>
+<fieldset><legend>Body</legend><div class="row" id="bodies"><button data-b="device">This phone</button><button data-b="neutral">Neutral</button></div></fieldset>
+<fieldset><legend>Angle</legend><div class="row" id="angles"><button data-a="0,0">Front</button><button data-a="8,-32">Hero</button><button data-a="4,-78">Side</button><button data-a="8,152">Back</button><button id="turn">Turn</button></div></fieldset>
+<div><label class="lab" for="glare"><span>Glass reflections</span><span id="gv"></span></label><input type="range" id="glare" min="0" max="100" value="35"></div>
+<div class="row"><label class="file" for="shot">Use my screenshot<input type="file" id="shot" accept="image/*"></label><button id="reset" hidden>Sample screen</button></div>
+<small id="note"></small>
+</aside></main>
+<script id="look" type="x-shader">/*LOOK*/</script>
+<script>{
+const DATA=/*DATA*/,DEMO="/*DEMO*/",$=i=>document.getElementById(i),cv=$("view"),stage=$("stage");
+const names={"iphone-18-pro":"18 Pro","iphone-18-pro-max":"18 Pro Max","iphone-17-pro":"17 Pro","iphone-17-pro-max":"17 Pro Max","iphone-17":"17","iphone-17-air":"Air"};
+const s={dev:"iphone-18-pro",fin:"burgundy",body:"device",tx:8,ty:-32,glare:.35,turn:!matchMedia("(prefers-reduced-motion: reduce)").matches};
+const gl=cv.getContext("webgl2",{antialias:true,alpha:true});
+if(!gl){$("hint").textContent="This browser can't show 3D here. Try it in Safari or Chrome.";}
+else{
+const bin=Uint8Array.from(atob(DATA.bin),c=>c.charCodeAt(0));
+const VS=`#version 300 es
+precision highp float;uniform mat3 turn;uniform float unit,perMM,lens,front;uniform vec2 offset,center,canvas;uniform float size;
+in vec3 pos;in vec3 normal;in vec2 mats;in vec2 uv;out vec3 vN;out vec3 vEye;out vec2 vUV;out float vShade;flat out float vMat;
+void main(){vec3 p=turn*(pos*unit*perMM+vec3(offset,0.0));p.z-=front;float w=1.0-p.z/lens;vec2 q=size*p.xy+center*w;
+gl_Position=vec4(q.x/canvas.x*2.0-w,w-q.y/canvas.y*2.0,2.0*(1000.0-p.z)*0.00055-w,w);
+vec3 n=turn*normal;vN=vec3(n.x,-n.y,n.z);vEye=vec3(-p.x,p.y,lens-p.z);vUV=uv;vShade=mats.y;vMat=mats.x*255.0;}`;
+const FS=`#version 300 es
+precision highp float;precision highp int;
+${$("look").textContent}
+in vec3 vN;in vec3 vEye;in vec2 vUV;in float vShade;flat in float vMat;out vec4 frag;uniform sampler2D shot;uniform vec2 cover;uniform vec3 metal,back,ring,band;uniform float gloss,glare;
+void main(){StudioLook k;k.metal=metal;k.back=back;k.ring=ring;k.band=band;k.gloss=gloss;k.reflect=glare;frag=studioShade(vMat,vN,vEye,vUV,vShade,texture(shot,(vUV-0.5)*cover+0.5).rgb,k);}`;
+const pr=gl.createProgram();for(const[t,c]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,c);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(pr,h)}
+gl.linkProgram(pr);gl.useProgram(pr);const U=n=>gl.getUniformLocation(pr,n),A=n=>gl.getAttribLocation(pr,n);
+const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,bin,gl.STATIC_DRAW);
+const meshes=DATA.models.map(m=>{const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+ for(const[n,c,t,nm,o]of[["pos",3,gl.SHORT,false,0],["mats",2,gl.UNSIGNED_BYTE,true,6],["normal",3,gl.BYTE,true,8],["uv",2,gl.UNSIGNED_SHORT,true,12]]){const a=A(n);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,c,t,nm,16,m.vertexOffset+o)}
+ const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,bin.subarray(m.indexOffset,m.indexOffset+m.indexCount*2),gl.STATIC_DRAW);return{...m,va}});
+gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);
+const tex=gl.createTexture();let ta=.46;gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
+const aniso=gl.getExtension("EXT_texture_filter_anisotropic");
+const load=(src,done)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,4096/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,im.width*k|0);c.height=Math.max(1,im.height*k|0);const x=c.getContext("2d");x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+ gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8);ta=c.width/c.height;ask();done&&done()};im.onerror=()=>{$("note").textContent="That picture couldn't be opened. Try a PNG or JPEG."};im.src=src};
+const lin=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2);
+let queued=false,last=0;const ask=()=>{if(!queued){queued=true;requestAnimationFrame(draw)}};
+function draw(t){queued=false;const dt=last?Math.min(50,t-last):16;last=s.turn?t:0;if(s.turn){s.ty=(s.ty+dt*.024)%360;}
+ const d=Math.min(devicePixelRatio||1,2.5),W=Math.round(cv.clientWidth*d),H=Math.round(cv.clientHeight*d);if(!W||!H)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const m=meshes.find(x=>x.device===s.dev&&x.body===s.body),f=DATA.finishes[s.dev][s.fin],a=s.tx*Math.PI/180,b=s.ty*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+ // Every phone is drawn at one scale, so the larger ones look larger.
+ const mm=Math.min(H/184,W/104),k=7.2,size=mm/k;
+ gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.uniformMatrix3fv(U("turn"),false,[cb,sa*sb,-ca*sb,0,ca,sa,sb,-sa*cb,ca*cb]);
+ gl.uniform1f(U("unit"),DATA.unit);gl.uniform1f(U("perMM"),k);gl.uniform1f(U("lens"),1700);gl.uniform1f(U("front"),0);gl.uniform2f(U("offset"),0,0);gl.uniform2f(U("center"),W/2,H*.49);gl.uniform2f(U("canvas"),W,H);gl.uniform1f(U("size"),size);
+ for(const n of["metal","back","ring","band"])gl.uniform3fv(U(n),lin(f[n]));gl.uniform1f(U("gloss"),f.gloss);gl.uniform1f(U("glare"),s.glare);
+ const q=m.screenAspect;gl.uniform2f(U("cover"),ta>q?q/ta:1,ta>q?1:ta/q);
+ gl.bindVertexArray(m.va);gl.drawElements(gl.TRIANGLES,m.indexCount,gl.UNSIGNED_SHORT,0);if(s.turn)ask()}
+const press=(el,on)=>el.setAttribute("aria-pressed",on);
+function ui(){for(const b of $("models").children)press(b,b.dataset.d===s.dev);
+ const F=DATA.finishes[s.dev];$("finishes").replaceChildren(...Object.keys(F).map(k=>{const b=document.createElement("button");b.className="sw";b.style.setProperty("--c",F[k].metal);b.setAttribute("aria-label",k.replace(/-/g," "));press(b,k===s.fin);b.onclick=()=>{s.fin=k;ui()};return b}));
+ const n=s.fin.replace(/-/g," ");$("fname").textContent=n[0].toUpperCase()+n.slice(1);
+ for(const b of $("bodies").children)press(b,b.dataset.b===s.body);press($("turn"),s.turn);$("gv").textContent=Math.round(s.glare*100)+"%";
+ $("note").textContent=s.body==="neutral"?"Same proportions, with nothing that points to a maker.":"Our own model, made to the published size. The camera side is judged by eye, and there is no logo.";
+ document.documentElement.style.setProperty("--tone",F[s.fin].metal);ask()}
+$("models").replaceChildren(...Object.keys(names).map(d=>{const b=document.createElement("button");b.textContent=names[d];b.dataset.d=d;b.onclick=()=>{s.dev=d;if(!DATA.finishes[d][s.fin])s.fin=Object.keys(DATA.finishes[d])[0];ui()};return b}));
+for(const b of $("bodies").children)b.onclick=()=>{s.body=b.dataset.b;ui()};
+let go=0;for(const b of document.querySelectorAll("[data-a]"))b.onclick=()=>{s.turn=false;ui();const[x,y]=b.dataset.a.split(",").map(Number),x0=s.tx,y0=((s.ty+180)%360+360)%360-180,me=++go,t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?1:600;
+ let dy=y-y0;if(dy>180)dy-=360;if(dy<-180)dy+=360;const step=t=>{if(me!==go)return;const p=Math.min(1,(t-t0)/D),e=1-(1-p)**3;s.tx=x0+(x-x0)*e;s.ty=y0+dy*e;ask();if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+$("turn").onclick=()=>{go++;s.turn=!s.turn;ui()};
+$("glare").oninput=e=>{s.glare=e.target.value/100;$("gv").textContent=e.target.value+"%";ask()};
+let grab=null;stage.onpointerdown=e=>{go++;grab=[e.clientX,e.clientY,s.tx,s.ty];stage.setPointerCapture(e.pointerId);if(s.turn){s.turn=false;ui()}};
+stage.onpointermove=e=>{if(!grab)return;s.ty=grab[3]+(e.clientX-grab[0])*.45;s.tx=Math.max(-80,Math.min(80,grab[2]-(e.clientY-grab[1])*.35));ask()};stage.onpointerup=stage.onpointercancel=()=>grab=null;
+cv.onkeydown=e=>{const k={ArrowLeft:[0,-6],ArrowRight:[0,6],ArrowUp:[6,0],ArrowDown:[-6,0]}[e.key];if(k){e.preventDefault();go++;s.turn=false;s.tx=Math.max(-80,Math.min(80,s.tx+k[0]));s.ty+=k[1];ui()}};
+$("shot").onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);load(u,()=>{URL.revokeObjectURL(u);$("reset").hidden=false})};
+$("reset").onclick=()=>{load(DEMO);$("reset").hidden=true;$("shot").value=""};
+const ro=new ResizeObserver(ask);ro.observe(cv);load(DEMO);ui();}
+}</script></body></html>
