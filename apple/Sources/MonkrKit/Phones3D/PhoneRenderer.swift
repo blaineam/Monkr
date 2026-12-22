@@ -81,10 +81,11 @@ final class PhoneRenderer: @unchecked Sendable {
         let off = offset(m, pose.layout)
         let half = SIMD3(m.size[0] / 2 + 0.6, m.size[1] / 2 + 0.6, m.size[2] / 2)
         var box = CGRect.null
-        for x in [-1.0, 1], y in [-1.0, 1], z in [-1.0, 1] {
+        for i in 0..<8 {
             // The camera side stands up to 6 mm proud of the back.
-            var p = SIMD3(x * half.x, y * half.y, z > 0 ? half.z : -half.z - 6) * k
-            p = r * (p + SIMD3(off.x, off.y, 0)); p.z -= half.z * k
+            let corner = SIMD3(i & 1 == 0 ? -half.x : half.x, i & 2 == 0 ? -half.y : half.y, i & 4 == 0 ? half.z : -half.z - 6)
+            var p = r * (corner * k + SIMD3(off.x, off.y, 0))
+            p.z -= half.z * k
             let w = max(0.05, 1 - p.z / Camera.perspective)
             let c = pose.layout.toCanvas(Point(p.x / w, p.y / w))
             box = box.union(CGRect(x: c.x * pose.scale, y: c.y * pose.scale, width: 0, height: 0))
