@@ -1,0 +1,47 @@
+name: tmp-paywall
+on:
+  push: { branches: [tmp/paywall-ci] }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - run: best="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; sudo xcode-select -s "$best/Contents/Developer"; brew install xcodegen
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { repository: blaineam/ark, ref: paywall-engagement, path: _ark, persist-credentials: false }
+      - name: Suite project
+        working-directory: apple
+        run: |
+          mkdir -p "$RUNNER_TEMP/in"; echo '{}' > "$RUNNER_TEMP/in/miller-suite-registry.json"
+          echo '{"suite":{"yearly":"1","monthly":"1"},"ultimate":{"yearly":"1","monthly":"1"}}' > "$RUNNER_TEMP/in/miller-suite-prices.json"
+          curl -fsSL https://www.apple.com/certificateauthority/AppleRootCA-G3.cer -o "$RUNNER_TEMP/in/AppleRootCA-G3.cer"
+          mv "$GITHUB_WORKSPACE/_ark" "$RUNNER_TEMP/ark"
+          MILLER_SUITE_PATH="$RUNNER_TEMP/ark/MillerSuite" MILLER_SUITE_REGISTRY="$RUNNER_TEMP/in/miller-suite-registry.json" MILLER_SUITE_ROOT_CERT="$RUNNER_TEMP/in/AppleRootCA-G3.cer" tools/gen-suite-project.sh
+      - name: Monkr iOS Simulator
+        if: always()
+        working-directory: apple
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild -scheme Monkr -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd0" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/b.log" | grep -E "error:|warning: .*PlansOffer|BUILD " | sort -u | head -60
+      - name: Monkr macOS
+        if: always()
+        working-directory: apple
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild -scheme Monkr -configuration Debug -destination 'generic/platform=macOS' -derivedDataPath "$RUNNER_TEMP/dd0" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/b.log" | grep -E "error:|warning: .*PlansOffer|BUILD " | sort -u | head -60
+      - name: Plain project
+        if: always()
+        working-directory: apple
+        run: xcodegen generate
+      - name: Monkr iOS Simulator (open source)
+        if: always()
+        working-directory: apple
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild -scheme Monkr -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd14" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/b.log" | grep -E "error:|warning: .*PlansOffer|BUILD " | sort -u | head -60
