@@ -1,7 +1,7 @@
 # 3D phones (native app)
 
 A device can be drawn as a real 3D phone instead of a flat frame: turn it to any angle, front or back, in pictures and
-video. Status: working on the branch `claude/real-3d-phones`, not in any store build.
+video. Status: planned for Monkr 1.1, after 1.0 clears App Review. Not in any store build yet.
 
 ## Where it lives, and why native
 
@@ -27,8 +27,8 @@ proportions with no buttons, cameras, cut-out or ports, for every phone except t
 Owning the mesh settles copyright, not the look of the product it shows. Apple's
 [marketing guidelines](https://developer.apple.com/app-store/marketing/guidelines/) list "Rendering in 3D or creating any
 simulation of an Apple product" as an unauthorized use, and ask that generic devices leave out details unique to Apple.
-That is why the Neutral body exists and why the inspector says so next to This Phone. Shipping This Phone is the owner's
-decision; removing it is one line in `tools/phones3d/specs.mjs` per phone (`back`) and a rebuild.
+That is why the Neutral body exists and why the inspector says so next to This Phone. The owner chose on 22 December 2026
+to ship both, knowing Apple may object. Removing a detailed phone is one line in `tools/phones3d/specs.mjs` per phone (`back`) and a rebuild.
 
 ## How it is drawn
 
