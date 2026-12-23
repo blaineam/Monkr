@@ -46,8 +46,8 @@ test('Camera Control sits below the side button, where Apple\'s user guide shows
 	for (const [id, spec] of Object.entries(PHONES).filter(([, s]) => s.back)) {
 		const { mesh } = buildPhone(spec);
 		const [W, H] = spec.size;
-		// The only dark glass on the right-hand wall is Camera Control.
-		const ys = mesh.pos.filter((p, i) => mesh.mat[i] === MAT.bezel && Math.abs(p[0] - W / 2) < 0.1).map((p) => p[1] + H / 2);
+		// Band-coloured glass between the two antenna breaks on the right-hand wall is Camera Control, on every finish.
+		const ys = mesh.pos.filter((p, i) => mesh.mat[i] === MAT.band && Math.abs(p[0] - W / 2) < 0.1).map((p) => p[1] + H / 2).filter((y) => y > H * 0.15 && y < H * 0.85);
 		const lo = Math.min(...ys), hi = Math.max(...ys);
 		assert.ok(Math.abs((lo + hi) / 2 - middle[id]) < 0.05, `${id} ${(lo + hi) / 2}`);
 		const side = ((spec.right[0][1] - spec.rails[2]) / (spec.rails[3] - spec.rails[2])) * H;

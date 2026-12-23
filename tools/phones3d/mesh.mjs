@@ -189,8 +189,11 @@ export function buildPhone(spec, { neutral = false } = {}) {
 	for (const [a, b] of spec.right) button(1, a, b, bw);
 	if (spec.control) {
 		const on = plane.side(W / 2, 1), y0 = -H / 2 + spec.control[0], y1 = -H / 2 + spec.control[1];
-		fill(m, on, pill(0, (y0 + y1) / 2, bw + 0.5, y1 - y0), 0.012, MAT.hole, { ao: 0.7 });
-		fill(m, on, pill(0, (y0 + y1) / 2, bw - 0.1, y1 - y0 - 0.6), 0.024, MAT.bezel);
+		// Glass tinted like the band, in a polished ring, with a hairline gap: Apple's pictures show it matching every finish.
+		const mid = (y0 + y1) / 2, run = y1 - y0;
+		fill(m, on, pill(0, mid, bw + 0.44, run + 0.24), 0.012, MAT.hole, { ao: 0.6 });
+		fill(m, on, pill(0, mid, bw + 0.2, run), 0.024, MAT.ring);
+		fill(m, on, pill(0, mid, bw - 0.5, run - 0.7), 0.036, MAT.band, { ao: 0.9 });
 	}
 
 	// Antenna breaks: thin strips that follow the wall's own profile.
