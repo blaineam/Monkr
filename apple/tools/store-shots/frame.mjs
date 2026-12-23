@@ -70,7 +70,7 @@ const DUO = {
 };
 
 // The Monkr M monogram (the app icon) as a small rounded badge centred above the headline.
-const ICON = join(MONKR_DIR, 'apple/App/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png');
+const ICON = join(MONKR_DIR, 'apple/Design/icon-1024.png');
 function badge(file, t) {
 	if (!t.icon) return;
 	const r = Math.round(t.icon * 0.2237);
