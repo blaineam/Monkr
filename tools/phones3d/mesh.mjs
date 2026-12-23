@@ -188,7 +188,7 @@ export function buildPhone(spec, { neutral = false } = {}) {
 	for (const [a, b] of spec.left) button(-1, a, b, bw);
 	for (const [a, b] of spec.right) button(1, a, b, bw);
 	if (spec.control) {
-		const on = plane.side(W / 2, 1), y0 = -H / 2 + H * spec.control[0], y1 = -H / 2 + H * spec.control[1];
+		const on = plane.side(W / 2, 1), y0 = -H / 2 + spec.control[0], y1 = -H / 2 + spec.control[1];
 		fill(m, on, pill(0, (y0 + y1) / 2, bw + 0.5, y1 - y0), 0.012, MAT.hole, { ao: 0.7 });
 		fill(m, on, pill(0, (y0 + y1) / 2, bw - 0.1, y1 - y0 - 0.6), 0.024, MAT.bezel);
 	}
@@ -218,34 +218,36 @@ export function buildPhone(spec, { neutral = false } = {}) {
 		sweep(m, back, pts, steps);
 		fill(m, back, pts, rise, mat, { inset: run });
 	};
+	// Places come from the spec in mm from the left and top edges seen from behind; from the front, x runs the other way.
+	const { deck, lens, flash, lidar, mic, width, glass: glassTop } = spec.cams;
+	const at = ([x, y]) => [W / 2 - x, top + y];
+	const lamp = (on, p, r, mat, h) => { disc(m, on, ...at(p), r, MAT.ring, h, 0.85); disc(m, on, ...at(p), r - 0.25, mat, h + 0.012); };
+	const mid = top + (deck[0] + deck[1]) / 2, tall = deck[1] - deck[0];
 	if (spec.back === 'plateau') {
 		fill(m, back, body, 0, MAT.metal, { inset: cap });
-		const ph = 40.4, ptop = top + 2.7, mid = ptop + ph / 2, rise = 2.7;
-		raise(outline(0, mid, W - 5.4, ph, 3.3), 1.0, 1.3, rise, MAT.metal);
-		const r = 8.1, x1 = W / 2 - 13.2, x2 = x1 - 17.2, dy = 9.35;
-		for (const [x, y] of [[x1, mid - dy], [x1, mid + dy], [x2, mid]]) camera(m, -z - rise, x, y, r, 1.75, MAT.metal, 1.1);
-		const top3 = plane.back(-z - rise), fx = -W / 2 + 12.4;
-		disc(m, top3, fx, mid - 11.6, 3.3, MAT.ring, 0.012, 0.8); disc(m, top3, fx, mid - 11.6, 3.05, MAT.flash, 0.024);
-		disc(m, top3, fx, mid + 11.6, 3.3, MAT.ring, 0.012, 0.8); disc(m, top3, fx, mid + 11.6, 3.05, MAT.lens, 0.024);
-		disc(m, top3, fx, mid, 0.62, MAT.hole, 0.02);
-		const pt = ptop + ph + 4.2, pb = H / 2 - 4.4;
-		inlaid(outline(0, (pt + pb) / 2, W - 8.8, pb - pt, 2.75), 0.012, MAT.back);
-	} else if (spec.back === 'pill') {
-		fill(m, back, body, 0, MAT.back, { inset: cap });
+		const rise = 2.7, run = 1.3, side = 4.4;                             // the deck's flat top is as wide as the glass below it
+		raise(outline(0, mid, W - 2 * (side - run), tall + 2 * run, 3.3), 1.0, run, rise, MAT.metal);
+		const top3 = plane.back(-z - rise);
+		for (const p of lens) camera(m, -z - rise, ...at(p), 8.1, 1.75, MAT.metal, 1.1);
+		lamp(top3, flash, 3.5, MAT.flash, 0.012); lamp(top3, lidar, 3.5, MAT.lens, 0.012);
+		disc(m, top3, ...at(mic), 0.55, MAT.hole, 0.02);
+		const pt = top + glassTop, pb = H / 2 - side;
+		inlaid(outline(0, (pt + pb) / 2, W - 2 * side, pb - pt, 2.75), 0.012, MAT.back);
+	} else {
 		fill(m, back, body, 0.006, MAT.hole, { inset: cap - 0.06, ao: 0.6 }); fill(m, back, body, 0.02, MAT.back, { inset: cap + 0.06 });
-		const cx = W / 2 - 12.4, cy = top + 20.6, rise = 1.3;
-		raise(pill(cx, cy, 14.6, 30.8, 24), 0.7, 0.7, rise, MAT.back);
-		for (const s of [-1, 1]) camera(m, -z - rise, cx, cy + s * 8.1, 6.3, 1.5, MAT.back, 0.28);
-		disc(m, back, cx - 13.2, cy, 2.95, MAT.ring, 0.024, 0.85); disc(m, back, cx - 13.2, cy, 2.7, MAT.flash, 0.034);
-		disc(m, plane.back(-z - rise), cx - 6.0 + 0.8, cy, 0.5, MAT.hole, 0.02);
-	} else if (spec.back === 'bar') {
-		fill(m, back, body, 0.006, MAT.hole, { inset: cap - 0.06, ao: 0.6 }); fill(m, back, body, 0.02, MAT.back, { inset: cap + 0.06 });
-		const bh = 21.5, mid = top + 3.4 + bh / 2, rise = 3.6;
-		raise(outline(0, mid, W - 7.4, bh, 3.0), 1.3, 1.7, rise, MAT.back);
-		camera(m, -z - rise, W / 2 - 15.2, mid, 7.7, 1.9, MAT.back, 1.2);
-		const t = plane.back(-z - rise);
-		disc(m, t, -W / 2 + 14.6, mid, 2.95, MAT.ring, 0.012, 0.85); disc(m, t, -W / 2 + 14.6, mid, 2.7, MAT.flash, 0.024);
-		disc(m, t, -W / 2 + 22.4, mid, 0.55, MAT.hole, 0.02);
+		if (spec.back === 'pill') {
+			const rise = 1.3, top3 = plane.back(-z - rise);
+			raise(pill(at(lens[0])[0], mid, width, tall, 24), 0.7, 0.7, rise, MAT.back);
+			for (const p of lens) camera(m, -z - rise, ...at(p), 8.05, 1.5, MAT.back, 0.28);
+			lamp(back, flash, 3.0, MAT.flash, 0.024);
+			disc(m, top3, ...at(mic), 0.55, MAT.hole, 0.02);
+		} else if (spec.back === 'bar') {
+			const rise = 3.6, top3 = plane.back(-z - rise);
+			raise(outline(0, mid, width, tall, 3.5), 1.3, 1.7, rise, MAT.back);
+			for (const p of lens) camera(m, -z - rise, ...at(p), 8.0, 1.9, MAT.back, 1.2);
+			lamp(top3, flash, 3.0, MAT.flash, 0.012);
+			disc(m, top3, ...at(mic), 0.9, MAT.hole, 0.02);
+		}
 	}
 	return { mesh: m, px };
 }

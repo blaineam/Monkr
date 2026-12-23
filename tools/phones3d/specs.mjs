@@ -1,8 +1,10 @@
 // The sizes behind Monkr's 3D phones.
 //
 // Every model is made here, in code, from three public things: the size and thickness on the maker's own spec page,
-// the front frame art Monkr already ships (where the band, screen and buttons sit, measured in art pixels), and, for
-// the camera side, our own proportions judged by eye. No bought or downloaded mesh is used, and no logo is drawn.
+// the front frame art Monkr already ships (where the band and screen sit, measured in art pixels), and, for the
+// buttons and the camera side, positions measured from the small pictures in Apple's public iPhone User Guide ("Learn the
+// location of the cameras, buttons..."), front and back agreeing within a quarter of a millimetre. Shapes and heights are
+// ours, judged by eye. No bought or downloaded mesh is used, and no logo is drawn.
 //
 //   size    width, height, thickness in mm (spec page)
 //   art     frame art size, px
@@ -11,17 +13,24 @@
 //   screen  screen opening in the art: x, y, width, height; and its corner radius
 //   island  camera cut-out inside the screen: left, right, top, bottom (px from the screen's corner)
 //   left / right   button runs down each side, px in the art
+//   control Camera Control: middle, mm from the top (it differs by model; it is as long as the side button, 17.7 mm)
 //   back    which camera side to build (null: only the neutral body exists)
+//   cams    what stands on it, mm from the left and top edges as seen from behind
 
-const apple16on = { control: [0.572, 0.678] };
+const CONTROL = 17.7;
+const control = (middle) => [middle - CONTROL / 2, middle + CONTROL / 2];
+const pro = { deck: [4.39, 44.4], glass: 49.33, lens: [[14.34, 14.37], [14.34, 34.38], [31.66, 24.44]], flash: [57.4, 14.37], lidar: [57.4, 34.36], mic: [57.4, 24.42] };
+const max = { deck: [4.43, 44.73], glass: 49.22, lens: [[14.55, 14.51], [14.55, 34.0], [32.59, 24.11]], flash: [64.2, 13.93], lidar: [64.2, 34.15], mic: [64.2, 24.05] };
+const seventeen = { deck: [4.05, 41.68], width: 20.4, lens: [[13.92, 14.14], [13.92, 31.58]], flash: [30.73, 22.87], mic: [20.82, 22.86] };
+const air = { deck: [5.12, 29.55], width: 65.4, lens: [[17.5, 17.32]], flash: [58.12, 17.33], mic: [51.11, 17.33] };
 
 export const PHONES = {
-	'iphone-18-pro': { size: [71.9, 150.0, 8.75], art: [1350, 2760], rails: [25, 1326, 22, 2738], diag: 69, screen: [72, 69, 1206, 2622], radius: 196, island: [463, 745, 43, 151], left: [[580, 705], [797, 1000], [1054, 1257]], right: [[867, 1188]], back: 'plateau', ...apple16on },
-	'iphone-18-pro-max': { size: [78.0, 163.4, 8.75], art: [1470, 3000], rails: [29, 1441, 20, 2979], diag: 69, screen: [75, 66, 1320, 2868], radius: 198, island: [521, 802, 44, 151], left: [[579, 704], [796, 999], [1053, 1256]], right: [[866, 1186]], back: 'plateau', ...apple16on },
-	'iphone-17-pro': { size: [71.9, 150.0, 8.75], art: [1508, 3278], rails: [104, 1405, 281, 2997], diag: 69, screen: [151, 328, 1206, 2623], radius: 196, island: [417, 790, 44, 151], left: [[840, 965], [1057, 1260], [1314, 1517]], right: [[1127, 1447]], back: 'plateau', ...apple16on },
-	'iphone-17-pro-max': { size: [78.0, 163.4, 8.75], art: [1650, 3585], rails: [119, 1531, 313, 3272], diag: 69, screen: [165, 358, 1320, 2869], radius: 198, island: [474, 847, 45, 152], left: [[872, 997], [1089, 1292], [1346, 1549]], right: [[1159, 1479]], back: 'plateau', ...apple16on },
-	'iphone-17': { size: [71.5, 149.6, 7.95], art: [1508, 3278], rails: [107, 1401, 285, 2992], diag: 68, screen: [151, 328, 1206, 2623], radius: 196, island: [417, 790, 43, 150], left: [[840, 965], [1057, 1260], [1314, 1517]], right: [[1126, 1447]], back: 'pill', ...apple16on },
-	'iphone-17-air': { size: [74.7, 156.2, 5.64], art: [1575, 3420], rails: [112, 1464, 296, 3123], diag: 69, screen: [158, 342, 1260, 2736], radius: 196, island: [443, 817, 61, 169], left: [[851, 975], [1068, 1270], [1325, 1527]], right: [[1138, 1458]], back: 'bar', ...apple16on },
+	'iphone-18-pro': { size: [71.9, 150.0, 8.75], art: [1350, 2760], rails: [25, 1326, 22, 2738], diag: 69, screen: [72, 69, 1206, 2622], radius: 196, island: [463, 745, 43, 151], left: [[580, 705], [797, 1000], [1054, 1257]], right: [[880, 1201]], back: 'plateau', control: control(98.3), cams: pro },
+	'iphone-18-pro-max': { size: [78.0, 163.4, 8.75], art: [1470, 3000], rails: [29, 1441, 20, 2979], diag: 69, screen: [75, 66, 1320, 2868], radius: 198, island: [521, 802, 44, 151], left: [[579, 704], [796, 999], [1053, 1256]], right: [[866, 1186]], back: 'plateau', control: control(112.8), cams: max },
+	'iphone-17-pro': { size: [71.9, 150.0, 8.75], art: [1508, 3278], rails: [104, 1405, 281, 2997], diag: 69, screen: [151, 328, 1206, 2623], radius: 196, island: [417, 790, 44, 151], left: [[840, 965], [1057, 1260], [1314, 1517]], right: [[1140, 1460]], back: 'plateau', control: control(98.3), cams: pro },
+	'iphone-17-pro-max': { size: [78.0, 163.4, 8.75], art: [1650, 3585], rails: [119, 1531, 313, 3272], diag: 69, screen: [165, 358, 1320, 2869], radius: 198, island: [474, 847, 45, 152], left: [[872, 997], [1089, 1292], [1346, 1549]], right: [[1159, 1479]], back: 'plateau', control: control(112.8), cams: max },
+	'iphone-17': { size: [71.5, 149.6, 7.95], art: [1508, 3278], rails: [107, 1401, 285, 2992], diag: 68, screen: [151, 328, 1206, 2623], radius: 196, island: [417, 790, 43, 150], left: [[840, 965], [1057, 1260], [1314, 1517]], right: [[1126, 1447]], back: 'pill', control: control(97.55), cams: seventeen },
+	'iphone-17-air': { size: [74.7, 156.2, 5.64], art: [1575, 3420], rails: [112, 1464, 296, 3123], diag: 69, screen: [158, 342, 1260, 2736], radius: 196, island: [443, 817, 61, 169], left: [[869, 993], [1086, 1288], [1343, 1545]], right: [[1138, 1458]], back: 'bar', control: control(105.15), cams: air },
 	// Neutral body only: the size keeps the proportions right, and nothing on it copies a particular phone.
 	'iphone-16-pro-max': { size: [77.6, 163.0, 8.25], art: [1650, 3587], rails: [122, 1529, 316, 3271], diag: 68, screen: [165, 359, 1320, 2869], radius: 196 },
 	'iphone-16-pro': { size: [71.5, 149.6, 8.25], art: [1508, 3279], rails: [108, 1400, 285, 2994], diag: 68, screen: [151, 328, 1206, 2623], radius: 196 },

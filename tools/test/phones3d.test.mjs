@@ -41,6 +41,20 @@ test('bodies have the published size and sound geometry', () => {
 	}
 });
 
+test('Camera Control sits below the side button, where Apple\'s user guide shows it on each model', () => {
+	const middle = { 'iphone-18-pro': 98.3, 'iphone-18-pro-max': 112.8, 'iphone-17-pro': 98.3, 'iphone-17-pro-max': 112.8, 'iphone-17': 97.55, 'iphone-17-air': 105.15 };
+	for (const [id, spec] of Object.entries(PHONES).filter(([, s]) => s.back)) {
+		const { mesh } = buildPhone(spec);
+		const [W, H] = spec.size;
+		// The only dark glass on the right-hand wall is Camera Control.
+		const ys = mesh.pos.filter((p, i) => mesh.mat[i] === MAT.bezel && Math.abs(p[0] - W / 2) < 0.1).map((p) => p[1] + H / 2);
+		const lo = Math.min(...ys), hi = Math.max(...ys);
+		assert.ok(Math.abs((lo + hi) / 2 - middle[id]) < 0.05, `${id} ${(lo + hi) / 2}`);
+		const side = ((spec.right[0][1] - spec.rails[2]) / (spec.rails[3] - spec.rails[2])) * H;
+		assert.ok(lo > side + 15 && hi < H - 25, `${id} clear of the side button and the corner`);
+	}
+});
+
 test('the shell faces outward', () => {
 	const { mesh } = buildPhone(PHONES['iphone-18-pro'], { neutral: true });
 	const wall = mesh.pos.map((p, i) => [p, mesh.nor[i], mesh.mat[i]]).filter(([p, , m]) => m === MAT.metal && Math.abs(p[2]) < 3);

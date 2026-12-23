@@ -16,7 +16,10 @@ video. Status: planned for Monkr 1.1, after 1.0 clears App Review. Not in any st
 
 - size and thickness from the maker's public spec page;
 - the front from measurements of the frame art already in Monkr;
-- the camera side by eye, in our own proportions;
+- where the buttons, Camera Control, cameras and flash sit: measured from the small pictures in Apple's public iPhone User
+  Guide (the "iPhone 18 Pro" page and its neighbours), front and back pictures compared. Camera Control sits at a
+  different height on each size, so it is set per model;
+- shapes, depths and materials on the camera side by eye;
 - no bought or downloaded mesh, no logo, and nothing taken from Apple's accessory drawings (their terms grant no rights).
 
 Two bodies: **This Phone** (iPhone 18 Pro and Pro Max, 17 Pro and Pro Max, 17, Air) and **Neutral**, the same
