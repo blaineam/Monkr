@@ -1,0 +1,60 @@
+Test Case '-[MonkrAppTests.DeviceEditingTests testChangeKeepsTheScreenshotAndPicksTheNewModelsFirstColour]' started.
+Test Case '-[MonkrAppTests.DeviceEditingTests testChangeKeepsTheScreenshotAndPicksTheNewModelsFirstColour]' passed (0.001 seconds).
+Test Case '-[MonkrAppTests.DeviceEditingTests testRemoveSelectsTheNeighbourAndAnyDeviceCanGo]' started.
+Test Case '-[MonkrAppTests.DeviceEditingTests testRemoveSelectsTheNeighbourAndAnyDeviceCanGo]' passed (0.001 seconds).
+Test Case '-[MonkrAppTests.DeviceEditingTests testTurningOn3DGivesAFlatPhoneAnAngleAndOffKeepsItShowable]' started.
+Test Case '-[MonkrAppTests.DeviceEditingTests testTurningOn3DGivesAFlatPhoneAnAngleAndOffKeepsItShowable]' passed (0.001 seconds).
+Test Case '-[MonkrAppTests.DeviceEditingTests testWebProjectFixtureOpens]' started.
+Test Case '-[MonkrAppTests.DeviceEditingTests testWebProjectFixtureOpens]' passed (0.002 seconds).
+Test Suite 'DeviceEditingTests' passed at 2026-12-23 02:03:13.087.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.019 (0.126) seconds
+Test Suite 'EntitlementsTests' started at 2026-12-23 02:03:13.087.
+Test Case '-[MonkrAppTests.EntitlementsTests testApplyingProUnlocksEveryOptionalExtraAndRevokes]' started.
+Test Case '-[MonkrAppTests.EntitlementsTests testApplyingProUnlocksEveryOptionalExtraAndRevokes]' passed (0.002 seconds).
+Test Case '-[MonkrAppTests.EntitlementsTests testNoUpgradeButtonWithoutTheSuiteLayer]' started.
+Test Case '-[MonkrAppTests.EntitlementsTests testNoUpgradeButtonWithoutTheSuiteLayer]' passed (0.002 seconds).
+Test Suite 'EntitlementsTests' passed at 2026-12-23 02:03:13.234.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.147) seconds
+Test Suite 'ProductIDTests' started at 2026-12-23 02:03:13.235.
+Test Case '-[MonkrAppTests.ProductIDTests testOwnProductIdsFollowTheBundleAndCarryNoPrices]' started.
+Test Case '-[MonkrAppTests.ProductIDTests testOwnProductIdsFollowTheBundleAndCarryNoPrices]' passed (0.005 seconds).
+Test Suite 'ProductIDTests' passed at 2026-12-23 02:03:13.241.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'ProjectDefaultsTests' started at 2026-12-23 02:03:13.241.
+Test Case '-[MonkrAppTests.ProjectDefaultsTests testNewDocumentIsAWebCompatibleProject]' started.
+Test Case '-[MonkrAppTests.ProjectDefaultsTests testNewDocumentIsAWebCompatibleProject]' passed (0.404 seconds).
+Test Case '-[MonkrAppTests.ProjectDefaultsTests testNothingPaidIsUnlockedByDefault]' started.
+Test Case '-[MonkrAppTests.ProjectDefaultsTests testNothingPaidIsUnlockedByDefault]' passed (0.001 seconds).
+Test Case '-[MonkrAppTests.ProjectDefaultsTests testScreenshotDataURLSniffsJPEG]' started.
+Test Case '-[MonkrAppTests.ProjectDefaultsTests testScreenshotDataURLSniffsJPEG]' passed (0.000 seconds).
+Test Suite 'ProjectDefaultsTests' passed at 2026-12-23 02:03:13.647.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.405 (0.406) seconds
+Test Suite 'SnapshotTests' started at 2026-12-23 02:03:13.647.
+Test Case '-[MonkrAppTests.SnapshotTests testEditorSnapshots]' started.
+2026-12-23 02:03:14.891057+0000 Monkr[4690:19318] [Invalid Configuration] Unable to render flattened version of UIButton.
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-23 02:03:16.693638+0000 Monkr[4690:19318] [Invalid Configuration] Unable to render flattened version of ListRepresentable<CollectionViewListDataSource<Never>, SelectionManagerBox<Never>>.
+2026-12-23 02:03:16.832459+0000 Monkr[4690:19318] [Invalid Configuration] Unable to render flattened version of PlatformViewControllerRepresentableAdaptor<NavigationStackRepresentable>.
+Test Case '-[MonkrAppTests.SnapshotTests testEditorSnapshots]' passed (3.214 seconds).
+Test Suite 'SnapshotTests' passed at 2026-12-23 02:03:16.862.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.214 (3.215) seconds
+Test Suite 'StoreShotsTests' started at 2026-12-23 02:03:16.863.
+Test Case '-[MonkrAppTests.StoreShotsTests testPhoneAndPadStoreShots]' started.
+Test Case '-[MonkrAppTests.StoreShotsTests testPhoneAndPadStoreShots]' passed (39.287 seconds).
+Test Suite 'StoreShotsTests' passed at 2026-12-23 02:03:56.152.
+	 Executed 1 test, with 0 failures (0 unexpected) in 39.287 (39.289) seconds
+Test Suite 'MonkrAppTests.xctest' passed at 2026-12-23 02:03:56.152.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 51.153 (51.413) seconds
+Test Suite 'Selected tests' passed at 2026-12-23 02:03:56.152.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 51.153 (51.415) seconds
+2026-12-23 02:03:56.275255+0000 Monkr[4690:19318] [DocumentManager] Unable to get ISSymbol for UTI: com.apple.ios-simulator Error: Error Domain=com.apple.iconServices.symbol-error Code=-1 "Failed to find symbol using type id: com.apple.ios-simulator. Options: 1, strategy: 0" UserInfo={NSLocalizedDescription=Failed to find symbol using type id: com.apple.ios-simulator. Options: 1, strategy: 0}
+2026-12-23 02:03:59.130 xcodebuild[2382:10634] [MT] IDETestOperationsObserverDebug: 190.591 elapsed -- Testing started completed.
+2026-12-23 02:03:59.130 xcodebuild[2382:10634] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-23 02:03:59.130 xcodebuild[2382:10634] [MT] IDETestOperationsObserverDebug: 190.591 sec, +190.591 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/dd/Logs/Test/Test-Monkr-2026.12.23_02-00-03-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
