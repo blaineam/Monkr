@@ -1,5 +1,6 @@
-// Draws the Monkr app icon with Core Graphics (no assets, no fonts) and writes the AppIcon asset catalog.
-// Usage: swift Design/make-icon.swift App/Resources/Assets.xcassets/AppIcon.appiconset
+// Draws the flat picture of the Monkr app icon with Core Graphics (no assets, no fonts), for store art and other flat uses.
+// The app itself ships App/Resources/AppIcon.icon (Icon Composer), one file for iPhone, iPad and Mac.
+// Usage, from apple/: swift Design/make-icon.swift
 // The Monkr M monogram: magenta-to-violet on near-black; nothing between hue 32 and 68 (no yellow, gold or amber).
 import CoreGraphics
 import Foundation
@@ -66,19 +67,6 @@ func write(_ image: CGImage, _ url: URL) {
     guard CGImageDestinationFinalize(d) else { fatalError("could not write \(url.path)") }
 }
 
-let out = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "AppIcon.appiconset")
-try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-
-// iOS / iPadOS / marketing: one full-bleed 1024 square (the system rounds it).
-write(draw(1024, margin: 0, roundedMask: false), out.appendingPathComponent("icon-1024.png"))
-
-// macOS: rounded tile with the standard margin, every size drawn natively.
-var images: [[String: String]] = [["filename": "icon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"]]
-for (pt, scale) in [(16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2), (512, 1), (512, 2)] {
-    let name = "mac-\(pt)@\(scale)x.png"
-    write(draw(pt * scale, margin: 0.098, roundedMask: true), out.appendingPathComponent(name))
-    images.append(["filename": name, "idiom": "mac", "scale": "\(scale)x", "size": "\(pt)x\(pt)"])
-}
-let contents: [String: Any] = ["images": images, "info": ["author": "xcode", "version": 1]]
-try JSONSerialization.data(withJSONObject: contents, options: [.prettyPrinted, .sortedKeys]).write(to: out.appendingPathComponent("Contents.json"))
+let out = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "Design/icon-1024.png")
+write(draw(1024, margin: 0, roundedMask: false), out)
 print("wrote \(out.path)")
