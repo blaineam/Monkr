@@ -1,0 +1,50 @@
+name: tmp-3d
+on:
+  push: { branches: [tmp/real-3d-phones-ci] }
+permissions: { contents: write }
+jobs:
+  suite:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: best="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; sudo xcode-select -s "$best/Contents/Developer"; brew install xcodegen
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { repository: blaineam/ark, ref: paywall-engagement, path: _ark, persist-credentials: false }
+      - name: Paid build, iPhone and Mac
+        shell: bash
+        working-directory: apple
+        run: |
+          mkdir -p "$RUNNER_TEMP/in"; echo '{}' > "$RUNNER_TEMP/in/miller-suite-registry.json"
+          echo '{"suite":{"yearly":"1","monthly":"1"},"ultimate":{"yearly":"1","monthly":"1"}}' > "$RUNNER_TEMP/in/miller-suite-prices.json"
+          curl -fsSL https://www.apple.com/certificateauthority/AppleRootCA-G3.cer -o "$RUNNER_TEMP/in/AppleRootCA-G3.cer"
+          mv "$GITHUB_WORKSPACE/_ark" "$RUNNER_TEMP/ark"
+          MILLER_SUITE_PATH="$RUNNER_TEMP/ark/MillerSuite" MILLER_SUITE_REGISTRY="$RUNNER_TEMP/in/miller-suite-registry.json" MILLER_SUITE_ROOT_CERT="$RUNNER_TEMP/in/AppleRootCA-G3.cer" tools/gen-suite-project.sh
+          set -o pipefail; r=0
+          for d in 'iOS Simulator' macOS; do
+            echo "== $d"; xcodebuild build -scheme Monkr -destination "generic/platform=$d" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|BUILD " | sort -u || r=1
+          done; exit $r
+  phone:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: best="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; sudo xcode-select -s "$best/Contents/Developer"; brew install xcodegen
+      - name: App tests on an iPhone simulator
+        shell: bash
+        working-directory: apple
+        run: |
+          mkdir -p ../out; xcodegen generate; set -o pipefail
+          id=$(xcrun simctl list devices available | grep -E "iPhone .*Pro Max" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl list devices available | grep "$id"
+          TEST_RUNNER_MONKR_SNAP_DIR="$RUNNER_TEMP/snap" xcodebuild test -scheme Monkr -only-testing:MonkrAppTests -skip-testing:MonkrAppTests/StoreShotsTests/testDuoStoreShots -destination "id=$id" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/b.log" | grep -E "error:|Test Case.*(passed|failed|skipped)|Executed|TEST |BUILD "
+      - name: Kit tests
+        if: always()
+        shell: bash
+        run: swift test --package-path apple 2>&1 | tail -3
+      - name: Keep the pictures
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p out; cp "$RUNNER_TEMP"/snap/*3d*.png out/ || true; tail -60 "$RUNNER_TEMP/b.log" > out/phone-tail.txt
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git checkout --orphan tmp-out; git reset -q; git add -f out; git commit -qm "3D phones: iPhone simulator output"; git push -f origin HEAD:tmp/real-3d-phones-out-app

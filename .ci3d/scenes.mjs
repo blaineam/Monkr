@@ -1,0 +1,9 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const shot = 'data:image/jpeg;base64,' + readFileSync('apple/App/Resources/DemoScreen.jpg').toString('base64');
+const obj = (id, deviceId, deviceColorId, x, y, scale, tiltX, tiltY, rotation = 0, model3d = { enabled: true, body: 'device', reflections: 0.35 }) => ({ id, deviceId, deviceColorId, screenshotUrl: shot, x, y, scale, rotation, tiltX, tiltY, frameStyle: 'default', model3d, shadow: { enabled: true, color: 'rgba(0,0,0,0.35)', blur: 60, spread: 0, offsetX: 0, offsetY: 30 } });
+const save = (name, w, h, css, sceneObjects) => writeFileSync(`.ci3d/${name}.monkr`, JSON.stringify({ version: 3, background: { type: css ? 'gradient' : 'transparent', solidColor: '#000', gradientCss: css ?? '', gradientName: '', imageUrl: null }, canvasSize: { width: w, height: h, presetName: 'Custom' }, padding: 0, exportConfig: { scale: 1, format: 'png' }, textBlocks: [], sceneObjects }));
+const n = { enabled: true, body: 'neutral', reflections: 0.35 };
+save('hero', 2000, 1400, 'linear-gradient(150deg, #efe6f0 0%, #cfd8ea 100%)', [obj('a', 'iphone-18-pro', 'burgundy', 30, 52, 1, 8, 152, 6), obj('b', 'iphone-18-pro', 'burgundy', 68, 52, 1, 8, -28, -6)]);
+save('range', 2600, 1300, 'linear-gradient(180deg, #f3f4f6 0%, #d8dce4 100%)', [obj('a', 'iphone-17-pro', 'cosmic-orange', 13, 50, .8, 6, 155), obj('b', 'iphone-17', 'sage', 32, 50, .8, 6, 155), obj('c', 'iphone-17-air', 'sky-blue', 51, 50, .8, 6, 155), obj('d', 'iphone-18-pro-max', 'glacier', 70, 50, .8, 6, -30), obj('e', 'iphone-18-pro', 'black', 88, 50, .8, 6, -30, 0, n)]);
+save('appstore', 1320, 2868, 'linear-gradient(160deg, #1a0a2e 0%, #16213e 50%, #0a1628 100%)', [obj('a', 'iphone-18-pro-max', 'silver', 50, 62, 1.7, 14, -24, 4, n)]);
+save('spin', 1080, 1350, 'linear-gradient(160deg, #20242e 0%, #3b2a4a 100%)', [obj('a', 'iphone-18-pro', 'glacier', 50, 50, .95, 6, 0)]);
