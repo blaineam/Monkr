@@ -5,40 +5,184 @@ permissions: { contents: read }
 jobs:
   icons:
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 75
     steps:
+      - run: best="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; sudo xcode-select -s "$best/Contents/Developer"; brew install -q xcodegen imagemagick >/dev/null 2>&1; xcodebuild -version
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
-      - run: best="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; sudo xcode-select -s "$best/Contents/Developer"; brew install -q imagemagick >/dev/null 2>&1; bash .tmpci/icons.sh
-  app:
-    runs-on: macos-26
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { persist-credentials: false }
-      - run: best="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; sudo xcode-select -s "$best/Contents/Developer"; brew install -q xcodegen imagemagick >/dev/null 2>&1; xcodegen --version
       - run: |
-          true
-          cd apple && xcodegen generate 2>&1 | tail -3
-      - name: Monkr macOS
+          git clone -q --filter=blob:none --depth 1 --branch app-icon https://github.com/blaineam/tom "$RUNNER_TEMP/src/tom"
+          git clone -q --filter=blob:none --depth 1 --branch app-icon https://github.com/blaineam/monkr "$RUNNER_TEMP/src/monkr"
+          git clone -q --filter=blob:none --depth 1 --branch app-icon https://github.com/blaineam/blade "$RUNNER_TEMP/src/blade"
+          git clone -q --filter=blob:none --depth 1 --branch app-icon https://github.com/blaineam/haven "$RUNNER_TEMP/src/haven"
+          git clone -q --filter=blob:none --depth 1 --branch app-icon https://github.com/blaineam/parlor "$RUNNER_TEMP/src/parlor"
+          git clone -q --filter=blob:none --depth 1 --branch app-icon https://github.com/blaineam/snapeye "$RUNNER_TEMP/src/snapeye"
+          git clone -q --filter=blob:none --depth 1 --branch app-icon https://github.com/blaineam/blip "$RUNNER_TEMP/src/blip"
+          cd "$RUNNER_TEMP/src/tom" && echo "REPO tom" && bash "$GITHUB_WORKSPACE/.tmpci/icons.sh"
+          cd "$RUNNER_TEMP/src/monkr" && echo "REPO monkr" && bash "$GITHUB_WORKSPACE/.tmpci/icons.sh"
+          cd "$RUNNER_TEMP/src/blade" && echo "REPO blade" && bash "$GITHUB_WORKSPACE/.tmpci/icons.sh"
+          cd "$RUNNER_TEMP/src/haven" && echo "REPO haven" && bash "$GITHUB_WORKSPACE/.tmpci/icons.sh"
+          cd "$RUNNER_TEMP/src/parlor" && echo "REPO parlor" && bash "$GITHUB_WORKSPACE/.tmpci/icons.sh"
+          cd "$RUNNER_TEMP/src/snapeye" && echo "REPO snapeye" && bash "$GITHUB_WORKSPACE/.tmpci/icons.sh"
+          cd "$RUNNER_TEMP/src/blip" && echo "REPO blip" && bash "$GITHUB_WORKSPACE/.tmpci/icons.sh"
+  real:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - run: best="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; sudo xcode-select -s "$best/Contents/Developer"; brew install -q xcodegen imagemagick >/dev/null 2>&1; xcodebuild -version
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - name: prepare monkr
         if: always()
-        working-directory: apple
+        run: |
+          [ -d "$RUNNER_TEMP/src/monkr" ] || git clone -q --depth 1 --branch app-icon https://github.com/blaineam/monkr "$RUNNER_TEMP/src/monkr"
+          cd "$RUNNER_TEMP/src/monkr"; true
+          cd "$RUNNER_TEMP/src/monkr/apple" && xcodegen generate 2>&1 | tail -3
+      - name: monkr Monkr macOS
+        if: always()
         shell: bash
         run: |
-          xcodebuild -scheme Monkr -configuration Debug -destination 'generic/platform=macOS' ARCHS=arm64 -derivedDataPath "$RUNNER_TEMP/dd-macOS" CODE_SIGNING_ALLOWED=NO  build > "$RUNNER_TEMP/b.log" 2>&1
-          grep -E "error:|BUILD " "$RUNNER_TEMP/b.log" | sort -u | head -12; grep -oE "actool .*\.icon.*--app-icon [^ ]+" "$RUNNER_TEMP/b.log" | grep -oE "[^ ]+\.icon |--app-icon [^ ]+" | sort -u
-          app="$(find "$RUNNER_TEMP/dd-macOS/Build/Products" -maxdepth 2 -name '*.app' | grep -v Helper | head -1)"; echo "APP $app"; find "$app" -name 'Assets.car' -o -name '*.icns' -o -name 'AppIcon*.png' -o -name 'Blip*.png' | head -40 | sed "s#$app##"
-          for p in "$app/Contents/Info.plist" "$app/Info.plist"; do [ -f "$p" ] && plutil -p "$p" | grep -A14 -iE "icon" | head -70; done
-          car="$(find "$app" -name Assets.car | head -1)"; [ -n "$car" ] && xcrun assetutil --info "$car" | grep -E '"(Name|AssetType)" : ".*([Ii]con|Blip).*"' | sort | uniq -c | head -30
-          swift "$GITHUB_WORKSPACE/.tmpci/finder.swift" "$app" "$RUNNER_TEMP/f.png" && magick "$RUNNER_TEMP/f.png" -resize 320x320 -background '#d8d8d8' -flatten -quality 85 "$RUNNER_TEMP/f.jpg" && echo "IMG-BEGIN finder-Monkr" && base64 -i "$RUNNER_TEMP/f.jpg" | fold -w 4000 && echo IMG-END; true
-      - name: Monkr iOS
+          cd "$RUNNER_TEMP/src/monkr/apple"; dd="$RUNNER_TEMP/dd-monkr-macOS"
+          xcodebuild -scheme Monkr -configuration Debug -destination 'generic/platform=macOS' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO  build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" monkr-Monkr-macOS
+      - name: monkr Monkr iOS
         if: always()
-        working-directory: apple
         shell: bash
         run: |
-          xcodebuild -scheme Monkr -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "$RUNNER_TEMP/dd-iOS" CODE_SIGNING_ALLOWED=NO  build > "$RUNNER_TEMP/b.log" 2>&1
-          grep -E "error:|BUILD " "$RUNNER_TEMP/b.log" | sort -u | head -12; grep -oE "actool .*\.icon.*--app-icon [^ ]+" "$RUNNER_TEMP/b.log" | grep -oE "[^ ]+\.icon |--app-icon [^ ]+" | sort -u
-          app="$(find "$RUNNER_TEMP/dd-iOS/Build/Products" -maxdepth 2 -name '*.app' | grep -v Helper | head -1)"; echo "APP $app"; find "$app" -name 'Assets.car' -o -name '*.icns' -o -name 'AppIcon*.png' -o -name 'Blip*.png' | head -40 | sed "s#$app##"
-          for p in "$app/Contents/Info.plist" "$app/Info.plist"; do [ -f "$p" ] && plutil -p "$p" | grep -A14 -iE "icon" | head -70; done
-          car="$(find "$app" -name Assets.car | head -1)"; [ -n "$car" ] && xcrun assetutil --info "$car" | grep -E '"(Name|AssetType)" : ".*([Ii]con|Blip).*"' | sort | uniq -c | head -30
+          cd "$RUNNER_TEMP/src/monkr/apple"; dd="$RUNNER_TEMP/dd-monkr-iOS"
+          xcodebuild -scheme Monkr -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO  build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" monkr-Monkr-iOS
+      - name: prepare tom
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/src/tom" ] || git clone -q --depth 1 --branch app-icon https://github.com/blaineam/tom "$RUNNER_TEMP/src/tom"
+          cd "$RUNNER_TEMP/src/tom"; rustup target add aarch64-apple-darwin aarch64-apple-ios aarch64-apple-ios-sim; (cd core && cargo fetch --locked); bash apple/scripts/build-xcframework.sh 2>&1 | tail -3
+          cd "$RUNNER_TEMP/src/tom/apple" && xcodegen generate 2>&1 | tail -3
+      - name: tom Tom macOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/tom/apple"; dd="$RUNNER_TEMP/dd-tom-macOS"
+          xcodebuild -scheme Tom -configuration Debug -destination 'generic/platform=macOS' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO  build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" tom-Tom-macOS
+      - name: tom Tom iOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/tom/apple"; dd="$RUNNER_TEMP/dd-tom-iOS"
+          xcodebuild -scheme Tom -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO  build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" tom-Tom-iOS
+      - name: prepare blade
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/src/blade" ] || git clone -q --depth 1 --branch app-icon https://github.com/blaineam/blade "$RUNNER_TEMP/src/blade"
+          cd "$RUNNER_TEMP/src/blade"; mkdir -p apple/build/web; echo x > apple/build/web/index.html
+          cd "$RUNNER_TEMP/src/blade/apple" && xcodegen generate 2>&1 | tail -3
+      - name: blade Blade macOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/blade/apple"; dd="$RUNNER_TEMP/dd-blade-macOS"
+          xcodebuild -scheme Blade -configuration Debug -destination 'generic/platform=macOS' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO  build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" blade-Blade-macOS
+      - name: blade Blade iOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/blade/apple"; dd="$RUNNER_TEMP/dd-blade-iOS"
+          xcodebuild -scheme Blade -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO  build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" blade-Blade-iOS
+  wiring:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - run: best="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; sudo xcode-select -s "$best/Contents/Developer"; brew install -q xcodegen imagemagick >/dev/null 2>&1; xcodebuild -version
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - name: prepare haven
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/src/haven" ] || git clone -q --depth 1 --branch app-icon https://github.com/blaineam/haven "$RUNNER_TEMP/src/haven"
+          cd "$RUNNER_TEMP/src/haven"; true
+          cd "$RUNNER_TEMP/src/haven/apple" && xcodegen generate 2>&1 | tail -3
+      - name: haven HavenMac macOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/haven/apple"; dd="$RUNNER_TEMP/dd-haven-macOS"
+          xcodebuild -scheme HavenMac -configuration Debug -destination 'generic/platform=macOS' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='*.swift' -IDEBuildingContinueBuildingAfterErrors=YES build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" haven-HavenMac-macOS
+      - name: haven Haven iOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/haven/apple"; dd="$RUNNER_TEMP/dd-haven-iOS"
+          xcodebuild -scheme Haven -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='*.swift' -IDEBuildingContinueBuildingAfterErrors=YES build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" haven-Haven-iOS
+      - name: prepare parlor
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/src/parlor" ] || git clone -q --depth 1 --branch app-icon https://github.com/blaineam/parlor "$RUNNER_TEMP/src/parlor"
+          cd "$RUNNER_TEMP/src/parlor"; git clone -q --depth 1 https://github.com/blaineam/Tether ../Tether
+          cd "$RUNNER_TEMP/src/parlor/Apple/Parlor" && xcodegen generate 2>&1 | tail -3
+      - name: parlor ParlorMac macOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/parlor/Apple/Parlor"; dd="$RUNNER_TEMP/dd-parlor-macOS"
+          xcodebuild -scheme ParlorMac -configuration Debug -destination 'generic/platform=macOS' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='*.swift' -IDEBuildingContinueBuildingAfterErrors=YES build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" parlor-ParlorMac-macOS
+      - name: parlor Parlor iOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/parlor/Apple/Parlor"; dd="$RUNNER_TEMP/dd-parlor-iOS"
+          xcodebuild -scheme Parlor -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='*.swift' -IDEBuildingContinueBuildingAfterErrors=YES build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" parlor-Parlor-iOS
+      - name: prepare snapeye
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/src/snapeye" ] || git clone -q --depth 1 --branch app-icon https://github.com/blaineam/snapeye "$RUNNER_TEMP/src/snapeye"
+          cd "$RUNNER_TEMP/src/snapeye"; true
+          cd "$RUNNER_TEMP/src/snapeye/apple/macOS" && xcodegen generate 2>&1 | tail -3
+      - name: snapeye SnapEye macOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/snapeye/apple/macOS"; dd="$RUNNER_TEMP/dd-snapeye-macOS"
+          xcodebuild -scheme SnapEye -configuration Debug -destination 'generic/platform=macOS' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='*.swift' -IDEBuildingContinueBuildingAfterErrors=YES build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" snapeye-SnapEye-macOS
+      - name: prepare snapeye2
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/src/snapeye" ] || git clone -q --depth 1 --branch app-icon https://github.com/blaineam/snapeye "$RUNNER_TEMP/src/snapeye"
+          cd "$RUNNER_TEMP/src/snapeye"; true
+          cd "$RUNNER_TEMP/src/snapeye/apple/iOS" && xcodegen generate 2>&1 | tail -3
+      - name: snapeye2 SnapEye iOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/snapeye/apple/iOS"; dd="$RUNNER_TEMP/dd-snapeye2-iOS"
+          xcodebuild -scheme SnapEye -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='*.swift' -IDEBuildingContinueBuildingAfterErrors=YES build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" snapeye2-SnapEye-iOS
+      - name: prepare blip
+        if: always()
+        run: |
+          [ -d "$RUNNER_TEMP/src/blip" ] || git clone -q --depth 1 --branch app-icon https://github.com/blaineam/blip "$RUNNER_TEMP/src/blip"
+          cd "$RUNNER_TEMP/src/blip"; true
+          cd "$RUNNER_TEMP/src/blip/." && xcodegen generate 2>&1 | tail -3
+      - name: blip Blip macOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/blip/."; dd="$RUNNER_TEMP/dd-blip-macOS"
+          xcodebuild -scheme Blip -configuration Debug -destination 'generic/platform=macOS' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='*.swift' -IDEBuildingContinueBuildingAfterErrors=YES build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" blip-Blip-macOS
+      - name: blip BlipMobile iOS
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/src/blip/."; dd="$RUNNER_TEMP/dd-blip-iOS"
+          xcodebuild -scheme BlipMobile -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "$dd" CODE_SIGNING_ALLOWED=NO EXCLUDED_SOURCE_FILE_NAMES='*.swift' -IDEBuildingContinueBuildingAfterErrors=YES build > "$RUNNER_TEMP/b.log" 2>&1
+          bash "$GITHUB_WORKSPACE/.tmpci/look.sh" "$dd" blip-BlipMobile-iOS
 
