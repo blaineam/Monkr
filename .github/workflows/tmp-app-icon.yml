@@ -1,0 +1,44 @@
+name: tmp-app-icon
+on:
+  push: { branches: [tmp/app-icon-ci] }
+permissions: { contents: read }
+jobs:
+  icons:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - run: best="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; sudo xcode-select -s "$best/Contents/Developer"; brew install -q imagemagick >/dev/null 2>&1; bash .tmpci/icons.sh
+  app:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - run: best="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"; sudo xcode-select -s "$best/Contents/Developer"; brew install -q xcodegen imagemagick >/dev/null 2>&1; xcodegen --version
+      - run: |
+          true
+          cd apple && xcodegen generate 2>&1 | tail -3
+      - name: Monkr macOS
+        if: always()
+        working-directory: apple
+        shell: bash
+        run: |
+          xcodebuild -scheme Monkr -configuration Debug -destination 'generic/platform=macOS' ARCHS=arm64 -derivedDataPath "$RUNNER_TEMP/dd-macOS" CODE_SIGNING_ALLOWED=NO  build > "$RUNNER_TEMP/b.log" 2>&1
+          grep -E "error:|BUILD " "$RUNNER_TEMP/b.log" | sort -u | head -12; grep -oE "actool .*\.icon.*--app-icon [^ ]+" "$RUNNER_TEMP/b.log" | grep -oE "[^ ]+\.icon |--app-icon [^ ]+" | sort -u
+          app="$(find "$RUNNER_TEMP/dd-macOS/Build/Products" -maxdepth 2 -name '*.app' | grep -v Helper | head -1)"; echo "APP $app"; find "$app" -name 'Assets.car' -o -name '*.icns' -o -name 'AppIcon*.png' -o -name 'Blip*.png' | head -40 | sed "s#$app##"
+          for p in "$app/Contents/Info.plist" "$app/Info.plist"; do [ -f "$p" ] && plutil -p "$p" | grep -A14 -iE "icon" | head -70; done
+          car="$(find "$app" -name Assets.car | head -1)"; [ -n "$car" ] && xcrun assetutil --info "$car" | grep -E '"(Name|AssetType)" : ".*([Ii]con|Blip).*"' | sort | uniq -c | head -30
+          swift "$GITHUB_WORKSPACE/.tmpci/finder.swift" "$app" "$RUNNER_TEMP/f.png" && magick "$RUNNER_TEMP/f.png" -resize 320x320 -background '#d8d8d8' -flatten -quality 85 "$RUNNER_TEMP/f.jpg" && echo "IMG-BEGIN finder-Monkr" && base64 -i "$RUNNER_TEMP/f.jpg" | fold -w 4000 && echo IMG-END; true
+      - name: Monkr iOS
+        if: always()
+        working-directory: apple
+        shell: bash
+        run: |
+          xcodebuild -scheme Monkr -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "$RUNNER_TEMP/dd-iOS" CODE_SIGNING_ALLOWED=NO  build > "$RUNNER_TEMP/b.log" 2>&1
+          grep -E "error:|BUILD " "$RUNNER_TEMP/b.log" | sort -u | head -12; grep -oE "actool .*\.icon.*--app-icon [^ ]+" "$RUNNER_TEMP/b.log" | grep -oE "[^ ]+\.icon |--app-icon [^ ]+" | sort -u
+          app="$(find "$RUNNER_TEMP/dd-iOS/Build/Products" -maxdepth 2 -name '*.app' | grep -v Helper | head -1)"; echo "APP $app"; find "$app" -name 'Assets.car' -o -name '*.icns' -o -name 'AppIcon*.png' -o -name 'Blip*.png' | head -40 | sed "s#$app##"
+          for p in "$app/Contents/Info.plist" "$app/Info.plist"; do [ -f "$p" ] && plutil -p "$p" | grep -A14 -iE "icon" | head -70; done
+          car="$(find "$app" -name Assets.car | head -1)"; [ -n "$car" ] && xcrun assetutil --info "$car" | grep -E '"(Name|AssetType)" : ".*([Ii]con|Blip).*"' | sort | uniq -c | head -30
+
