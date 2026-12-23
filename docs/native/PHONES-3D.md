@@ -19,6 +19,7 @@ video. Status: planned for Monkr 1.1, after 1.0 clears App Review. Not in any st
 - where the buttons, Camera Control, cameras and flash sit: measured from the small pictures in Apple's public iPhone User
   Guide (the "iPhone 18 Pro" page and its neighbours), front and back pictures compared. Camera Control sits at a
   different height on each size, so it is set per model;
+- Camera Control is glass tinted like the band, as Apple's product pictures show it (iPhone 18 Pro, 17 and Air pages);
 - shapes, depths and materials on the camera side by eye;
 - no bought or downloaded mesh, no logo, and nothing taken from Apple's accessory drawings (their terms grant no rights).
 
