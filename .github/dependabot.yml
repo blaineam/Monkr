@@ -33,3 +33,10 @@ updates:
       # fails on the peer range). Remove once both do.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # @ffmpeg/ffmpeg 0.13 no longer passes workerURL to the core, which breaks the
+      # multi-threaded @ffmpeg/core-mt 0.12.6 pinned (with SRI hashes) in
+      # src/lib/animation.ts. Move wrapper, util and both cores together by hand.
+      - dependency-name: "@ffmpeg/ffmpeg"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "@ffmpeg/util"
+        update-types: ["version-update:semver-minor"]

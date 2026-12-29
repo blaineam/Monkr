@@ -37,8 +37,8 @@
 		"vite": "^8.4.5"
 	},
 	"dependencies": {
-		"@ffmpeg/ffmpeg": "^0.13.0",
-		"@ffmpeg/util": "^0.13.0",
+		"@ffmpeg/ffmpeg": "^0.12.15",
+		"@ffmpeg/util": "^0.12.2",
 		"@sveltejs/adapter-static": "^4.0.2",
 		"html-to-image": "^1.11.13",
 		"lucide-svelte": "^1.0.1"
