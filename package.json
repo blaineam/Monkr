@@ -40,7 +40,7 @@
 		"@ffmpeg/ffmpeg": "^0.13.0",
 		"@ffmpeg/util": "^0.13.0",
 		"@sveltejs/adapter-static": "^4.0.2",
-		"html-to-image": "^1.11.13",
+		"html-to-image": "^2.2.5",
 		"lucide-svelte": "^1.0.1"
 	}
 }
