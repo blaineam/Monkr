@@ -1,0 +1,19 @@
+# Monkr's store pictures: made for every release candidate, shown on the store-pictures branch, uploaded nowhere.
+# The setup is shared by every app: blaineam/ark, screenshots/ci/README.md.
+name: store pictures
+on:
+  push: { tags: ['v*-rc.*', 'apple-v*-rc.*'] }
+  workflow_dispatch: { inputs: { version: { required: true, description: 1.2.3 } } }
+permissions: { contents: write, actions: read }   # write: only for the job that puts the page on its branch
+jobs:
+  pictures:
+    uses: blaineam/ark/.github/workflows/store-pictures.yml@f75ab7e203314db5c5edf4bc7b723077da73efc8
+    with:
+      app: Monkr
+      ark-ref: f75ab7e203314db5c5edf4bc7b723077da73efc8
+      version: ${{ inputs.version }}
+      reuse: false
+      legs: '["iphone ipad mac"]'
+      before-capture: brew install -q imagemagick
+      frame-with: ./apple/tools/store-shots/ci-frames.sh
+      frame-on-mac: true

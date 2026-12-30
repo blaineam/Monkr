@@ -29,3 +29,6 @@ static/devices/_incoming/
 soren-artifacts/
 soren-junit.xml
 soren-results.json
+
+# Store pictures CI makes (apple/tools/store-shots)
+/store-shots/
