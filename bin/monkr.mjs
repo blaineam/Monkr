@@ -21,6 +21,10 @@ Render options:
   --screenshots <paths> screenshots to swap in (files and/or directories);
                         one framed image is produced per screenshot, in order.
                         Omit to render the project's own embedded screenshots.
+  --captions <file>     JSON list with one entry per screenshot: a line, a list of
+                        lines (one per text block) or null for the design's own
+  --fit <0..1>          shrink the captions of the set together until the widest
+                        line fits this share of the canvas width
   --save                write the updated .monkr back to disk (with new shots)
   --format <png|jpg>    override the project's export format
   --scale <1|2|3>       override the project's export scale
@@ -86,6 +90,8 @@ function parseRender(argv) {
 		const t = argv[i];
 		switch (t) {
 			case '--out': a.out = argv[++i]; break;
+			case '--captions': a.captions = argv[++i]; break;
+			case '--fit': a.fit = Number(argv[++i]); break;
 			case '--save': a.save = true; break;
 			case '--format': a.format = argv[++i]; break;
 			case '--scale': a.scale = Number(argv[++i]); break;

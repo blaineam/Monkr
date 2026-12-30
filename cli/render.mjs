@@ -71,6 +71,43 @@ function defaultProject({ device, color, canvas }) {
 	};
 }
 
+/** One entry per screenshot: a line, a list of lines (one per text block), or null to keep the project's own text. */
+export function parseCaptions(json) {
+	const list = JSON.parse(json);
+	const ok = (e) => e == null || typeof e === 'string' || (Array.isArray(e) && e.every((l) => typeof l === 'string'));
+	if (!Array.isArray(list) || !list.every(ok)) throw new Error('--captions wants a JSON list: a line, a list of lines or null for each screenshot');
+	return list.map((e) => (e == null ? null : [].concat(e)));
+}
+
+const projectShots = (project) => {
+	const obj = project.sceneObjects[0];
+	return [obj.screenshotUrl, ...(obj.extraScreenshots ?? []).map((e) => e.url)].filter(Boolean);
+};
+
+/** The project with one screenshot and that screenshot's caption. */
+export function captioned(project, url, lines, fontSize) {
+	const p = structuredClone(project);
+	Object.assign(p.sceneObjects[0], { screenshotUrl: url, screenshotFile: null, extraScreenshots: [] });
+	(lines ?? []).forEach((text, i) => { if (p.textBlocks?.[i]) Object.assign(p.textBlocks[i], { text }, fontSize ? { fontSize } : {}); });
+	return p;
+}
+
+/**
+ * Captions are single lines that never wrap, so a long translation could run off the canvas. Returns the font size at which the
+ * widest line of the whole set stays within `fit` of the canvas width, or null when the design's own size already does.
+ */
+async function fitCaptions(page, project, captions, fit) {
+	const block = project.textBlocks?.[0];
+	if (!fit || !block) return null;
+	const { fontSize, fontWeight, fontFamily, letterSpacing = 0 } = block;
+	const widest = await page.evaluate(({ lines, font, letterSpacing }) => {
+		const c = document.createElement('canvas').getContext('2d'); c.font = font;
+		return Math.max(0, ...lines.map((l) => c.measureText(l).width + letterSpacing * l.length));
+	}, { lines: captions.flatMap((c) => c ?? []), font: `${fontWeight} ${fontSize}px "${fontFamily}", sans-serif`, letterSpacing });
+	const room = project.canvasSize.width * fit;
+	return widest > room ? Math.floor((fontSize * room) / widest) : null;
+}
+
 /** Static server for build/ with SvelteKit-style route resolution + SPA fallback. */
 export function startServer(buildDir) {
 	return new Promise((resolveServer) => {
@@ -170,11 +207,19 @@ export async function render(opts) {
 		await page.goto(`http://127.0.0.1:${port}/headless`, { waitUntil: 'networkidle' });
 		await page.waitForFunction('!!window.__monkr', null, { timeout: 30000 });
 		log('• Rendering frames…');
-		results = await page.evaluate(
+		const draw = (project) => page.evaluate(
 			async ({ project, format, scale, trim }) =>
 				window.__monkr.render({ projectJson: project, screenshots: [], format, scale, trim }),
 			{ project, format: opts.format, scale: opts.scale, trim: opts.trim }
 		);
+		if (!opts.captions) results = await draw(project);
+		else {
+			const captions = parseCaptions(await readFile(opts.captions, 'utf8'));
+			const shots = projectShots(project);
+			if (captions.length !== shots.length) throw new Error(`${captions.length} captions for ${shots.length} screenshots`);
+			const size = await fitCaptions(page, project, captions, opts.fit);
+			for (const [i, url] of shots.entries()) results.push(...await draw(captioned(project, url, captions[i], size)));
+		}
 	} finally {
 		await browser.close();
 		server.close();
