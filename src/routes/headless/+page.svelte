@@ -191,3 +191,10 @@
 <div style="position: fixed; inset: 0; width: 100vw; height: 100vh;">
 	<Canvas bind:canvasRef />
 </div>
+
+<style>
+	/* A frame must show the pose it was asked for, not one on its way there. */
+	:global(*) {
+		transition: none !important;
+	}
+</style>
