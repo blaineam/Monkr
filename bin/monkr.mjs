@@ -39,6 +39,11 @@ Animate options:
                         slide-in, float, tilt-showcase, zoom-in-out, rock,
                         spin-360. Defaults to the project's animation preset.
                         A step longer than its preset repeats whole cycles.
+  --tracks <file.json>  each device's own keyframes instead of presets: a list of
+                        {object, property, keyframes: [{time, value, ease}]}.
+                        object is the device's place (0 first) or id; property is
+                        x, y, scale, rotation, tiltX or tiltY; ease is in-out
+                        (default), out, back, linear or hold.
   --duration <ms>       clip length (default: project, else 3000)
   --fps <n>             frames per second (default: project, else 30)
   --relative            apply presets as offsets from each device's own pose
@@ -65,6 +70,7 @@ function parseAnimate(argv) {
 		switch (t) {
 			case '--out': a.out = argv[++i]; break;
 			case '--sequence': a.sequence = argv[++i]; break;
+			case '--tracks': a.tracks = argv[++i]; break;
 			case '--duration': a.duration = Number(argv[++i]); break;
 			case '--fps': a.fps = Number(argv[++i]); break;
 			case '--relative': a.relative = true; break;

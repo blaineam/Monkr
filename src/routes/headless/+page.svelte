@@ -10,12 +10,14 @@
 	import { deviceRegistry } from '$lib/stores/devices.svelte';
 	import { captureToDataUrl } from '$lib/export';
 	import {
+		buildCustomTracks,
 		buildSequenceTracks,
 		getValueAtTime,
 		preInlineImages,
 		resolveTrackValue,
 		stripTransformForCapture,
 		type AnimationTrack,
+		type CustomTrack,
 		type SequenceStep
 	} from '$lib/animation';
 	import { exportFilter } from '$lib/capture-filter';
@@ -107,7 +109,9 @@
 	interface AnimStartArgs {
 		projectJson: unknown;
 		/** Chained presets; objects default to every scene object. */
-		sequence: SequenceStep[];
+		sequence?: SequenceStep[];
+		/** Each device's own keyframes, instead of presets. Values are absolute. */
+		tracks?: CustomTrack[];
 		/** Apply preset values as offsets from each object's own pose. */
 		relative?: boolean;
 		format?: ExportFormat;
@@ -123,7 +127,7 @@
 		restore: () => void;
 	} | null = null;
 
-	async function animStart({ projectJson, sequence, relative = false, format, scale }: AnimStartArgs) {
+	async function animStart({ projectJson, sequence = [], tracks: custom, relative = false, format, scale }: AnimStartArgs) {
 		if (anim) await animEnd();
 		const json = typeof projectJson === 'string' ? projectJson : JSON.stringify(projectJson);
 		await store.loadProject(new File([json], 'project.monkr', { type: 'application/json' }));
@@ -131,7 +135,7 @@
 		if (!canvasRef) throw new Error('Headless canvas did not mount');
 		await awaitImages();
 		const ids = store.sceneObjects.map((o) => o.id);
-		const tracks = buildSequenceTracks(sequence, ids);
+		const tracks = custom ? buildCustomTracks(custom, ids) : buildSequenceTracks(sequence, ids);
 		const base = new Map<string, Record<string, number>>();
 		for (const o of store.sceneObjects) {
 			base.set(o.id, { x: o.x, y: o.y, rotation: o.rotation, tiltX: o.tiltX, tiltY: o.tiltY, scale: o.scale });
@@ -139,7 +143,7 @@
 		const restoreImages = await preInlineImages(canvasRef);
 		const restoreTransform = stripTransformForCapture(canvasRef);
 		anim = {
-			tracks, base, relative,
+			tracks, base, relative: relative && !custom,
 			format: format ?? store.exportConfig.format,
 			scale: scale ?? store.exportConfig.scale,
 			restore: () => { restoreTransform(); restoreImages(); }

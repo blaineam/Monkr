@@ -60,6 +60,8 @@ function ffmpegAvailable() {
  * @param {string} opts.monkr     project path
  * @param {string} opts.out       output .mp4/.mov path
  * @param {string} [opts.sequence] chained presets; defaults to the project's animation.presetId
+ * @param {string} [opts.tracks]   JSON file with each device's own keyframes, instead of presets:
+ *   [{ "object": 0, "property": "tiltY", "keyframes": [{ "time": 0, "value": -18 }, { "time": 900, "value": 0, "ease": "back" }] }]
  * @param {number} [opts.duration] ms (default: project animation.duration, else 3000)
  * @param {number} [opts.fps]      default: project animation.fps, else 30
  * @param {boolean} [opts.relative]
@@ -77,9 +79,11 @@ export async function animate(opts) {
 	const project = JSON.parse(await readFile(opts.monkr, 'utf8'));
 	const duration = Number(opts.duration ?? project.animation?.duration ?? 3000);
 	const fps = Number(opts.fps ?? project.animation?.fps ?? 30);
+	const tracks = opts.tracks ? JSON.parse(await readFile(opts.tracks, 'utf8')) : null;
+	if (tracks && !Array.isArray(tracks)) throw new Error('--tracks needs a JSON list of tracks');
 	const spec = opts.sequence ?? project.animation?.presetId;
-	if (!spec) throw new Error('No animation: pass --sequence or set animation.presetId in the project');
-	const sequence = parseSequence(spec, duration);
+	if (!tracks && !spec) throw new Error('No animation: pass --sequence or --tracks, or set animation.presetId in the project');
+	const sequence = tracks ? [] : parseSequence(spec, duration);
 	const frames = Math.round((duration / 1000) * fps);
 
 	const buildDir = join(REPO_ROOT, 'build');
@@ -96,7 +100,7 @@ export async function animate(opts) {
 		await page.waitForFunction('!!window.__monkr?.animStart', null, { timeout: 30000 });
 		const info = await page.evaluate(
 			(args) => window.__monkr.animStart(args),
-			{ projectJson: project, sequence, relative: !!opts.relative, format: 'jpg', scale: 1 }
+			{ projectJson: project, sequence, ...(tracks ? { tracks } : {}), relative: !!opts.relative, format: 'jpg', scale: 1 }
 		);
 		log(`• Animating ${info.objects} object(s), ${info.tracks} track(s): ${frames} frames @ ${fps}fps`);
 		for (let i = 0; i < frames; i++) {
