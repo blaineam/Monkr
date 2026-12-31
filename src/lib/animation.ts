@@ -8,7 +8,12 @@ export interface AnimationKeyframe {
 	time: number;
 	/** Property values at this keyframe */
 	props: Record<string, number>;
+	/** How the value travels from the previous keyframe to this one. Default: in-out. */
+	ease?: Ease;
 }
+
+/** `out` starts fast and settles; `back` overshoots a little and settles; `hold` jumps at the keyframe. */
+export type Ease = 'in-out' | 'out' | 'back' | 'linear' | 'hold';
 
 export interface AnimationTrack {
 	/** Target object ID or 'camera' */
@@ -37,6 +42,14 @@ function easeInOut(t: number): number {
 	return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
+const EASES: Record<Ease, (t: number) => number> = {
+	'in-out': easeInOut,
+	out: (t) => 1 - Math.pow(1 - t, 3),
+	back: (t) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2),
+	linear: (t) => t,
+	hold: (t) => (t < 1 ? 0 : 1)
+};
+
 /** Get interpolated value at time t for a track */
 export function getValueAtTime(track: AnimationTrack, time: number): number | undefined {
 	const kfs = track.keyframes;
@@ -50,7 +63,7 @@ export function getValueAtTime(track: AnimationTrack, time: number): number | un
 			const t = (time - kfs[i].time) / (kfs[i + 1].time - kfs[i].time);
 			const a = kfs[i].props[track.property] ?? 0;
 			const b = kfs[i + 1].props[track.property] ?? 0;
-			return lerp(a, b, easeInOut(t));
+			return lerp(a, b, EASES[kfs[i + 1].ease ?? 'in-out'](t));
 		}
 	}
 	return kfs[kfs.length - 1].props[track.property];
@@ -239,6 +252,30 @@ export function buildSequenceTracks(steps: SequenceStep[], objectIds: string[]):
 	}
 	for (const track of merged.values()) track.keyframes.sort((a, b) => a.time - b.time);
 	return [...merged.values()];
+}
+
+/** One device's own movement, as written in a tracks file: values are absolute (canvas %, degrees, scale). */
+export interface CustomTrack {
+	/** The device: its place in the project's list (0 is the first) or its id. */
+	object: number | string;
+	property: string;
+	keyframes: Array<{ time: number; value: number; ease?: Ease }>;
+}
+
+/** Turn a tracks file into animation tracks, refusing anything that would silently do nothing. */
+export function buildCustomTracks(custom: CustomTrack[], objectIds: string[]): AnimationTrack[] {
+	return custom.map((c) => {
+		const targetId = typeof c.object === 'number' ? objectIds[c.object] : objectIds.find((id) => id === c.object);
+		if (!targetId) throw new Error(`Tracks: no device ${JSON.stringify(c.object)} in this project`);
+		if (!(c.property in PROPERTY_REST)) throw new Error(`Tracks: unknown property "${c.property}"`);
+		if (!Array.isArray(c.keyframes) || !c.keyframes.length) throw new Error(`Tracks: ${c.property} has no keyframes`);
+		const keyframes = c.keyframes.map((k) => {
+			if (!Number.isFinite(k.time) || !Number.isFinite(k.value)) throw new Error(`Tracks: ${c.property} needs a time and a value`);
+			if (k.ease && !(k.ease in EASES)) throw new Error(`Tracks: unknown ease "${k.ease}"`);
+			return { time: k.time, props: { [c.property]: k.value }, ease: k.ease };
+		});
+		return { targetId, property: c.property, keyframes: keyframes.sort((a, b) => a.time - b.time) };
+	});
 }
 
 /** The value each preset treats as "at rest", for applying tracks relative to an object's own pose. */
