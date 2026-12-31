@@ -95,6 +95,11 @@ struct EditorView: View {
                 .presentationContentInteraction(.scrolls)
         }
         .toolbar {
+            #if canImport(MillerSuite)
+            ToolbarItem(placement: .primaryAction) {
+                SuitePlansButton(owned: Entitlements.shared.isPro, still: model.isPlaying) { PlansOffer.center.open() }
+            }
+            #endif
             ToolbarItemGroup {
                 Button { toggleExport() } label: { Label("Export", systemImage: "square.and.arrow.up") }
                     .help("Export an image or video")
