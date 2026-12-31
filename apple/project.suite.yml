@@ -6,7 +6,7 @@
 #   MILLER_SUITE_ROOT_CERT=.../AppleRootCA-G3.cer \
 #   apple/tools/gen-suite-project.sh
 #
-# The package is ark commit 1ec8b2b64bc011b49c717d56cf093174d15bc583 (the showcase paywall) or later; the script refuses an older one.
+# The package is ark commit 5d426d79653c21cfe52cf46d2134ff34ffe3e562 (the showcase paywall) or later; the script refuses an older one.
 include:
   - project.yml
 packages:

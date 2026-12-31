@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { repository: blaineam/ark, ref: 1ec8b2b64bc011b49c717d56cf093174d15bc583, path: _ark, fetch-depth: 0, persist-credentials: false }
+        with: { repository: blaineam/ark, ref: 5d426d79653c21cfe52cf46d2134ff34ffe3e562, path: _ark, fetch-depth: 0, persist-credentials: false }
       - name: Stand-in private inputs (no real list, no real prices)
         run: |
           mv _ark "$RUNNER_TEMP/ark"
@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { repository: blaineam/ark, ref: 1ec8b2b64bc011b49c717d56cf093174d15bc583, path: _ark, fetch-depth: 0, persist-credentials: false }
+        with: { repository: blaineam/ark, ref: 5d426d79653c21cfe52cf46d2134ff34ffe3e562, path: _ark, fetch-depth: 0, persist-credentials: false }
       - name: Stand-in private inputs (no real list, no real prices)
         run: |
           mv _ark "$RUNNER_TEMP/ark"
