@@ -12,7 +12,12 @@
 	<array><string>iCloud.com.blainemiller.suite</string></array>
 	<key>com.apple.developer.icloud-services</key>
 	<array><string>CloudKit</string></array>
+	<!-- Monkr's own group first: items written without a group go there. Then the two groups the owner's apps share a plan through. -->
 	<key>keychain-access-groups</key>
-	<array><string>$(AppIdentifierPrefix)com.blainemiller.suite.entitlement</string></array>
+	<array>
+		<string>$(AppIdentifierPrefix)com.blainemiller.Monkr</string>
+		<string>$(AppIdentifierPrefix)com.blainemiller.suite</string>
+		<string>$(AppIdentifierPrefix)com.blainemiller.suite.entitlement</string>
+	</array>
 </dict>
 </plist>

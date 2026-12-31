@@ -169,3 +169,10 @@ Hard rules honoured: no UI/sim/e2e runs on the host (UI and browser tests go to 
 - Text renderer (CoreText): blocks and the legacy overlay, above/below/custom, wrapping and max width, weight, spacing, line height, shadow, rotation, tilt, arc and wave paths. Fonts fall back to the system font when the web font is not installed (Inter is not bundled yet).
 - Tests: MonkrKit 84 passing, app 7 passing (1 snapshot skipped without a flag), web drift tests passing.
 - Debug-only QA flags (`-qaShowExport`, `-qaExportKind`, `-qaFPS`) are compiled out of release builds.
+
+### Status, 2026-12-31 (new plans screen, 1.1 build 14)
+- The plans screen is MillerSuite's `SuiteShowcaseView`: `App/Suite/MonkrPaywall.swift` (store and who owns what), `PaywallContent.swift` (words and pictures), `PaywallArt.swift`. Its pictures are in `SuiteAssets/`, which only the Suite build carries. It sells Monkr monthly, yearly and lifetime, Miller Suite monthly and yearly, and Ultimate monthly, yearly and lifetime, and leaves out whatever the person already has.
+- It names only what the app really holds back: 4K, 60 fps and HEVC video, clear backgrounds, larger pictures and 3D phones. Chained sequences, batch render and an iCloud library have a `ProFeature` name but no control in the app, so they aren't sold. Add them to the screen together with the feature.
+- Plans are shared the standard way (`SuiteAccess.standard`). The Suite build has its own Info.plist, `App/Resources/MonkrSuite-Info.plist`, with `MillerSuiteIdentifier` and `MillerSuiteCloudKit`; they belong with `MonkrSuite.entitlements` and never reach the open-source build, where CloudKit would crash without the entitlement.
+- One support note everywhere: `App/SupportNote.swift`.
+- `SuiteTests` and `SuiteUITests` run in the Suite build only, on test plans with invented prices. `-MonkrPlan <product id>` (debug builds) opens the screen on one purchase; `PlansUITests` makes the App Review picture of each. For the App Store's prices run `tools/make-review-prices.py` first.

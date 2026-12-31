@@ -96,7 +96,9 @@ final class PaidLayerUITests: XCTestCase {
         let t = XCTAttachment(string: app.sheets.firstMatch.debugDescription); t.name = "sheet"; t.lifetime = .keepAlways; add(t)
         XCTAssertTrue(see.waitForExistence(timeout: 5), "no upgrade entry in the Suite build")
         see.click(); sleep(4); shot("12-paywall")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Restore'")).count > 0 || app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Restore'")).count > 0, "Restore Purchases missing")
+        func any(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+        XCTAssertTrue(any("SuiteShowcaseHeadline").waitForExistence(timeout: 10), "the plans did not open")
+        XCTAssertTrue(any("SuiteShowcaseRestore").exists, "Restore Purchases missing")
     }
 }
 

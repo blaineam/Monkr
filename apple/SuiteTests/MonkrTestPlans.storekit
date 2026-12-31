@@ -1,0 +1,179 @@
+{
+  "identifier": "4D4F4E4B",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "30.00",
+      "familyShareable": false,
+      "internalID": "900",
+      "localizations": [
+        {
+          "description": "Test",
+          "displayName": "Monkr Lifetime",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.blainemiller.Monkr.lifetime",
+      "referenceName": "Monkr Lifetime",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "90.00",
+      "familyShareable": false,
+      "internalID": "901",
+      "localizations": [
+        {
+          "description": "Test",
+          "displayName": "Ultimate Lifetime",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.blainemiller.Monkr.suite.ultimate.lifetime",
+      "referenceName": "Ultimate Lifetime",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21700001",
+      "localizations": [],
+      "name": "Miller Suite",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "5.00",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "101",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Test",
+              "displayName": "Ultimate Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blainemiller.Monkr.suite.ultimate.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Ultimate Monthly",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "50.00",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "102",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Test",
+              "displayName": "Ultimate Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blainemiller.Monkr.suite.ultimate.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Ultimate Yearly",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4.00",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "103",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Test",
+              "displayName": "Miller Suite Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blainemiller.Monkr.suite.suite.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Miller Suite Monthly",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "40.00",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "104",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Test",
+              "displayName": "Miller Suite Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blainemiller.Monkr.suite.suite.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Miller Suite Yearly",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "1.00",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "105",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Test",
+              "displayName": "Monkr Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blainemiller.Monkr.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Monkr Monthly",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "10.00",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "106",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Test",
+              "displayName": "Monkr Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blainemiller.Monkr.pro.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Monkr Yearly",
+          "subscriptionGroupID": "21700001",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

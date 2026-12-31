@@ -24,7 +24,7 @@ struct EditorCommands: Commands {
 struct EditorView: View {
     @Binding var document: MonkrDocument
     @State private var model = EditorModel()
-    @State private var showInspector = true
+    @State private var showInspector = !CaptureMode.isOn
     @State private var inspectorDetent: PresentationDetent = .medium
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showExport = false
@@ -81,6 +81,7 @@ struct EditorView: View {
                     #if DEBUG
                     // QA only (compiled out of release builds): `-qaShowExport YES` opens the export sheet at launch.
                     if UserDefaults.standard.bool(forKey: "qaShowExport") || UserDefaults.standard.string(forKey: "MonkrScreenshotScene") == "export" { showExport = true }
+                    PlansOffer.openForCapture()
                     #endif
                 }
         }

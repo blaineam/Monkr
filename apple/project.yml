@@ -9,7 +9,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "1.1"
-    CURRENT_PROJECT_VERSION: "13"
+    CURRENT_PROJECT_VERSION: "14"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
     ARCHS: arm64
@@ -25,7 +25,8 @@ targets:
     supportedDestinations: [iOS, macOS]
     sources:
       - path: App
-        excludes: ["Resources/Monkr.entitlements"]
+        # The Info.plists are named by `info`, not copied: this build uses Info.plist, the Suite build MonkrSuite-Info.plist.
+        excludes: ["Resources/Monkr.entitlements", "Resources/Info.plist", "Resources/MonkrSuite-Info.plist"]
       # The device frame art ships as a folder reference, read through BundleArtSource.
       - path: ../static/devices
         type: folder

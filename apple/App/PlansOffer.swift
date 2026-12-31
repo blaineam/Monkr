@@ -15,7 +15,7 @@ enum PlansOffer {
     private static func makeCenter() -> SuiteOfferCenter {
         let center = SuiteOfferCenter(
             policy: SuiteOfferPolicy(appID: MonkrSuiteConfig.bundleID, rules: .utility),
-            productIDs: [MonkrProducts.lifetimeID] + MonkrProducts.subscriptionIDs + StoreKitSuiteSource.productIDs(bundleID: MonkrSuiteConfig.bundleID, family: .utility),
+            productIDs: MonkrPlans.productIDs,
             // On iPhone the inspector is itself a sheet that is always up, so the usual "nothing over the window" never holds.
             screenIsClear: {
                 #if os(iOS)
@@ -29,7 +29,7 @@ enum PlansOffer {
                 return await .check(alreadyPaid: Entitlements.shared.isPro)
             })
         #if DEBUG
-        center.isEnabled = UserDefaults.standard.string(forKey: "MonkrScreenshotScene") == nil
+        center.isEnabled = UserDefaults.standard.string(forKey: "MonkrScreenshotScene") == nil && !CaptureMode.isOn
         #endif
         return center
     }
@@ -50,12 +50,32 @@ enum PlansOffer {
         center.startedSomething()
         #endif
     }
+    /// Opens the plans on their own when `CaptureMode` asks for it.
+    static func openForCapture() {
+        #if canImport(MillerSuite)
+        guard CaptureMode.isOn else { return }
+        // A beat, so the window has claimed the offer first: an offer opened before that belongs to no window.
+        Task { try? await Task.sleep(for: .seconds(1)); center.open() }
+        #endif
+    }
     /// A tap opened the plans.
     static func plansOpened() {
         #if canImport(MillerSuite)
         center.plansOpened()
         #endif
     }
+}
+
+/// Debug builds only: `-MonkrPlan <product id>` opens the plans on that purchase, for its App Review picture. Always off in a release build.
+enum CaptureMode {
+    static var planID: String? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "MonkrPlan")
+        #else
+        nil
+        #endif
+    }
+    static var isOn: Bool { planID != nil }
 }
 
 extension View {

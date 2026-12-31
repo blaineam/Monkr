@@ -5,7 +5,9 @@ import Foundation
 enum MonkrProducts {
     static let bundleID = "com.blainemiller.Monkr"
     /// Monkr's own standalone plans, in the same subscription group as the Suite plans.
-    static let subscriptionIDs = ["\(bundleID).pro.monthly", "\(bundleID).pro.yearly"]
+    static let monthlyID = "\(bundleID).pro.monthly"
+    static let yearlyID = "\(bundleID).pro.yearly"
+    static let subscriptionIDs = [monthlyID, yearlyID]
     /// The one-time unlock.
     static let lifetimeID = "\(bundleID).lifetime"
     static var ownIDs: [String] { [lifetimeID] + subscriptionIDs }

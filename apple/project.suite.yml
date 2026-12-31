@@ -5,6 +5,8 @@
 #   MILLER_SUITE_REGISTRY=.../_private/miller-suite-registry.json \
 #   MILLER_SUITE_ROOT_CERT=.../AppleRootCA-G3.cer \
 #   apple/tools/gen-suite-project.sh
+#
+# The package is ark commit 1ec8b2b64bc011b49c717d56cf093174d15bc583 (the showcase paywall) or later; the script refuses an older one.
 include:
   - project.yml
 packages:
@@ -14,7 +16,15 @@ targets:
   Monkr:
     dependencies:
       - package: MillerSuite
+    # Its own Info.plist, so the two keys below never reach a build signed without the iCloud entitlement: CKContainer traps there.
+    info:
+      path: App/Resources/MonkrSuite-Info.plist
+      properties:
+        MillerSuiteIdentifier: com.blainemiller.suite
+        MillerSuiteCloudKit: true
     sources:
+      # The paywall's pictures and the icons of the owner's other apps.
+      - path: SuiteAssets
       # Copied here, under the names the app looks up, by tools/gen-suite-project.sh (git-ignored).
       - path: .suite-inputs/MillerSuiteRegistry.json
         buildPhase: resources
@@ -23,3 +33,15 @@ targets:
     settings:
       base:
         CODE_SIGN_ENTITLEMENTS: App/Resources/MonkrSuite.entitlements
+  MonkrAppTests:
+    sources:
+      - path: SuiteTests
+  MonkrUITests:
+    sources:
+      - path: SuiteUITests
+      - path: SuiteTests/MonkrTestPlans.storekit
+        buildPhase: resources
+schemes:
+  Monkr:
+    run:   # invented prices, so the plans screen can be seen from Xcode; an archive always uses the App Store's
+      storeKitConfiguration: SuiteTests/MonkrTestPlans.storekit

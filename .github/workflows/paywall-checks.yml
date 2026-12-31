@@ -1,0 +1,89 @@
+# Temporary: the focused checks of the new plans screen. Stands on this branch only.
+name: Paywall checks
+on:
+  push:
+    branches: ["ci/paywall-checks"]
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  suite-ios:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { repository: blaineam/ark, ref: 1ec8b2b64bc011b49c717d56cf093174d15bc583, path: _ark, fetch-depth: 0, persist-credentials: false }
+      - name: Stand-in private inputs (no real list, no real prices)
+        run: |
+          mv _ark "$RUNNER_TEMP/ark"
+          in="$RUNNER_TEMP/inputs"; mkdir -p "$in"
+          echo '{"games": [], "utilities": ["com.blainemiller.Monkr"]}' > "$in/miller-suite-registry.json"
+          curl -fsSL https://www.apple.com/certificateauthority/AppleRootCA-G3.cer -o "$in/AppleRootCA-G3.cer"
+          
+          echo "MILLER_SUITE_PATH=$RUNNER_TEMP/ark/MillerSuite" >> "$GITHUB_ENV"
+          echo "MILLER_SUITE_REGISTRY=$in/miller-suite-registry.json" >> "$GITHUB_ENV"
+          echo "MILLER_SUITE_ROOT_CERT=$in/AppleRootCA-G3.cer" >> "$GITHUB_ENV"
+      - name: Install xcodegen
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Suite project
+        run: |
+          apple/tools/gen-suite-project.sh
+      - name: Pick a simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")))')
+          echo "IPHONE=$udid" >> "$GITHUB_ENV"
+      - name: Plans, sharing and free limits
+        working-directory: apple
+        run: |
+          "$GITHUB_WORKSPACE/.github/ci/run.sh" unit test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -only-testing:MonkrAppTests
+      - name: Plans screen, buying and unlocking
+        if: ${{ !cancelled() }}
+        working-directory: apple
+        run: |
+          "$GITHUB_WORKSPACE/.github/ci/run.sh" plans test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -only-testing:MonkrUITests/PlansUITests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: suite-ios
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+  suite-mac:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { repository: blaineam/ark, ref: 1ec8b2b64bc011b49c717d56cf093174d15bc583, path: _ark, fetch-depth: 0, persist-credentials: false }
+      - name: Stand-in private inputs (no real list, no real prices)
+        run: |
+          mv _ark "$RUNNER_TEMP/ark"
+          in="$RUNNER_TEMP/inputs"; mkdir -p "$in"
+          echo '{"games": [], "utilities": ["com.blainemiller.Monkr"]}' > "$in/miller-suite-registry.json"
+          curl -fsSL https://www.apple.com/certificateauthority/AppleRootCA-G3.cer -o "$in/AppleRootCA-G3.cer"
+          
+          echo "MILLER_SUITE_PATH=$RUNNER_TEMP/ark/MillerSuite" >> "$GITHUB_ENV"
+          echo "MILLER_SUITE_REGISTRY=$in/miller-suite-registry.json" >> "$GITHUB_ENV"
+          echo "MILLER_SUITE_ROOT_CERT=$in/AppleRootCA-G3.cer" >> "$GITHUB_ENV"
+      - name: Install xcodegen
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Suite project
+        run: |
+          apple/tools/gen-suite-project.sh
+      - name: Mac app tests
+        working-directory: apple
+        run: |
+          "$GITHUB_WORKSPACE/.github/ci/run.sh" mac test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination platform=macOS CODE_SIGNING_ALLOWED=NO -only-testing:MonkrAppTests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: suite-mac
+          path: ${{ runner.temp }}/out
+          retention-days: 7

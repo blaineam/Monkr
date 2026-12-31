@@ -15,13 +15,12 @@ struct PaidNote: View {
         VStack(alignment: .leading, spacing: 4) {
             Label("This option is part of an optional upgrade.", systemImage: "lock")
                 .font(.footnote.weight(.semibold))
-            Text("Everything else here is free. The upgrade is optional: it helps fund new features and OS fixes for the 24+ apps one person maintains.")
-                .font(.footnote).foregroundStyle(.secondary)
-            Text("Needs: \(features.map(\.title).sorted().formatted(.list(type: .and)))")
+            Text("Needs: \(features.map(\.title).sorted().formatted(.list(type: .and))). Everything else here is free.")
                 .font(.footnote).foregroundStyle(.secondary)
             if entitlements.canOfferUpgrade {
-                Button("See upgrade options") { showing = true }.buttonStyle(.borderless)
+                Button("See upgrade options") { showing = true }.buttonStyle(.borderless).accessibilityIdentifier("see-upgrade-options")
             }
+            Text(SupportNote.text).font(.footnote).foregroundStyle(.secondary)
         }
         .sheet(isPresented: $showing) { entitlements.makePaywall?() }
         .onChange(of: showing) { _, open in if open { PlansOffer.plansOpened() } }
