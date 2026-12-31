@@ -23,6 +23,7 @@ jobs:
           mv _ark "$RUNNER_TEMP/ark"
           in="$RUNNER_TEMP/inputs"; mkdir -p "$in"
           echo '{"games": [], "utilities": ["com.blainemiller.Monkr"]}' > "$in/miller-suite-registry.json"
+          python3 .github/ci/stand-ins.py "$in/miller-suite-registry.json" "apple/SuiteAssets/Bundle icons.xcassets"
           curl -fsSL https://www.apple.com/certificateauthority/AppleRootCA-G3.cer -o "$in/AppleRootCA-G3.cer"
           
           echo "MILLER_SUITE_PATH=$RUNNER_TEMP/ark/MillerSuite" >> "$GITHUB_ENV"
@@ -66,6 +67,7 @@ jobs:
           mv _ark "$RUNNER_TEMP/ark"
           in="$RUNNER_TEMP/inputs"; mkdir -p "$in"
           echo '{"games": [], "utilities": ["com.blainemiller.Monkr"]}' > "$in/miller-suite-registry.json"
+          python3 .github/ci/stand-ins.py "$in/miller-suite-registry.json" "apple/SuiteAssets/Bundle icons.xcassets"
           curl -fsSL https://www.apple.com/certificateauthority/AppleRootCA-G3.cer -o "$in/AppleRootCA-G3.cer"
           
           echo "MILLER_SUITE_PATH=$RUNNER_TEMP/ark/MillerSuite" >> "$GITHUB_ENV"
