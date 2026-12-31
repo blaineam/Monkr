@@ -1,6 +1,6 @@
-# Contributing to Monkr
+# Come and help
 
-Monkr makes device mockups in your browser, and has a command-line renderer for the same thing. Thank you for thinking about helping. Small fixes, bug reports and good questions are all welcome.
+Thanks for looking under the hood of Monkr. It makes device mockups in your browser, and has a command-line renderer for the same thing. Bug reports, ideas, small fixes and good questions are all welcome, and you don't need to be an expert.
 
 ## Before you start
 
@@ -36,6 +36,8 @@ Monkr is a Svelte and TypeScript project. Follow the code around your change, an
 ## License of your contribution
 
 Contributions are accepted under the project's [GNU AGPL-3.0-or-later license](LICENSE). By opening a pull request you confirm that you wrote the change, or have the right to submit it, and that it may be distributed under that license.
+
+Outside contributions also need the [contributor agreement](CLA.md). Tick its box in your pull request. If any part comes from someone else, say so, and say under which license. The name, icon and artwork are not licensed: see [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Reporting a bug
 
