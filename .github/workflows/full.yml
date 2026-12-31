@@ -44,17 +44,40 @@ jobs:
           runtime=$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and any(t["name"]=="iPhone 17 Pro" for t in x["supportedDeviceTypes"])]; print(max(r,key=lambda x:[int(n) for n in x["version"].split(".")])["identifier"])')
           udid=$(xcrun simctl create "Checks iPhone 17 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$runtime")
           echo "IPHONE=$udid" >> "$GITHUB_ENV"
+      - name: Open the local store once (a new machine's first StoreKit test process cannot buy)
+        working-directory: apple
+        timeout-minutes: 35
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/ci/prime.sh" 'MonkrAppTests/MonkrPlansTests/testTheLifetimeUnlocksMonkr' -project Monkr.xcodeproj -scheme Monkr -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=
       - name: Plans, sharing and free limits
         working-directory: apple
         timeout-minutes: 75
         run: |
           "$GITHUB_WORKSPACE/.github/ci/run.sh" unit test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -only-testing:MonkrAppTests
+      - name: Editor screens on the iPhone
+        if: ${{ !cancelled() }}
+        working-directory: apple
+        timeout-minutes: 75
+        run: |
+          "$GITHUB_WORKSPACE/.github/ci/run.sh" editor test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -only-testing:MonkrUITests/InspectorDetentUITests -only-testing:MonkrUITests/ParityControlsUITests
       - name: Plans screen, buying and unlocking
         if: ${{ !cancelled() }}
         working-directory: apple
         timeout-minutes: 75
         run: |
-          "$GITHUB_WORKSPACE/.github/ci/run.sh" plans test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -only-testing:MonkrUITests
+          "$GITHUB_WORKSPACE/.github/ci/run.sh" plans test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -only-testing:MonkrUITests/PlansUITests
+      - name: An iPad for the tests that click with a pointer
+        if: ${{ !cancelled() }}
+        timeout-minutes: 35
+        run: |
+          runtime=$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and any(t["name"]=="iPad Pro 13-inch (M5)" for t in x["supportedDeviceTypes"])]; print(max(r,key=lambda x:[int(n) for n in x["version"].split(".")])["identifier"])')
+          echo "IPAD=$(xcrun simctl create 'Checks iPad' 'iPad Pro 13-inch (M5)' $runtime)" >> "$GITHUB_ENV"
+      - name: Device controls and the paid layer on the iPad
+        if: ${{ !cancelled() }}
+        working-directory: apple
+        timeout-minutes: 75
+        run: |
+          "$GITHUB_WORKSPACE/.github/ci/run.sh" ipad test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination "id=$IPAD" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -only-testing:MonkrUITests/EditorControlsUITests -only-testing:MonkrUITests/PaidLayerUITests
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
