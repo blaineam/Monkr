@@ -37,7 +37,7 @@ jobs:
           apple/tools/gen-suite-project.sh
       - name: Pick a simulator
         run: |
-          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone")))')
+          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"]=="iPhone 17 Pro"))')
           echo "IPHONE=$udid" >> "$GITHUB_ENV"
       - name: Plans, sharing and free limits
         working-directory: apple
