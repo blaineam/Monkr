@@ -1,0 +1,15 @@
+{
+  "versions": [{"file": "apple/project.yml", "match": "MARKETING_VERSION: \"([\\d.]+)\""}],
+  "workflows": ["apple-release.yml"],
+  "stages": "pipeline",
+  "apple": {
+    "bundleId": "com.blainemiller.Monkr",
+    "platforms": ["IOS", "MAC_OS"],
+    "builder": "github",
+    "project": "apple/Monkr.xcodeproj",
+    "scheme": "Monkr",
+    "suite": true,
+    "storeText": "apple",
+    "prepare": "apple/tools/gen-suite-project.sh"
+  }
+}

@@ -1,0 +1,26 @@
+# The App Store release: vX.Y.Z-rc.N goes to TestFlight, vX.Y.Z to App Review, and nothing before every test stage passed in full on
+# the tagged commit. What to build is in .release.json ("apple"); how it works is in blaineam/ark, release/README.md.
+# By hand from a branch it sends nothing. With "archive" it proves on a Mac that the app builds, where GitHub does the building.
+name: apple-release
+on:
+  push:
+    tags: ['v[0-9]*']
+  workflow_dispatch:
+    inputs:
+      archive: { type: boolean, default: false, description: "Without a tag: archive unsigned, sends nothing" }
+permissions: {}
+concurrency: { group: "apple-release-${{ github.ref }}" }
+jobs:
+  apple:
+    permissions:
+      contents: write   # the version commit after a plain release, and the release notes
+      actions: write    # starts a full test run when the tagged commit has none
+    uses: blaineam/ark/.github/workflows/apple-release.yml@cb2c02467cbaa81522fa9689d54d8cbef1cb8a65 # release-tags
+    with:
+      archive: ${{ inputs.archive || false }}
+    secrets:
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      MILLER_SUITE_REGISTRY_B64: ${{ secrets.MILLER_SUITE_REGISTRY_B64 }}
