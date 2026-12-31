@@ -1,5 +1,5 @@
 # Temporary: the focused checks of the new plans screen. Stands on this branch only.
-name: Paywall checks
+name: Full checks
 on:
   push:
     branches: ["ci/paywall-checks"]
@@ -12,7 +12,7 @@ defaults:
 jobs:
   suite-ios:
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
@@ -46,7 +46,7 @@ jobs:
         if: ${{ !cancelled() }}
         working-directory: apple
         run: |
-          "$GITHUB_WORKSPACE/.github/ci/run.sh" plans test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -only-testing:MonkrUITests/PlansUITests
+          "$GITHUB_WORKSPACE/.github/ci/run.sh" plans test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -only-testing:MonkrUITests
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -55,7 +55,7 @@ jobs:
           retention-days: 7
   suite-mac:
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
@@ -81,6 +81,11 @@ jobs:
         working-directory: apple
         run: |
           "$GITHUB_WORKSPACE/.github/ci/run.sh" mac test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination platform=macOS CODE_SIGNING_ALLOWED=NO -only-testing:MonkrAppTests
+      - name: Kit tests
+        if: ${{ !cancelled() }}
+        working-directory: apple
+        run: |
+          swift test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
