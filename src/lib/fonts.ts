@@ -1,4 +1,7 @@
-// Popular Google Fonts for text overlays
+import { media } from './site';
+
+// Open fonts for text overlays. The site serves them itself from static/fonts
+// (scripts/fetch-fonts.mjs fills it), so picking one contacts nobody else.
 export const fontFamilies = [
 	// Sans-serif
 	'Inter',
@@ -79,7 +82,7 @@ export function loadFont(family: string) {
 	const link = document.createElement('link');
 	link.rel = 'stylesheet';
 	link.crossOrigin = 'anonymous';
-	link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@300;400;500;600;700;800;900&display=swap`;
+	link.href = media(`/fonts/${family.toLowerCase().replace(/[^a-z0-9]+/g, '-')}/font.css`);
 	document.head.appendChild(link);
 }
 

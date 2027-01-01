@@ -10,10 +10,10 @@ import { asset } from '$app/paths';
 
 const env = import.meta.env;
 
-/** Origin (no trailing slash) serving /devices and /backgrounds; '' = this site. */
+/** Origin (no trailing slash) serving /devices, /backgrounds and /fonts; '' = this site. */
 export const MEDIA_ORIGIN: string = (env.VITE_MONKR_MEDIA_ORIGIN ?? '').replace(/\/+$/, '');
 
-/** URL of a file under static/devices or static/backgrounds, e.g. media('/devices/x/y.png'). */
+/** URL of a file under static/devices, static/backgrounds or static/fonts, e.g. media('/devices/x/y.png'). */
 export function media(path: string): string {
 	return MEDIA_ORIGIN ? MEDIA_ORIGIN + path : asset(path as Parameters<typeof asset>[0]);
 }
