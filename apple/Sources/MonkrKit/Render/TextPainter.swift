@@ -222,9 +222,10 @@ public enum TextPainter {
             }
         }
         let layerRect = covered.insetBy(dx: -margin, dy: -margin)
-        let lw = Int((layerRect.width * scale).rounded(.up)), lh = Int((layerRect.height * scale).rounded(.up))
-        guard lw > 0, lh > 0, lw < 16_000, lh < 16_000,
-              let lctx = CGContext(data: nil, width: lw, height: lh, bitsPerComponent: 8, bytesPerRow: 0, space: cs,
+        let layerW = (layerRect.width * scale).rounded(.up), layerH = (layerRect.height * scale).rounded(.up)
+        guard layerW > 0, layerH > 0, layerW < 16_000, layerH < 16_000 else { return nil }
+        let lw = Int(layerW), lh = Int(layerH)
+        guard let lctx = CGContext(data: nil, width: lw, height: lh, bitsPerComponent: 8, bytesPerRow: 0, space: cs,
                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         lctx.translateBy(x: 0, y: CGFloat(lh)); lctx.scaleBy(x: CGFloat(scale), y: -CGFloat(scale))
         lctx.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
