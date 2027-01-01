@@ -12,7 +12,7 @@
 | 2 | Low | Path traversal | cli/render.mjs local static server (127.0.0.1) joined decoded URL path onto the build dir without a containment check. Now rejects paths outside it. | 8df6930 |
 
 ## Accepted risks (do not re-raise)
-- Google Fonts stylesheet is injected at runtime (src/lib/fonts.ts) and cannot carry SRI.
+- Overlay fonts are served by the site itself from static/fonts (src/lib/fonts.ts, scripts/fetch-fonts.mjs).
 - No CSP on the app shell (SvelteKit static output, inline scripts, blob workers); the app has no {@html}/innerHTML/eval sinks, so this is a defence-in-depth gap only.
 - Unsplash access key is kept in the visitor's own localStorage (user-supplied, never sent anywhere but api.unsplash.com).
 - tools/sync-bezels.mjs (maintainer/CI-only) trusts download links scraped from developer.apple.com.

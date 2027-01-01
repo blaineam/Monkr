@@ -42,6 +42,22 @@ struct FormatTests {
         #expect(throws: MonkrFormatError.notAProject) { try MonkrProject(data: Data("nope".utf8)) }
     }
 
+    @Test func numbersOutOfRangeAreBroughtBackIn() throws {
+        for n in ["1e300", "-1e300", "9223372036854775808"] {
+            let json = #"{"version":\#(n),"canvasSize":{"width":\#(n),"height":\#(n)},"exportConfig":{"scale":\#(n)},"sceneObjects":[{"bodyDepth":\#(n),"shadow":{"opacity":\#(n)}}]}"#
+            let p = try MonkrProject(data: Data(json.utf8))
+            #expect(p.version == MonkrProject.currentVersion)
+            #expect((1...16_384).contains(p.canvasSize.width) && (1...16_384).contains(p.canvasSize.height))
+            #expect((1...4).contains(p.exportConfig.scale))
+            #expect((0...60).contains(p.sceneObjects[0].bodyDepth ?? 0))
+            #expect((0...1).contains(p.sceneObjects[0].shadow.opacity ?? 0))
+            #expect(try MonkrProject(data: p.encoded()) == p)
+        }
+        // The largest canvas the editor makes, and everything else in range, is left alone.
+        let big = try MonkrProject(data: Data(#"{"version":3,"canvasSize":{"width":8192,"height":8192},"exportConfig":{"scale":3}}"#.utf8))
+        #expect(big.canvasSize.width == 8192 && big.exportConfig.scale == 3)
+    }
+
     @Test func emptyProjectGetsDefaults() throws {
         let p = try MonkrProject(data: Data(#"{"version":3}"#.utf8))
         #expect(p.padding == 60 && p.exportConfig.scale == 1 && p.exportConfig.format == "png")

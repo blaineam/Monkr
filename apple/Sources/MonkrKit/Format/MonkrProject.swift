@@ -121,7 +121,7 @@ extension MonkrProject {
         guard let root = (try? JSONDecoder().decode(JSONValue.self, from: data))?.object else { throw MonkrFormatError.notAProject }
         // The web loader rejects a missing or zero version.
         guard let v = root["version"]?.double, v != 0 else { throw MonkrFormatError.invalidVersion }
-        self.init(root: root, version: Int(v))
+        self.init(root: root, version: Int(exactly: v.rounded(.towardZero)) ?? Self.currentVersion)
     }
 
     public func encoded(pretty: Bool = true) throws -> Data {
@@ -132,14 +132,17 @@ extension MonkrProject {
 
     static let ownKeys: Set<String> = ["version", "background", "canvasSize", "padding", "exportConfig", "textOverlay", "textBlocks", "sceneObjects"]
 
+    /// Canvas sides a file can ask for, in px: twice what the editor offers, and still a picture that can be drawn.
+    static let canvasSides = 1.0...16_384.0
+
     init(root r: [String: JSONValue], version: Int) {
         let cs = r.obj("canvasSize"), ec = r.obj("exportConfig")
         self.init(
             version: version,
             background: Background(r.obj("background")),
-            canvasSize: CanvasSize(width: cs.double("width", 1320), height: cs.double("height", 2868), presetName: cs.string("presetName", "Custom")),
+            canvasSize: CanvasSize(width: cs.double("width", 1320).kept(in: Self.canvasSides), height: cs.double("height", 2868).kept(in: Self.canvasSides), presetName: cs.string("presetName", "Custom")),
             padding: r.double("padding", 60),
-            exportConfig: ExportConfig(scale: Int(ec.double("scale", 1)), format: ec.string("format", "png"),
+            exportConfig: ExportConfig(scale: Int(ec.double("scale", 1).kept(in: 1...4)), format: ec.string("format", "png"),
                                        trimTransparent: ec["trimTransparent"]?.bool),
             textOverlay: r["textOverlay"], textBlocks: r["textBlocks"]?.array ?? [],
             sceneObjects: (r["sceneObjects"]?.array ?? []).map { SceneObject($0.object ?? [:]) },
@@ -160,6 +163,11 @@ extension MonkrProject {
         o["sceneObjects"] = .array(sceneObjects.map { .object($0.json) })
         return o
     }
+}
+
+private extension Double {
+    /// The nearest value in `range`; its lower end for something that is not a number.
+    func kept(in range: ClosedRange<Double>) -> Double { isNaN ? range.lowerBound : min(max(self, range.lowerBound), range.upperBound) }
 }
 
 extension MonkrProject.Background {
@@ -188,9 +196,9 @@ extension MonkrProject.SceneObject {
             extraScreenshots: (d["extraScreenshots"]?.array ?? []).compactMap { $0.object?.optString("url") }.filter { !$0.isEmpty }.map { .init(url: $0) },
             x: d.double("x", 50), y: d.double("y", 50), scale: d.double("scale", 1), rotation: d.double("rotation", 0),
             tiltX: d.double("tiltX", 0), tiltY: d.double("tiltY", 0),
-            shadow: .init(enabled: s.bool("enabled", true), color: s.string("color", "rgba(0, 0, 0, 0.4)"), opacity: s["opacity"]?.double,
+            shadow: .init(enabled: s.bool("enabled", true), color: s.string("color", "rgba(0, 0, 0, 0.4)"), opacity: s["opacity"]?.double?.kept(in: 0...1),
                           blur: s.double("blur", 60), spread: s.double("spread", 0), offsetX: s.double("offsetX", 0), offsetY: s.double("offsetY", 24)),
-            frameStyle: d.string("frameStyle", "default"), bodyDepth: d["bodyDepth"]?.double, borderRadius: d.double("borderRadius", 16),
+            frameStyle: d.string("frameStyle", "default"), bodyDepth: d["bodyDepth"]?.double?.kept(in: 0...60), borderRadius: d.double("borderRadius", 16),
             glow: .init(enabled: g.bool("enabled", false), color: g.string("color", "rgba(255,255,255,0.6)"), blur: g.double("blur", 20), spread: g.double("spread", 2)),
             extras: d.without(Self.ownKeys))
     }
