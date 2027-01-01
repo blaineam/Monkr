@@ -15,6 +15,14 @@ final class EditorControlsUITests: XCTestCase {
     }
 
     private func el(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+    /// A row of an open menu: a menu item on the Mac, a button on iPad.
+    private func row(_ title: String) -> XCUIElement {
+        #if os(iOS)
+        app.buttons[title].firstMatch
+        #else
+        app.menuItems[title]
+        #endif
+    }
 
     func testDeviceControlsAndPickers() throws {
         #if os(iOS)
@@ -33,13 +41,22 @@ final class EditorControlsUITests: XCTestCase {
         // Swap the model of device 1.
         XCTAssertTrue(el("device-row-1").exists)
         el("change-device-1").click(); sleep(1); shot("02-change-menu")
-        let ipad = app.menuItems.matching(NSPredicate(format: "title CONTAINS 'iPad'")).firstMatch
-        // The iPads come after every iPhone, below the fold of the menu, and a menu row exists only once it has been scrolled to.
         #if os(iOS)
-        for _ in 0..<12 where !ipad.exists && app.menuItems.count > 0 { app.menuItems.element(boundBy: app.menuItems.count / 2).swipeUp() }
+        let ipad = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'iPad'")).firstMatch
+        // The iPads come after every iPhone, below the fold of the menu, and a row exists only once it is scrolled to.
+        let first = app.buttons["iPhone 16 Pro"].firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "the swap menu did not open")
+        let middle = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: first.frame.midX, dy: first.frame.midY))
+        for _ in 0..<12 where !ipad.exists { middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -380))); sleep(1) }
+        #else
+        let ipad = app.menuItems.matching(NSPredicate(format: "title CONTAINS 'iPad'")).firstMatch
         #endif
         XCTAssertTrue(ipad.waitForExistence(timeout: 5), "no iPad in the swap menu")
+        #if os(iOS)
+        let chosen = ipad.label
+        #else
         let chosen = ipad.title
+        #endif
         ipad.click()
         sleep(1)
         XCTAssertTrue(el("device-row-1").label.contains(chosen) || el("device-row-1").exists)
@@ -59,14 +76,18 @@ final class EditorControlsUITests: XCTestCase {
 
         // Screenshot source menu offers Photo Library and Files.
         el("choose-screenshot").firstMatch.click(); sleep(1); shot("06-source-menu")
-        XCTAssertTrue(app.menuItems["Photo Library…"].exists, "Photo Library missing")
-        XCTAssertTrue(app.menuItems["Files…"].exists, "Files missing")
+        XCTAssertTrue(row("Photo Library…").exists, "Photo Library missing")
+        XCTAssertTrue(row("Files…").exists, "Files missing")
         app.typeKey(.escape, modifierFlags: [])
         sleep(1)
 
         // Open a web project: the file picker appears.
         el("open-web-project").click(); sleep(2); shot("07-open-project-picker")
+        #if os(iOS)
+        XCTAssertTrue(app.buttons["Browse"].firstMatch.waitForExistence(timeout: 10) || app.buttons["Recents"].firstMatch.exists, "file picker did not appear")
+        #else
         XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 5) || app.dialogs.firstMatch.exists, "file picker did not appear")
+        #endif
         app.typeKey(.escape, modifierFlags: [])
     }
 }
@@ -95,14 +116,20 @@ final class PaidLayerUITests: XCTestCase {
         let full = XCTAttachment(string: app.windows.firstMatch.debugDescription); full.name = "window-tree"; full.lifetime = .keepAlways; add(full)
         app.toolbars.buttons["Export"].firstMatch.click()
         shot("09-after-export-click")
+        #if os(iOS)
+        let scale = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Scale'")).firstMatch
+        let three = app.buttons["3×"].firstMatch
+        #else
         let scale = app.sheets.popUpButtons.element(boundBy: 1)
+        let three = app.menuItems["3×"]
+        #endif
         XCTAssertTrue(scale.waitForExistence(timeout: 10), "export sheet did not open"); sleep(1); shot("10-export-free")
         XCTAssertFalse(app.staticTexts["This option is part of an optional upgrade."].exists, "1x must be free")
-        scale.click(); app.menuItems["3×"].click(); sleep(1); shot("11-export-3x")
+        scale.click(); three.click(); sleep(1); shot("11-export-3x")
         XCTAssertTrue(app.staticTexts["This option is part of an optional upgrade."].waitForExistence(timeout: 5), "3x must say it is optional")
         sleep(3)
         let see = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@ OR title CONTAINS[c] %@", "upgrade options", "upgrade options")).firstMatch
-        let t = XCTAttachment(string: app.sheets.firstMatch.debugDescription); t.name = "sheet"; t.lifetime = .keepAlways; add(t)
+        let t = XCTAttachment(string: app.debugDescription); t.name = "sheet"; t.lifetime = .keepAlways; add(t)
         XCTAssertTrue(see.waitForExistence(timeout: 5), "no upgrade entry in the Suite build")
         see.click(); sleep(4); shot("12-paywall")
         func any(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
