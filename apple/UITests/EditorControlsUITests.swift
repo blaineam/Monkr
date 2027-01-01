@@ -34,6 +34,10 @@ final class EditorControlsUITests: XCTestCase {
         XCTAssertTrue(el("device-row-1").exists)
         el("change-device-1").click(); sleep(1); shot("02-change-menu")
         let ipad = app.menuItems.matching(NSPredicate(format: "title CONTAINS 'iPad'")).firstMatch
+        // The iPads come after every iPhone, below the fold of the menu, and a menu row exists only once it has been scrolled to.
+        #if os(iOS)
+        for _ in 0..<12 where !ipad.exists && app.menuItems.count > 0 { app.menuItems.element(boundBy: app.menuItems.count / 2).swipeUp() }
+        #endif
         XCTAssertTrue(ipad.waitForExistence(timeout: 5), "no iPad in the swap menu")
         let chosen = ipad.title
         ipad.click()
@@ -82,6 +86,11 @@ final class PaidLayerUITests: XCTestCase {
     }
 
     func testHighResStillExplainsItselfAndPaywallOpens() throws {
+        // The app may open on the document browser (a fresh install), as well as on the document it was left with.
+        #if os(iOS)
+        let create = app.buttons["Create Document"]
+        if create.waitForExistence(timeout: 20) { create.tap() }
+        #endif
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "add-device").firstMatch.waitForExistence(timeout: 30))
         let full = XCTAttachment(string: app.windows.firstMatch.debugDescription); full.name = "window-tree"; full.lifetime = .keepAlways; add(full)
         app.toolbars.buttons["Export"].firstMatch.click()

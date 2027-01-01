@@ -33,7 +33,11 @@ final class PlansUITests: XCTestCase {
         app.launchArguments = ["-MonkrPlan", id, "-MonkrScreenshotMode", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         let create = app.buttons["Create Document"]
-        if create.waitForExistence(timeout: 20) { create.tap() }
+        if create.waitForExistence(timeout: 20) {
+            create.tap()
+            // A tap while the document browser is still loading goes nowhere.
+            if !create.waitForNonExistence(timeout: 15), create.isHittable { create.tap() }
+        }
         return app
     }
     private func el(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
