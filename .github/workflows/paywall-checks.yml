@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { repository: blaineam/ark, ref: 509b98de5b1749081ad9b46d47b4c30c074ee0a9, path: _ark, fetch-depth: 0, persist-credentials: false }
+        with: { repository: blaineam/ark, ref: 83c054b7d2e47a4b03a3d2505ac0de498fe6a555, path: _ark, fetch-depth: 0, persist-credentials: false }
       - name: Stand-in private inputs (no real list, no real prices)
         timeout-minutes: 35
         run: |
@@ -91,7 +91,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { repository: blaineam/ark, ref: 509b98de5b1749081ad9b46d47b4c30c074ee0a9, path: _ark, fetch-depth: 0, persist-credentials: false }
+        with: { repository: blaineam/ark, ref: 83c054b7d2e47a4b03a3d2505ac0de498fe6a555, path: _ark, fetch-depth: 0, persist-credentials: false }
       - name: Stand-in private inputs (no real list, no real prices)
         timeout-minutes: 35
         run: |
