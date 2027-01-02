@@ -112,11 +112,16 @@ jobs:
         timeout-minutes: 15
         run: |
           apple/tools/gen-suite-project.sh
+      - name: Open the local store once (a new machine's first StoreKit test process cannot buy)
+        working-directory: apple
+        timeout-minutes: 35
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/ci/prime.sh" 'MonkrAppTests/MonkrPlansTests/testTheLifetimeUnlocksMonkr' -project Monkr.xcodeproj -scheme Monkr -destination platform=macOS CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= CODE_SIGN_ENTITLEMENTS=
       - name: Mac app tests
         working-directory: apple
         timeout-minutes: 75
         run: |
-          "$GITHUB_WORKSPACE/.github/ci/run.sh" mac test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination platform=macOS CODE_SIGNING_ALLOWED=NO -only-testing:MonkrAppTests
+          "$GITHUB_WORKSPACE/.github/ci/run.sh" mac test -project Monkr.xcodeproj -scheme Monkr -derivedDataPath "$RUNNER_TEMP/dd" -destination platform=macOS CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= CODE_SIGN_ENTITLEMENTS= -only-testing:MonkrAppTests
       - name: Kit tests
         if: ${{ !cancelled() }}
         working-directory: apple
