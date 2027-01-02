@@ -1,5 +1,15 @@
 import XCTest
 
+#if os(iOS)
+/// Where the app opens on the document browser, start a new document. A tap while the browser is still loading goes nowhere.
+private func startDocument(_ app: XCUIApplication) {
+    let create = app.buttons["Create Document"]
+    guard create.waitForExistence(timeout: 20) else { return }
+    create.tap()
+    if !create.waitForNonExistence(timeout: 15), create.isHittable { create.tap() }
+}
+#endif
+
 /// Clicks through the editor's device and screenshot controls in a real app. Run in the Hank guest, never on the host.
 final class EditorControlsUITests: XCTestCase {
     var app: XCUIApplication!
@@ -26,8 +36,7 @@ final class EditorControlsUITests: XCTestCase {
 
     func testDeviceControlsAndPickers() throws {
         #if os(iOS)
-        let create = app.buttons["Create Document"]
-        if create.waitForExistence(timeout: 20) { create.tap() }
+        startDocument(app)
         #endif
         #if os(macOS)
         if !app.windows.firstMatch.waitForExistence(timeout: 8) { app.typeKey("n", modifierFlags: .command) }
@@ -114,8 +123,7 @@ final class PaidLayerUITests: XCTestCase {
     func testHighResStillExplainsItselfAndPaywallOpens() throws {
         // The app may open on the document browser (a fresh install), as well as on the document it was left with.
         #if os(iOS)
-        let create = app.buttons["Create Document"]
-        if create.waitForExistence(timeout: 20) { create.tap() }
+        startDocument(app)
         #endif
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "add-device").firstMatch.waitForExistence(timeout: 30))
         let full = XCTAttachment(string: app.windows.firstMatch.debugDescription); full.name = "window-tree"; full.lifetime = .keepAlways; add(full)
@@ -153,8 +161,7 @@ final class InspectorDetentUITests: XCTestCase {
     func testInspectorOpensPartialAndPreviewStaysVisible() throws {
         continueAfterFailure = false
         let app = XCUIApplication(); app.launchArguments += ["-MonkrScreenshotMode", "YES"]; app.launch()
-        let create = app.buttons["Create Document"]
-        if create.waitForExistence(timeout: 20) { create.tap() }
+        startDocument(app)
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "add-device").firstMatch.waitForExistence(timeout: 30))
         sleep(2)
         func shot(_ n: String) { let a = XCTAttachment(screenshot: app.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a) }
@@ -175,17 +182,18 @@ final class ParityControlsUITests: XCTestCase {
         #if os(macOS)
         if !app.windows.firstMatch.waitForExistence(timeout: 8) { app.typeKey("n", modifierFlags: .command) }
         #else
-        let create = app.buttons["Create Document"]; if create.waitForExistence(timeout: 20) { create.tap() }
+        startDocument(app)
         #endif
         func any(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
         XCTAssertTrue(any("add-device").waitForExistence(timeout: 30)); sleep(2)
         func shot(_ n: String) { let a = XCTAttachment(screenshot: app.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a) }
         func reveal(_ el: XCUIElement) {
             var tries = 0
-            while !el.exists || !el.isHittable, tries < 12 {
+            while !el.exists || !el.isHittable, tries < 24 {
                 #if os(iOS)
                 let w = app.windows.firstMatch
-                w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.88)).press(forDuration: 0.1, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.60)))
+                // Along the labels at the left: a drag that starts on one of the sliders moves the slider, not the list.
+                w.coordinate(withNormalizedOffset: CGVector(dx: 0.09, dy: 0.88)).press(forDuration: 0.1, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.09, dy: 0.60)))
                 #else
                 app.scrollViews.firstMatch.scroll(byDeltaX: 0, deltaY: -300)
                 #endif
