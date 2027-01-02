@@ -80,6 +80,11 @@ final class EditorControlsUITests: XCTestCase {
         XCTAssertTrue(row("Files…").exists, "Files missing")
         app.typeKey(.escape, modifierFlags: [])
         sleep(1)
+        #if os(iOS)
+        // Escape does not close a menu on every iPad: a tap on the empty canvas does. Left open, it would swallow the next tap.
+        if row("Files…").exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap() }
+        XCTAssertTrue(row("Files…").waitForNonExistence(timeout: 5), "the source menu did not close")
+        #endif
 
         // Open a web project: the file picker appears.
         el("open-web-project").click(); sleep(2); shot("07-open-project-picker")
@@ -114,7 +119,11 @@ final class PaidLayerUITests: XCTestCase {
         #endif
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "add-device").firstMatch.waitForExistence(timeout: 30))
         let full = XCTAttachment(string: app.windows.firstMatch.debugDescription); full.name = "window-tree"; full.lifetime = .keepAlways; add(full)
+        #if os(iOS)
+        app.navigationBars.buttons["Export"].firstMatch.click()
+        #else
         app.toolbars.buttons["Export"].firstMatch.click()
+        #endif
         shot("09-after-export-click")
         #if os(iOS)
         let scale = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Scale'")).firstMatch
