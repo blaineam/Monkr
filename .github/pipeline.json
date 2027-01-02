@@ -1,0 +1,25 @@
+{
+  "app": "Monkr",
+  "xcodegen": true,
+  "prepare": ".github/ci/prepare.sh",
+  "builds": {"ios": {"suite": "apple-ios"}},
+  "lint": [
+    {"name": "types", "suites": ["check"], "on": "linux", "timeout": 15}
+  ],
+  "unit": [
+    {"name": "web", "suites": ["unit", "build"], "on": "linux", "timeout": 30},
+    {"name": "kit", "suites": ["apple-kit", "apple-mac"]},
+    {"name": "iphone", "suites": ["apple-ios"], "build": "ios"}
+  ],
+  "qa": "nothing beyond the unit tests",
+  "e2e": [
+    {"name": "ipad", "suites": ["apple-ui-ipad"], "build": "ios"}
+  ],
+  "cross-device": "Monkr never talks to another device",
+  "changes": [
+    {"paths": ["*.md", "LICENSE", "docs/**", "appstore-creative/**", "AppStore/**", "screenshots/**", ".local-ci.conf", ".local-screenshots.conf", "knox.config.mjs", ".github/workflows/semgrep.yml", ".github/dependabot.yml"], "jobs": []},
+    {"paths": ["apple/UITests/**"], "jobs": ["e2e/*"]},
+    {"paths": ["apple/AppTests/**"], "jobs": ["unit/kit", "unit/iphone"]},
+    {"paths": ["apple/Tests/**"], "jobs": ["unit/kit"]}
+  ]
+}

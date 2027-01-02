@@ -1,0 +1,24 @@
+# Lint, build, unit, qa, e2e and cross-device on GitHub's Macs. What each stage runs: .github/pipeline.json.
+# The setup is shared by every app: blaineam/ark, ci/pipeline/README.md. No secrets, so a pull request can't reach any.
+name: pipeline
+run-name: "${{ inputs.scope == 'full' && 'Full run' || (inputs.scope == 'skip-tests' || contains(github.event.head_commit.message, '[skip tests]')) && 'UNTESTED' || 'Changed parts' }} ${{ inputs.ref || github.ref_name }}"
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      scope: { type: choice, options: [changed, full, skip-tests], default: changed, description: A release needs full }
+      ref: { type: string, default: '', description: 'Branch, tag or commit to test (blank: the one chosen above)' }
+      keep-going: { type: boolean, default: false, description: 'Run the later stages too when one fails, to see everything at once' }
+permissions: { contents: read }
+concurrency:
+  group: pipeline-${{ inputs.ref || github.ref }}-${{ inputs.scope || 'changed' }}
+  cancel-in-progress: ${{ inputs.scope != 'full' }}
+jobs:
+  app:
+    uses: blaineam/ark/.github/workflows/app-pipeline.yml@e3ce6faea38daeb18be3d00b2576f1122c262278
+    with:
+      ark-ref: e3ce6faea38daeb18be3d00b2576f1122c262278
+      scope: ${{ inputs.scope || (contains(github.event.head_commit.message, '[skip tests]') && 'skip-tests') || 'changed' }}
+      ref: ${{ inputs.ref }}
+      keep-going: ${{ inputs.keep-going || false }}

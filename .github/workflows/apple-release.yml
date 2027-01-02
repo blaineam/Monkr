@@ -15,7 +15,7 @@ jobs:
     permissions:
       contents: write   # the version commit after a plain release, and the release notes
       actions: write    # starts a full test run when the tagged commit has none
-    uses: blaineam/ark/.github/workflows/apple-release.yml@fd33d924a71820aa5d0eb32feec3cf45dea3f5f6 # release-tags
+    uses: blaineam/ark/.github/workflows/apple-release.yml@e3ce6faea38daeb18be3d00b2576f1122c262278 # release-tags
     with:
       archive: ${{ inputs.archive || false }}
     secrets:
