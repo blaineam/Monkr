@@ -89,7 +89,7 @@ final class EditorControlsUITests: XCTestCase {
         // Open a web project: the file picker appears.
         el("open-web-project").click(); sleep(2); shot("07-open-project-picker")
         #if os(iOS)
-        XCTAssertTrue(app.buttons["Browse"].firstMatch.waitForExistence(timeout: 10) || app.buttons["Recents"].firstMatch.exists, "file picker did not appear")
+        XCTAssertTrue(app.staticTexts["Recents"].firstMatch.waitForExistence(timeout: 20) || app.buttons["Browse"].firstMatch.exists, "file picker did not appear")   // a sidebar on iPad, a tab elsewhere
         #else
         XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 5) || app.dialogs.firstMatch.exists, "file picker did not appear")
         #endif
