@@ -1,0 +1,14 @@
+# Where each release tag of this repository may go. The rule: a plain tag is for everyone, an rc is for testers only.
+# .github/workflows/release-rule.yml plays both kinds against the real workflows and fails when a tester tag reaches
+# anything marked "everyone", when a plain tag misses one, or when something is sent to a place not listed here.
+repository: blaineam/Monkr
+version: '99.0.0'
+outputs: { "apple-release/apple/check/plan": { build: "77" } }
+files: { "apple-release/apple/upload": [apple-out/apple-IOS/App.ipa, apple-out/apple-MAC_OS/App.pkg] }
+tags:
+  - prefix: v
+    destinations:
+      - { name: App Store Connect upload, who: testers, match: '^xcrun altool --upload-app ' }
+      - { name: TestFlight, who: testers, match: '^\S*/apple/(\w+/../)?submit\.mjs ship .*--testflight-only' }
+      - { name: App Review, who: everyone, match: '^\S*/apple/(\w+/../)?submit\.mjs ship (?!.*--testflight-only)' }
+      - { name: next version on main, who: everyone, match: '^git -C \S+/main .*push -q origin HEAD:main' }

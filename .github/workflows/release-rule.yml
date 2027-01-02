@@ -1,0 +1,25 @@
+name: Release rule
+# The tag decides who gets a version: vX.Y.Z is for everyone, vX.Y.Z-rc.N for testers only. This plays both kinds against
+# the workflows here, with every store replaced by a stand-in and no network, and fails when an rc would reach the public
+# or a plain version would miss a place (.github/release-channels.yml).
+on:
+  pull_request:
+    paths: ['.github/**', '.release.json', 'CHANGELOG.md', '*metadata*.md', '**/*metadata*.md']
+  push:
+    branches: [main, release-tags]
+    paths: ['.github/**', '.release.json', 'CHANGELOG.md', '*metadata*.md', '**/*metadata*.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rehearse:
+    name: rc for testers, plain for everyone
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # the tags say what is already out
+      - uses: blaineam/ark/release/text@fd33d924a71820aa5d0eb32feec3cf45dea3f5f6 # release-tags
+      - uses: blaineam/ark/release/rehearse@fd33d924a71820aa5d0eb32feec3cf45dea3f5f6 # release-tags

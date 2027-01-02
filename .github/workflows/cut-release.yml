@@ -1,0 +1,34 @@
+# Actions > cut-release > Run workflow, on main.
+#   rc       testers only: vX.Y.Z-rc.N
+#   release  everyone: vX.Y.Z
+# The number comes from CHANGELOG.md: only fixes make a patch, something new a minor, "BREAKING" a major. Type a version only to
+# overrule it. Nothing goes out before every stage in .release.json passed in full on the tagged commit.
+name: cut-release
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "rc for testers, release for everyone"
+        type: choice
+        options: [rc, release]
+        default: rc
+      version:
+        description: "X.Y.Z, only to overrule the changelog"
+        required: false
+        default: ""
+permissions: {}
+concurrency: { group: cut-release }
+jobs:
+  cut:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # the version commit and the tag
+      actions: write    # starts the pipelines at the tag
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - uses: blaineam/ark/release/cut@fd33d924a71820aa5d0eb32feec3cf45dea3f5f6 # release-tags
+        with:
+          kind: ${{ inputs.kind }}
+          version: ${{ inputs.version }}
